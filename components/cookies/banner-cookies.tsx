@@ -7,10 +7,30 @@
 // - Se puede volver a abrir en cualquier momento desde el footer.
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/idioma/link"
 import { usePathname } from "next/navigation"
 import { Cookie, X } from "lucide-react"
 import { useConsentimiento } from "./consentimiento-provider"
+import { useIdioma } from "@/lib/idioma"
+
+const T = {
+  es: {
+    configurar: "Configurar cookies", usamos: "Usamos cookies", cerrar: "Cerrar",
+    texto: "Esta web usa cookies técnicas necesarias para funcionar. Además, algunos contenidos como los vídeos de YouTube son ofrecidos por terceros que pueden instalar sus propias cookies. Puedes aceptarlas, rechazarlas o elegir.",
+    info: "Más información", rechazar: "Rechazar", aceptar: "Aceptar", configurarCorto: "Configurar",
+    tecnicas: "Técnicas (necesarias)", tecnicasTexto: "Imprescindibles para que la web funcione, por ejemplo para recordar esta elección. No se pueden desactivar.",
+    terceros: "Contenido de terceros", tercerosTexto: "Permiten ver vídeos de YouTube y otros contenidos incrustados. Estos servicios pueden instalar sus propias cookies.",
+    rechazarTodas: "Rechazar todas", guardar: "Guardar selección",
+  },
+  en: {
+    configurar: "Cookie settings", usamos: "We use cookies", cerrar: "Close",
+    texto: "This website uses technical cookies that it needs to work. Some content, such as YouTube videos, is provided by third parties that may set their own cookies. You can accept them, reject them or choose.",
+    info: "More information", rechazar: "Reject", aceptar: "Accept", configurarCorto: "Settings",
+    tecnicas: "Technical (necessary)", tecnicasTexto: "Essential for the website to work, for example to remember this choice. They can't be turned off.",
+    terceros: "Third-party content", tercerosTexto: "They let you watch YouTube videos and other embedded content. These services may set their own cookies.",
+    rechazarTodas: "Reject all", guardar: "Save my choice",
+  },
+}
 
 // Cambia esta ruta por la de vuestra política de cookies
 const RUTA_POLITICA = "/legal?section=cookies"
@@ -18,6 +38,7 @@ const RUTA_POLITICA = "/legal?section=cookies"
 export function BannerCookies() {
   const { consentimiento, listo, configAbierta, guardar, abrirConfiguracion, cerrarConfiguracion } =
     useConsentimiento()
+  const t = T[useIdioma()]
 
   const [externos, setExternos] = useState(false)
 
@@ -43,12 +64,12 @@ export function BannerCookies() {
           <div className="flex items-center gap-3">
             <Cookie className="w-5 h-5 text-accent flex-shrink-0" />
             <h2 id="cookies-titulo" className="font-serif text-xl text-foreground">
-              {configAbierta ? "Configurar cookies" : "Usamos cookies"}
+              {configAbierta ? t.configurar : t.usamos}
             </h2>
           </div>
           {/* Solo se puede cerrar sin elegir si ya había una elección previa */}
           {configAbierta && consentimiento && (
-            <button onClick={cerrarConfiguracion} aria-label="Cerrar" className="text-muted-foreground hover:text-foreground">
+            <button onClick={cerrarConfiguracion} aria-label={t.cerrar} className="text-muted-foreground hover:text-foreground">
               <X className="w-5 h-5" />
             </button>
           )}
@@ -58,11 +79,9 @@ export function BannerCookies() {
           // ── Vista simple ──────────────────────────────────
           <>
             <p className="text-sm text-muted-foreground leading-relaxed mb-6">
-              Esta web usa cookies técnicas necesarias para funcionar. Además, algunos contenidos
-              como los vídeos de YouTube son ofrecidos por terceros que pueden instalar sus propias
-              cookies. Puedes aceptarlas, rechazarlas o elegir.{" "}
+              {t.texto}{" "}
               <Link href={RUTA_POLITICA} className="underline hover:text-accent">
-                Más información
+                {t.info}
               </Link>
             </p>
             <div className="flex flex-col sm:flex-row gap-3">
@@ -70,19 +89,19 @@ export function BannerCookies() {
                 onClick={() => guardar(false)}
                 className="flex-1 px-5 py-3 rounded-lg bg-foreground text-white text-sm font-semibold hover:bg-foreground/90 transition-colors"
               >
-                Rechazar
+                {t.rechazar}
               </button>
               <button
                 onClick={() => guardar(true)}
                 className="flex-1 px-5 py-3 rounded-lg bg-foreground text-white text-sm font-semibold hover:bg-foreground/90 transition-colors"
               >
-                Aceptar
+                {t.aceptar}
               </button>
               <button
                 onClick={abrirConfiguracion}
                 className="flex-1 px-5 py-3 rounded-lg border border-border text-sm font-semibold hover:border-accent hover:text-accent transition-colors"
               >
-                Configurar
+                {t.configurarCorto}
               </button>
             </div>
           </>
@@ -91,14 +110,14 @@ export function BannerCookies() {
           <>
             <div className="divide-y divide-border mb-6">
               <Categoria
-                titulo="Técnicas (necesarias)"
-                descripcion="Imprescindibles para que la web funcione, por ejemplo para recordar esta elección. No se pueden desactivar."
+                titulo={t.tecnicas}
+                descripcion={t.tecnicasTexto}
                 activa
                 bloqueada
               />
               <Categoria
-                titulo="Contenido de terceros"
-                descripcion="Permiten ver vídeos de YouTube y otros contenidos incrustados. Estos servicios pueden instalar sus propias cookies."
+                titulo={t.terceros}
+                descripcion={t.tercerosTexto}
                 activa={externos}
                 onChange={setExternos}
               />
@@ -108,13 +127,13 @@ export function BannerCookies() {
                 onClick={() => guardar(false)}
                 className="flex-1 px-5 py-3 rounded-lg border border-border text-sm font-semibold hover:border-accent hover:text-accent transition-colors"
               >
-                Rechazar todas
+                {t.rechazarTodas}
               </button>
               <button
                 onClick={() => guardar(externos)}
                 className="flex-1 px-5 py-3 rounded-lg bg-foreground text-white text-sm font-semibold hover:bg-foreground/90 transition-colors"
               >
-                Guardar selección
+                {t.guardar}
               </button>
             </div>
           </>

@@ -2,7 +2,7 @@
 // Se usa en Banda, Coral, Claxon Boys y Charanga. Estilos: .hire-* en globals.css.
 // Bloque azul con un pentagrama y una melodía que sube hacia el botón amarillo.
 
-import Link from "next/link"
+import Link from "@/components/idioma/link"
 import { PentagramaContratar } from "@/components/pentagrama-contratar"
 
 type Props = {

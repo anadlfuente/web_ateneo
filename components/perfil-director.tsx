@@ -3,6 +3,7 @@
 // Se usa en app/banda/directores y app/coral/director.
 // Datos: data/directores-banda.js y data/director-coral.js. Estilos: .director-* en globals.css.
 
+import { useIdioma } from "@/lib/idioma"
 import TextoRico from "@/components/text-bold"
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
 
 export function PerfilDirector({ titulo, cargo, nombre, imagen, alt = "", parrafos, agrupacion, invertido = false }: Props) {
   const nombreVisible = nombre ?? titulo
+  const en = useIdioma() === "en"
   const cargoVisible = cargo ?? titulo
   const [entradilla, ...resto] = parrafos
   // "Julián Oliver López" → "director-julian-oliver-lopez"
@@ -32,7 +34,7 @@ export function PerfilDirector({ titulo, cargo, nombre, imagen, alt = "", parraf
           <img src={imagen} alt={alt} loading="lazy" className="director-photo" />
           <figcaption className="director-caption">
             <span className="director-caption-role">{cargoVisible}</span>
-            <span>de la {agrupacion}</span>
+            <span>{en ? `of the ${agrupacion}` : `de la ${agrupacion}`}</span>
           </figcaption>
         </figure>
       )}

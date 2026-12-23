@@ -6,8 +6,11 @@
 //   noticias.php?agrupacion=coral-cantares → solo las de una agrupación
 //   noticias.php?limite=4                 → como mucho 4
 //   noticias.php?slug=estrenamos-web-2026 → una noticia completa
+//   …&idioma=en                           → con los textos en inglés que estén traducidos
+//                                           (los que no, en español; ver api/_traducciones.php)
 
 require __DIR__ . '/eventos-db.php';
+require_once __DIR__ . '/_traducciones.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -64,8 +67,14 @@ try {
             exit;
         }
 
+        $idioma = trIdiomaPedido();
+        $noticia = formatearNoticia($fila, true);
+        if ($idioma !== 'es') {
+            $noticia = trAplicar($noticia, trLeer('noticia', [$fila['id']], $idioma)[(int)$fila['id']] ?? null, 'noticia');
+        }
+
         header('Cache-Control: public, max-age=60');
-        echo json_encode(formatearNoticia($fila, true), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        echo json_encode($noticia, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
     }
 
@@ -92,7 +101,7 @@ try {
 
     $limite = min(max((int)($_GET['limite'] ?? 200), 1), 500);
 
-        $sql = 'SELECT slug, titulo, resumen, fecha, autor, categoria, imagen, imagen_alt, destacada, agrupaciones, fuentes
+        $sql = 'SELECT id, slug, titulo, resumen, fecha, autor, categoria, imagen, imagen_alt, destacada, agrupaciones, fuentes
             FROM noticias
             WHERE ' . implode(' AND ', $where) . "
             ORDER BY fecha DESC, id DESC
@@ -100,7 +109,13 @@ try {
 
     $stmt = db()->prepare($sql);
     $stmt->execute($params);
-    $noticias = array_map(fn($n) => formatearNoticia($n, false), $stmt->fetchAll());
+    $filas = $stmt->fetchAll();
+    $idioma = trIdiomaPedido();
+    $traducciones = $idioma !== 'es' ? trLeer('noticia', array_column($filas, 'id'), $idioma) : [];
+    $noticias = array_map(
+        fn($n) => trAplicar(formatearNoticia($n, false), $traducciones[(int)$n['id']] ?? null, 'noticia'),
+        $filas
+    );
 
     header('Cache-Control: public, max-age=60');
     echo json_encode($noticias, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

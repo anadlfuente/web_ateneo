@@ -2,6 +2,7 @@
 // la página del calendario y la página de cada evento.
 
 import { urlArchivo } from "@/lib/noticias"
+import { LOCALE, type Idioma } from "@/lib/idioma"
 
 export type AgrupacionId = "banda" | "coral" | "charanga" | "claxon" | "camara" | "ateneo"
 export type TipoId = "concierto" | "actuacion" | "ensayo" | "actividad"
@@ -90,10 +91,28 @@ export const TIPOS: Record<TipoId, string> = {
   actividad: "Actividad",
 }
 
+// En inglés (los nombres propios de las agrupaciones no se traducen)
+const TIPOS_EN: Record<TipoId, string> = {
+  concierto: "Concert",
+  actuacion: "Performance",
+  ensayo: "Rehearsal",
+  actividad: "Activity",
+}
+const NOMBRES_EN: Partial<Record<AgrupacionId, string>> = {
+  banda: "Symphonic Band",
+  camara: "Chamber groups",
+}
+
+/** Nombre del tipo de evento en el idioma de la página. */
+export function nombreTipo(tipo: TipoId, idioma: Idioma = "es") {
+  return (idioma === "en" ? TIPOS_EN : TIPOS)[tipo] ?? tipo
+}
+
 // Lo que sale en la portada: todo menos los ensayos
 export const TIPOS_PUBLICOS: TipoId[] = ["concierto", "actuacion", "actividad"]
 
 const MESES_CORTOS = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"]
+const MESES_CORTOS_EN = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 
 // Dirección del PHP. En local se pone en .env.local; en el hosting es "/api"
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "/api"
@@ -107,6 +126,7 @@ export async function obtenerEventos(params: {
   limite?: number
   pasados?: boolean
   id?: number
+  idioma?: Idioma      // "en": título, lugar y descripción en inglés si están traducidos
 } = {}): Promise<Evento[]> {
   const query = new URLSearchParams()
   if (params.desde) query.set("desde", params.desde)
@@ -116,6 +136,7 @@ export async function obtenerEventos(params: {
   if (params.limite) query.set("limite", String(params.limite))
   if (params.pasados) query.set("pasados", "1")
   if (params.id) query.set("id", String(params.id))
+  if (params.idioma === "en") query.set("idioma", "en")
 
   const res = await fetch(`${API_URL}/eventos.php?${query}`)
   if (!res.ok) throw new Error("No se pudieron cargar los eventos")
@@ -123,15 +144,16 @@ export async function obtenerEventos(params: {
 }
 
 // "2026-11-21" → { dia: "21", mes: "NOV", anio: "2026" }
-export function partesFecha(fecha: string) {
+export function partesFecha(fecha: string, idioma: Idioma = "es") {
   const [anio, mes, dia] = fecha.split("-")
-  return { dia, mes: MESES_CORTOS[Number(mes) - 1], anio }
+  return { dia, mes: (idioma === "en" ? MESES_CORTOS_EN : MESES_CORTOS)[Number(mes) - 1], anio }
 }
 
 // "2026-11-21" → "sábado, 21 de noviembre de 2026"
-export function fechaLarga(fecha: string) {
+// En inglés: "Saturday 21 November 2026"
+export function fechaLarga(fecha: string, idioma: Idioma = "es") {
   const [a, m, d] = fecha.split("-").map(Number)
-  return new Date(a, m - 1, d).toLocaleDateString("es-ES", {
+  return new Date(a, m - 1, d).toLocaleDateString(LOCALE[idioma], {
     weekday: "long", day: "numeric", month: "long", year: "numeric",
   })
 }
@@ -143,8 +165,10 @@ export function aISO(fecha: Date) {
   return `${fecha.getFullYear()}-${m}-${d}`
 }
 
-export function infoAgrupacion(id: string) {
-  return AGRUPACIONES[id as AgrupacionId] ?? AGRUPACIONES.ateneo
+export function infoAgrupacion(id: string, idioma: Idioma = "es") {
+  const clave = (id in AGRUPACIONES ? id : "ateneo") as AgrupacionId
+  const info = AGRUPACIONES[clave]
+  return idioma === "en" && NOMBRES_EN[clave] ? { ...info, nombre: NOMBRES_EN[clave]! } : info
 }
 
 // Agrupaciones de un evento: "banda,coral" → ["banda", "coral"]
@@ -206,7 +230,7 @@ const DURACION_HORAS = 2
 
 // Enlace que abre Google Calendar con el evento ya relleno.
 // Sin hora → evento de día completo. Con hora → dura DURACION_HORAS.
-export function urlGoogleCalendar(ev: Evento) {
+export function urlGoogleCalendar(ev: Evento, idioma: Idioma = "es") {
   const [a, m, d] = ev.fecha.split("-").map(Number)
   const dos = (n: number) => String(n).padStart(2, "0")
   // Fecha → "20261121" o "20261121T200000"
@@ -232,7 +256,9 @@ export function urlGoogleCalendar(ev: Evento) {
   })
   if (ev.lugar) params.set("location", `${ev.lugar}, Mieres`)
   if (typeof window !== "undefined") {
-    params.set("details", `Más información: ${window.location.origin}/evento?id=${ev.id}`)
+    params.set("details", idioma === "en"
+      ? `More information: ${window.location.origin}/en/evento/?id=${ev.id}`
+      : `Más información: ${window.location.origin}/evento?id=${ev.id}`)
   }
   return `https://calendar.google.com/calendar/render?${params}`
 }

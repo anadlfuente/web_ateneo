@@ -9,7 +9,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react"
 import Image from "next/image"
-import Link from "next/link"
+import Link from "@/components/idioma/link"
 import { ExitoEnviado } from "@/components/exito-enviado"
 import { usePrecioBailarin } from "@/lib/use-precio-bailarin"
 import { ArrowRight, AlertCircle, Loader2, Music, Drum, House, Bus, GraduationCap, Heart, Users, Star, type LucideIcon } from "lucide-react"
@@ -20,6 +20,33 @@ import { useDocumento } from "@/lib/cms/cliente"
 import { CONTACTO } from "@/lib/cms/documentos/global"
 import { HAZTE_SOCIO } from "@/lib/cms/documentos/paginas"
 import { FORMULARIO_SOCIOS } from "@/lib/cms/documentos/formularios"
+import { useIdioma } from "@/lib/idioma"
+import { useComun } from "@/lib/i18n"
+
+const T = {
+  es: {
+    nombre: "Escribe tu nombre.", apellidos: "Escribe tus apellidos.", email: "Escribe tu correo electrónico para poder contactarte.",
+    emailFormato: "Revisa el correo: debe tener el formato nombre@ejemplo.com.", telefono: "Revisa el teléfono: solo números, espacios y +.",
+    privacidad: "Debes aceptar la política de privacidad para enviar la solicitud.",
+    errorEnvio: (e: string) => `No se ha podido enviar la solicitud. Inténtalo más tarde o escribe a ${e}.`,
+    errorConexion: "No se ha podido conectar. Comprueba tu conexión e inténtalo de nuevo.",
+    cuota: (p: string, mes: string) => `Cuota: ${p} euros al año${mes ? `, ${mes.replace("€", "euros")}` : ""}.`, alAnio: "al año",
+    obligatorios: ["Los campos con ", "asterisco", " son obligatorios."],
+    nombreLabel: "Nombre", apellidosLabel: "Apellidos", correo: "Correo electrónico", telefonoLabel: "Teléfono", opcional: "(opcional)",
+    acepto: "He leído y acepto la", politica: "política de privacidad", enviando: "Enviando…",
+  },
+  en: {
+    nombre: "Please enter your first name.", apellidos: "Please enter your surname.", email: "Please enter your email address so we can contact you.",
+    emailFormato: "Check your email address: it should look like name@example.com.", telefono: "Check the phone number: only numbers, spaces and +.",
+    privacidad: "You must accept the privacy policy to send the request.",
+    errorEnvio: (e: string) => `The request couldn't be sent. Please try again later or email ${e}.`,
+    errorConexion: "We couldn't connect. Check your connection and try again.",
+    cuota: (p: string, mes: string) => `Fee: ${p} euros a year${mes ? `, ${mes.replace("€", "euros")}` : ""}.`, alAnio: "a year",
+    obligatorios: ["Fields marked with ", "an asterisk", " are required."],
+    nombreLabel: "First name", apellidosLabel: "Surname", correo: "Email", telefonoLabel: "Phone", opcional: "(optional)",
+    acepto: "I have read and accept the", politica: "privacy policy", enviando: "Sending…",
+  },
+}
 
 // En local usa la dirección de .env.development.local; en el hosting, /api/socios.php
 const URL_SOCIOS = process.env.NEXT_PUBLIC_SOCIOS_URL || "/api/socios.php"
@@ -36,6 +63,9 @@ type Errores = Partial<Record<Campo, string>>
 const formularioVacio = { nombre: "", apellidos: "", email: "", telefono: "", web: "" }
 
 export function JoinSection() {
+  const idioma = useIdioma()
+  const t = T[idioma]
+  const c = useComun()
   const pagina = useDocumento(HAZTE_SOCIO)
   const formulario = useDocumento(FORMULARIO_SOCIOS)
   const { emailSocios: EMAIL_SOCIOS } = useDocumento(CONTACTO)
@@ -61,13 +91,13 @@ export function JoinSection() {
 
   function validar(f = form, acepta = privacidad): Errores {
     const e: Errores = {}
-    if (!f.nombre.trim()) e.nombre = "Escribe tu nombre."
-    if (!f.apellidos.trim()) e.apellidos = "Escribe tus apellidos."
-    if (!f.email.trim()) e.email = "Escribe tu correo electrónico para poder contactarte."
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = "Revisa el correo: debe tener el formato nombre@ejemplo.com."
+    if (!f.nombre.trim()) e.nombre = t.nombre
+    if (!f.apellidos.trim()) e.apellidos = t.apellidos
+    if (!f.email.trim()) e.email = t.email
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = t.emailFormato
     // Mismo criterio que api/socios.php
-    if (pideTelefono && f.telefono.trim() && !/^[0-9 +()\-]{6,20}$/.test(f.telefono.trim())) e.telefono = "Revisa el teléfono: solo números, espacios y +."
-    if (!acepta) e.privacidad = "Debes aceptar la política de privacidad para enviar la solicitud."
+    if (pideTelefono && f.telefono.trim() && !/^[0-9 +()\-]{6,20}$/.test(f.telefono.trim())) e.telefono = t.telefono
+    if (!acepta) e.privacidad = t.privacidad
     return e
   }
 
@@ -80,7 +110,7 @@ export function JoinSection() {
   function cambiarExtra(id: string, valor: string | boolean) {
     const nuevo = { ...extra, [id]: valor }
     setExtra(nuevo)
-    if (intentado) setErroresExtra(validarExtra(camposExtra, nuevo))
+    if (intentado) setErroresExtra(validarExtra(camposExtra, nuevo, idioma))
   }
 
   function cambiarPrivacidad(acepta: boolean) {
@@ -92,7 +122,7 @@ export function JoinSection() {
     e.preventDefault()
     setIntentado(true)
     const encontrados = validar()
-    const encontradosExtra = validarExtra(camposExtra, extra)
+    const encontradosExtra = validarExtra(camposExtra, extra, idioma)
     setErrores(encontrados)
     setErroresExtra(encontradosExtra)
 
@@ -114,6 +144,7 @@ export function JoinSection() {
         body: JSON.stringify({
           ...form,
           telefono: pideTelefono ? form.telefono : "",
+          idioma,
           extra: Object.fromEntries(camposExtra.map((c) => [c.id, extra[c.id] ?? (c.tipo === "casilla" ? false : "")])),
         }),
       })
@@ -129,11 +160,11 @@ export function JoinSection() {
         setErroresExtra({})
       } else {
         setEstado("error")
-        setMensajeError(datos?.error || `No se ha podido enviar la solicitud. Inténtalo más tarde o escribe a ${EMAIL_SOCIOS}.`)
+        setMensajeError((idioma === "es" && datos?.error) || t.errorEnvio(EMAIL_SOCIOS))
       }
     } catch {
       setEstado("error")
-      setMensajeError("No se ha podido conectar. Comprueba tu conexión e inténtalo de nuevo.")
+      setMensajeError(t.errorConexion)
     }
   }
 
@@ -162,7 +193,7 @@ export function JoinSection() {
 
             {/* El 20 se pone a bailar y le salen notas musicales (usePrecioBailarin) */}
             <div ref={precio} className="join-price">
-              <p className="sr-only">Cuota: {pagina.precio} euros al año{pagina.precioMes ? `, ${pagina.precioMes.replace("€", "euros")}` : ""}.</p>
+              <p className="sr-only">{t.cuota(String(pagina.precio), pagina.precioMes ?? "")}</p>
               <p className="join-price-amount" aria-hidden="true">
                 <span className="join-price-number">{pagina.precio}</span>
                 <span className="join-price-currency">€</span>
@@ -171,7 +202,7 @@ export function JoinSection() {
                 <span className="join-price-note join-price-note-3">♪</span>
               </p>
               <div className="join-price-detail" aria-hidden="true">
-                <span className="join-price-period">al año</span>
+                <span className="join-price-period">{t.alAnio}</span>
                 {pagina.precioMes && <span className="join-price-month">{pagina.precioMes}</span>}
               </div>
             </div>
@@ -185,18 +216,18 @@ export function JoinSection() {
               <>
                 <h3 className="contact-card-title">{formulario.titulo}</h3>
                 <p className="contact-card-note">
-                  {formulario.nota}{formulario.nota && " "}Los campos con <span aria-hidden="true">*</span><span className="sr-only">asterisco</span> son obligatorios.
+                  {formulario.nota}{formulario.nota && " "}{t.obligatorios[0]}<span aria-hidden="true">*</span><span className="sr-only">{t.obligatorios[1]}</span>{t.obligatorios[2]}
                 </p>
 
                 <form onSubmit={enviar} noValidate className="contact-form">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="contact-field">
-                      <label htmlFor="socio-nombre" className="contact-label">Nombre <span aria-hidden="true">*</span></label>
+                      <label htmlFor="socio-nombre" className="contact-label">{t.nombreLabel} <span aria-hidden="true">*</span></label>
                       <input id="socio-nombre" name="nombre" value={form.nombre} onChange={cambiar} maxLength={100} required autoComplete="given-name" className="contact-input" {...a11y("nombre")} />
                       <ErrorCampo campo="nombre" />
                     </div>
                     <div className="contact-field">
-                      <label htmlFor="socio-apellidos" className="contact-label">Apellidos <span aria-hidden="true">*</span></label>
+                      <label htmlFor="socio-apellidos" className="contact-label">{t.apellidosLabel} <span aria-hidden="true">*</span></label>
                       <input id="socio-apellidos" name="apellidos" value={form.apellidos} onChange={cambiar} maxLength={150} required autoComplete="family-name" className="contact-input" {...a11y("apellidos")} />
                       <ErrorCampo campo="apellidos" />
                     </div>
@@ -204,13 +235,13 @@ export function JoinSection() {
 
                   <div className={`grid gap-4 ${pideTelefono ? "sm:grid-cols-2" : ""}`}>
                     <div className="contact-field">
-                      <label htmlFor="socio-email" className="contact-label">Correo electrónico <span aria-hidden="true">*</span></label>
+                      <label htmlFor="socio-email" className="contact-label">{t.correo} <span aria-hidden="true">*</span></label>
                       <input id="socio-email" name="email" type="email" inputMode="email" value={form.email} onChange={cambiar} required autoComplete="email" spellCheck={false} className="contact-input" {...a11y("email")} />
                       <ErrorCampo campo="email" />
                     </div>
                     {pideTelefono && <div className="contact-field">
                       <label htmlFor="socio-telefono" className="contact-label">
-                        Teléfono <span className="font-normal text-muted-foreground">(opcional)</span>
+                        {t.telefonoLabel} <span className="font-normal text-muted-foreground">{t.opcional}</span>
                       </label>
                       <input id="socio-telefono" name="telefono" type="tel" inputMode="tel" value={form.telefono} onChange={cambiar} maxLength={20} autoComplete="tel" className="contact-input" {...a11y("telefono")} />
                       <ErrorCampo campo="telefono" />
@@ -236,10 +267,10 @@ export function JoinSection() {
                     <label className="contact-check">
                       <input id="socio-privacidad" type="checkbox" checked={privacidad} onChange={(e) => cambiarPrivacidad(e.target.checked)} required {...a11y("privacidad")} />
                       <span>
-                        He leído y acepto la{" "}
+                        {t.acepto}{" "}
                         <Link href="/legal?section=privacy" target="_blank" rel="noopener noreferrer" className="text-link">
-                          política de privacidad
-                          <span className="sr-only"> (se abre en otra pestaña)</span>
+                          {t.politica}
+                          <span className="sr-only"> ({c.pestanaNueva})</span>
                         </Link>
                         . <span aria-hidden="true">*</span>
                       </span>
@@ -258,7 +289,7 @@ export function JoinSection() {
                     {estado === "enviando" ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                        Enviando…
+                        {t.enviando}
                       </>
                     ) : (
                       <>

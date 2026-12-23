@@ -71,10 +71,12 @@ try {
                     'version' => $r['version'],
                 ]);
             }
+            if ($clave === 'global/idiomas') webAplicarIdiomas();
             responder(200, ['ok' => true, 'version' => $r['version'], 'revisiones' => webRevisiones($clave)]);
 
         case 'restablecer':
             webRestablecer($clave, $autor);
+            if ($clave === 'global/idiomas') webAplicarIdiomas();
             responder(200, ['ok' => true, 'version' => 0, 'revisiones' => webRevisiones($clave)]);
 
         default:

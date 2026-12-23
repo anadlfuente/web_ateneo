@@ -5,7 +5,14 @@
 //   2.º pentagrama: vocales
 // Los datos salen de data/transparencia.js. Estilos en globals.css (.junta-*).
 
+"use client"
+
+import { useIdioma } from "@/lib/idioma"
+
 type Miembro = { cargo: string; nombre: string }
+
+// «Vocal» en español; en la versión inglesa del panel, «Board member»
+const esVocal = (cargo: string) => ["vocal", "board member"].includes(cargo.trim().toLowerCase())
 
 type Props = {
   presidencia: { cargo: string; nombre: string; foto?: string }
@@ -35,8 +42,9 @@ function Pentagrama({ titulo, miembros, id }: { titulo: string; miembros: Miembr
 }
 
 export function OrganigramaJunta({ presidencia, junta }: Props) {
-  const cargos = junta.filter((m) => m.cargo !== "Vocal")
-  const vocales = junta.filter((m) => m.cargo === "Vocal")
+  const en = useIdioma() === "en"
+  const cargos = junta.filter((m) => !esVocal(m.cargo))
+  const vocales = junta.filter((m) => esVocal(m.cargo))
 
   return (
     <div className="junta">
@@ -45,7 +53,7 @@ export function OrganigramaJunta({ presidencia, junta }: Props) {
         {presidencia.foto && (
           <img
             src={presidencia.foto}
-            alt={`${presidencia.nombre}, presidente del Ateneo Musical de Mieres`}
+            alt={en ? `${presidencia.nombre}, president of the Ateneo Musical de Mieres` : `${presidencia.nombre}, presidente del Ateneo Musical de Mieres`}
             className="junta-head-photo"
           />
         )}
@@ -55,8 +63,8 @@ export function OrganigramaJunta({ presidencia, junta }: Props) {
         </div>
       </div>
 
-      <Pentagrama id="junta-cargos" titulo="Cargos de la junta" miembros={cargos} />
-      <Pentagrama id="junta-vocales" titulo="Vocales" miembros={vocales} />
+      <Pentagrama id="junta-cargos" titulo={en ? "Board officers" : "Cargos de la junta"} miembros={cargos} />
+      <Pentagrama id="junta-vocales" titulo={en ? "Board members" : "Vocales"} miembros={vocales} />
     </div>
   )
 }

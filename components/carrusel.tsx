@@ -7,6 +7,14 @@
 
 import { useState, useRef, useEffect } from "react"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
+import { useIdioma } from "@/lib/idioma"
+
+const T = {
+  es: { carrusel: "carrusel", fotos: "Fotos", de: (i: number, n: number) => `${i} de ${n}`, grande: (a: string) => `Ver en grande: ${a}`,
+        anterior: "Foto anterior", siguiente: "Foto siguiente", ir: (i: number, n: number) => `Ir a la foto ${i} de ${n}`, ampliada: "Foto ampliada", cerrar: "Cerrar" },
+  en: { carrusel: "carousel", fotos: "Photos", de: (i: number, n: number) => `${i} of ${n}`, grande: (a: string) => `View larger: ${a}`,
+        anterior: "Previous photo", siguiente: "Next photo", ir: (i: number, n: number) => `Go to photo ${i} of ${n}`, ampliada: "Enlarged photo", cerrar: "Close" },
+}
 
 type Foto = {
   src: string
@@ -20,6 +28,7 @@ type Props = {
 }
 
 export default function Carrusel({ fotos }: Props) {
+  const t = T[useIdioma()]
   const [actual, setActual] = useState(0)
   const [ampliada, setAmpliada] = useState(false)
   const inicioX = useRef<number | null>(null)
@@ -81,7 +90,7 @@ export default function Carrusel({ fotos }: Props) {
   const esVideo = (f: Foto) => f.tipo === "video"
 
   return (
-    <div className="carousel" role="region" aria-roledescription="carrusel" aria-label="Fotos">
+    <div className="carousel" role="region" aria-roledescription={t.carrusel} aria-label={t.fotos}>
       {/* Carrusel */}
       <div className="relative">
         <div className="overflow-hidden">
@@ -98,7 +107,7 @@ export default function Carrusel({ fotos }: Props) {
                   key={foto.src}
                   role="group"
                   aria-roledescription="diapositiva"
-                  aria-label={`${i + 1} de ${total}`}
+                  aria-label={t.de(i + 1, total)}
                   aria-hidden={!visible}
                   inert={!visible}
                   className="w-full shrink-0 flex items-center justify-center h-64 md:h-[500px] px-14 md:px-16"
@@ -122,7 +131,7 @@ export default function Carrusel({ fotos }: Props) {
                       type="button"
                       onClick={abrir}
                       className="carousel-zoom"
-                      aria-label={`Ver en grande: ${foto.alt}`}
+                      aria-label={t.grande(foto.alt)}
                     >
                       <img
                         src={foto.src}
@@ -141,10 +150,10 @@ export default function Carrusel({ fotos }: Props) {
 
         {total > 1 && (
           <>
-            <button type="button" onClick={anterior} aria-label="Foto anterior" className="media-nav media-nav-prev">
+            <button type="button" onClick={anterior} aria-label={t.anterior} className="media-nav media-nav-prev">
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
-            <button type="button" onClick={siguiente} aria-label="Foto siguiente" className="media-nav media-nav-next">
+            <button type="button" onClick={siguiente} aria-label={t.siguiente} className="media-nav media-nav-next">
               <ChevronRight className="h-5 w-5" aria-hidden="true" />
             </button>
           </>
@@ -159,7 +168,7 @@ export default function Carrusel({ fotos }: Props) {
               key={foto.src}
               type="button"
               onClick={() => setActual(i)}
-              aria-label={`Ir a la foto ${i + 1} de ${total}`}
+              aria-label={t.ir(i + 1, total)}
               aria-current={i === actual ? "true" : undefined}
               className="carousel-dot"
             />
@@ -177,7 +186,7 @@ export default function Carrusel({ fotos }: Props) {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Foto ampliada"
+          aria-label={t.ampliada}
           className="lightbox"
           onClick={() => setAmpliada(false)}
           onTouchStart={alTocar}
@@ -212,7 +221,7 @@ export default function Carrusel({ fotos }: Props) {
               e.stopPropagation()
               setAmpliada(false)
             }}
-            aria-label="Cerrar"
+            aria-label={t.cerrar}
             className="media-nav media-nav-dark lightbox-close"
           >
             <X className="h-6 w-6" aria-hidden="true" />
@@ -226,7 +235,7 @@ export default function Carrusel({ fotos }: Props) {
                   e.stopPropagation()
                   anterior()
                 }}
-                aria-label="Foto anterior"
+                aria-label={t.anterior}
                 className="media-nav media-nav-dark media-nav-prev"
               >
                 <ChevronLeft className="h-6 w-6" aria-hidden="true" />
@@ -237,7 +246,7 @@ export default function Carrusel({ fotos }: Props) {
                   e.stopPropagation()
                   siguiente()
                 }}
-                aria-label="Foto siguiente"
+                aria-label={t.siguiente}
                 className="media-nav media-nav-dark media-nav-next"
               >
                 <ChevronRight className="h-6 w-6" aria-hidden="true" />

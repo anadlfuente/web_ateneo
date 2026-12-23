@@ -19,6 +19,8 @@ import { CampoFoto } from "@/components/admin/campo-foto"
 import { ErrorAdmin } from "@/lib/admin"
 import { leerEventoAdmin, guardarEventoAdmin, type EventoAdmin } from "@/lib/admin-eventos"
 import { AGRUPACIONES, TIPOS, aISO, type AgrupacionId, type TipoId } from "@/lib/eventos"
+import { SeccionIngles } from "@/components/admin/seccion-ingles"
+import { guardarTraduccion, hayTraduccion, leerTraduccion, type Traduccion } from "@/lib/admin-traducciones"
 
 const EVENTO_VACIO: EventoAdmin = {
   titulo: "", agrupaciones: [], tipo: "concierto", fecha: "", hora: "", lugar: "",
@@ -43,6 +45,10 @@ function Editor() {
   const [aviso, setAviso] = useState("")
   const [guardando, setGuardando] = useState(false)
   const [sucio, setSucio] = useState(false)
+  // Versión en inglés: se carga aparte y se guarda justo después del evento
+  const [ingles, setIngles] = useState<Traduccion>({})
+  const [inglesCambiado, setInglesCambiado] = useState(false)
+  const [erroresIngles, setErroresIngles] = useState<Record<string, string>>({})
   const cajaErrores = useRef<HTMLDivElement>(null)
 
   function recuperarCopia(id?: number) {
@@ -78,6 +84,13 @@ function Editor() {
           recuperarCopia(idParam)
         }
         setEstado("listo")
+        // La traducción no es imprescindible: si falla, el evento se puede editar igual
+        leerTraduccion("evento", origen)
+          .then((t) => {
+            setIngles(t)
+            if (!idParam && hayTraduccion(t)) setInglesCambiado(true)
+          })
+          .catch(() => {})
       })
       .catch((err) => {
         if (err instanceof ErrorAdmin && err.estado === 401) sesionCaducada()
@@ -138,6 +151,21 @@ function Editor() {
 
       // Un evento nuevo pasa a tener su id en la dirección (para que al volver a guardar se actualice)
       if (!evento.id) window.history.replaceState(null, "", `/admin/eventos/editar/?id=${r.id}`)
+
+      // Después, la versión en inglés (si se ha tocado). El evento ya está guardado:
+      // si esto falla, se avisa y se puede volver a guardar sin duplicar nada.
+      if (inglesCambiado) {
+        try {
+          await guardarTraduccion("evento", r.id, ingles)
+          setInglesCambiado(false)
+          setErroresIngles({})
+        } catch (err) {
+          if (err instanceof ErrorAdmin && err.estado === 422) setErroresIngles(err.campos)
+          setSucio(true)
+          setMensajeError(`El evento se ha guardado, pero la versión en inglés no: ${err instanceof ErrorAdmin ? err.message : "inténtalo de nuevo."}`)
+          requestAnimationFrame(() => cajaErrores.current?.focus())
+        }
+      }
     } catch (err) {
       if (err instanceof ErrorAdmin && err.estado === 401) {
         try {
@@ -337,6 +365,22 @@ function Editor() {
             </span>
           </label>
         </section>
+
+        {/* ── Versión en inglés ── */}
+        <SeccionIngles
+          valor={ingles}
+          alCambiar={(t) => {
+            setIngles(t)
+            setInglesCambiado(true)
+            setSucio(true)
+          }}
+          campos={[
+            { clave: "titulo", etiqueta: "Título en inglés", espanol: evento.titulo },
+            { clave: "descripcion", etiqueta: "Descripción en inglés", espanol: evento.descripcion, largo: true },
+          ]}
+          errores={erroresIngles}
+          abierta={hayTraduccion(ingles) || Object.keys(erroresIngles).length > 0}
+        />
 
         {/* ── Botones (se quedan fijos abajo al bajar por la página) ── */}
         <div className="sticky bottom-0 z-10 -mx-6 flex flex-wrap items-center gap-3 border-t border-border bg-white px-6 py-4">

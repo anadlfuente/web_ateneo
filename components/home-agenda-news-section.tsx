@@ -2,13 +2,29 @@
 
 import { useEffect, useState } from "react"
 import Image from "next/image"
-import Link from "next/link"
+import Link from "@/components/idioma/link"
 import { ArrowRight } from "lucide-react"
 import { aISO, fechaLarga, infoAgrupacion, agrupacionesEvento, LOGOS_AGRUPACION, obtenerEventos, TIPOS_PUBLICOS, type Evento } from "@/lib/eventos"
 import { formatearFecha, useNoticias, urlNoticia } from "@/lib/noticias"
 import { TituloResaltado } from "@/components/cms/textos"
 import { TIPOS_BLOQUE } from "@/lib/cms/bloques"
 import type { Datos } from "@/lib/cms/esquema"
+import { useIdioma } from "@/lib/idioma"
+
+const T = {
+  es: {
+    cargandoEventos: "Cargando eventos…", errorEventos: "No hemos podido cargar el calendario. Inténtalo de nuevo más tarde.",
+    sinEventos: "No hay próximos eventos publicados.", calendario: "Ver calendario completo",
+    cargandoNoticias: "Cargando noticias…", errorNoticias: "No se han podido cargar las noticias. Inténtalo de nuevo más tarde.",
+    sinNoticias: "No hay noticias publicadas.", imagen: (t: string) => `Imagen de la noticia: ${t}`, noticias: "Ver todas las noticias",
+  },
+  en: {
+    cargandoEventos: "Loading events…", errorEventos: "We couldn't load the calendar. Please try again later.",
+    sinEventos: "There are no upcoming events yet.", calendario: "See the full calendar",
+    cargandoNoticias: "Loading news…", errorNoticias: "We couldn't load the news. Please try again later.",
+    sinNoticias: "There are no news articles yet.", imagen: (t: string) => `News photo: ${t}`, noticias: "See all news",
+  },
+}
 
 // Agenda y noticias (bloque "agenda" de la home): los textos se editan en el
 // panel; los eventos y las noticias, en sus propias secciones del panel.
@@ -25,13 +41,15 @@ function capitalizar(texto: string) {
 }
 export function HomeAgendaNewsSection({ datos = POR_DEFECTO }: { datos?: Datos }) {
   const d = datos as unknown as DatosAgenda
+  const idioma = useIdioma()
+  const t = T[idioma]
   const numEventos = Math.min(8, Math.max(1, Number(d.numEventos) || 4))
   const [eventos, setEventos] = useState<Evento[] | null>(null)
   const [error, setError] = useState(false)
   const { noticias, error: errorNoticias } = useNoticias({ limite: Math.min(8, Math.max(1, Number(d.numNoticias) || 4)) })
 
   useEffect(() => {
-    obtenerEventos({ limite: 20, tipos: TIPOS_PUBLICOS })
+    obtenerEventos({ limite: 20, tipos: TIPOS_PUBLICOS, idioma })
       .then((items) => {
         const hoy = aISO(new Date())
         setEventos(items
@@ -40,7 +58,7 @@ export function HomeAgendaNewsSection({ datos = POR_DEFECTO }: { datos?: Datos }
           .slice(0, numEventos))
       })
       .catch(() => setError(true))
-  }, [numEventos])
+  }, [numEventos, idioma])
 
   return (
     <section className="home-section home-section-blue text-foreground">
@@ -55,15 +73,15 @@ export function HomeAgendaNewsSection({ datos = POR_DEFECTO }: { datos?: Datos }
           <div>
             <p className="mb-4 font-semibold">{d.tituloEventos}</p>
             {eventos === null && !error && (
-              <p role="status" aria-live="polite">Cargando eventos…</p>
+              <p role="status" aria-live="polite">{t.cargandoEventos}</p>
             )}
             {error && (
               <p role="alert" className="home-card p-4">
-                No hemos podido cargar el calendario. Inténtalo de nuevo más tarde.
+                {t.errorEventos}
               </p>
             )}
             {eventos?.length === 0 && (
-              <p className="home-card p-4">No hay próximos eventos publicados.</p>
+              <p className="home-card p-4">{t.sinEventos}</p>
             )}
             {eventos && eventos.length > 0 && (
               <ul className="space-y-3">
@@ -71,13 +89,13 @@ export function HomeAgendaNewsSection({ datos = POR_DEFECTO }: { datos?: Datos }
                   <li key={evento.id}>
                     <Link href={`/evento?id=${evento.id}`} className="home-card home-card-link flex items-center justify-between gap-4 p-4">
                       <div className="min-w-0">
-                        <p className="mb-1 text-sm font-semibold">{capitalizar(fechaLarga(evento.fecha))}{evento.hora ? ` · ${evento.hora} h` : ""}</p>
+                        <p className="mb-1 text-sm font-semibold">{capitalizar(fechaLarga(evento.fecha, idioma))}{evento.hora ? ` · ${evento.hora} h` : ""}</p>
                         <h3 className="mb-1 font-semibold">{evento.titulo}</h3>
                         {evento.lugar && <p className="text-sm">{evento.lugar}</p>}
                       </div>
                       <Image
                         src={LOGOS_AGRUPACION[agrupacionesEvento(evento)[0]]}
-                        alt={agrupacionesEvento(evento).map((a) => infoAgrupacion(a).nombre).join(", ")}
+                        alt={agrupacionesEvento(evento).map((a) => infoAgrupacion(a, idioma).nombre).join(", ")}
                         width={80}
                         height={80}
                         loading="lazy"
@@ -89,32 +107,32 @@ export function HomeAgendaNewsSection({ datos = POR_DEFECTO }: { datos?: Datos }
               </ul>
             )}
             <Link href="/calendar" className="text-link mt-4 inline-flex min-h-11 items-center gap-2 font-semibold">
-              Ver calendario completo <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              {t.calendario} <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
                     <div>
             <p className="mb-4 font-semibold">{d.tituloNoticias}</p>
             {noticias === null && !errorNoticias && (
-              <p role="status" aria-live="polite">Cargando noticias…</p>
+              <p role="status" aria-live="polite">{t.cargandoNoticias}</p>
             )}
             {errorNoticias && (
               <p role="alert" className="home-card p-4">
-                No se han podido cargar las noticias. Inténtalo de nuevo más tarde.
+                {t.errorNoticias}
               </p>
             )}
             {noticias?.length === 0 && (
-              <p className="home-card p-4">No hay noticias publicadas.</p>
+              <p className="home-card p-4">{t.sinNoticias}</p>
             )}
             {noticias && noticias.length > 0 && (
               <ul className="space-y-3">
                 {noticias.map((noticia) => (
                   <li key={noticia.slug}>
-                    <a href={urlNoticia(noticia.slug)} className="home-card home-card-link grid grid-cols-[5.5rem_1fr] gap-3 p-3 sm:grid-cols-[7rem_1fr]">
+                    <a href={urlNoticia(noticia.slug, idioma)} className="home-card home-card-link grid grid-cols-[5.5rem_1fr] gap-3 p-3 sm:grid-cols-[7rem_1fr]">
                       <div className="relative aspect-square overflow-hidden">
                         <Image
                           src={noticia.imagen}
-                          alt={noticia.tieneImagenPropia ? (noticia.imagenAlt || `Imagen de la noticia: ${noticia.titulo}`) : ""}
+                          alt={noticia.tieneImagenPropia ? (noticia.imagenAlt || t.imagen(noticia.titulo)) : ""}
                           fill
                           sizes="112px"
                           loading="lazy"
@@ -122,7 +140,7 @@ export function HomeAgendaNewsSection({ datos = POR_DEFECTO }: { datos?: Datos }
                         />
                       </div>
                       <div>
-                        <p className="mb-1 text-sm">{formatearFecha(noticia.fecha)}</p>
+                        <p className="mb-1 text-sm">{formatearFecha(noticia.fecha, idioma)}</p>
                         <h3 className="mb-1 font-semibold">{noticia.titulo}</h3>
                         <p className="text-sm">{resumenPorPalabras(noticia.resumen)}</p>
                       </div>
@@ -132,7 +150,7 @@ export function HomeAgendaNewsSection({ datos = POR_DEFECTO }: { datos?: Datos }
               </ul>
             )}
             <Link href="/noticias" className="text-link mt-4 inline-flex min-h-11 items-center gap-2 font-semibold">
-              Ver todas las noticias <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              {t.noticias} <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </div>

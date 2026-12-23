@@ -11,10 +11,12 @@ import { useDocumento } from "@/lib/cms/cliente"
 import { BANDA, BANDA_DIRECTORES, CORAL, CORAL_DIRECTOR } from "@/lib/cms/documentos/paginas"
 import { fondoSeccion } from "@/lib/fondos"
 import type { Bloque } from "@/lib/cms/esquema"
+import { useIdioma } from "@/lib/idioma"
 
 const DOCS = { banda: BANDA, coral: CORAL } as const
 const DOCS_DIRECTORES = { banda: BANDA_DIRECTORES, coral: CORAL_DIRECTOR } as const
 const NOMBRES = { banda: "Banda Sinfónica", coral: "Coral Cantares" } as const
+const NOMBRES_EN = { banda: "Symphonic Band", coral: "Coral Cantares" } as const
 type Agrupacion = keyof typeof DOCS
 
 type DatosAgrupacion = {
@@ -75,6 +77,7 @@ export function HistoriaAgrupacion({ agrupacion }: { agrupacion: Agrupacion }) {
 type Ficha = { titulo?: string; cargo?: string; nombre?: string; imagen?: string | null; alt?: string; parrafos: string[] }
 
 export function DirectoresAgrupacion({ agrupacion }: { agrupacion: Agrupacion }) {
+  const idioma = useIdioma()
   const d = useDocumento(DOCS_DIRECTORES[agrupacion] as { clave: string; porDefecto: { bloques: Ficha[]; extra: Bloque[] } })
   return (
     <>
@@ -88,7 +91,7 @@ export function DirectoresAgrupacion({ agrupacion }: { agrupacion: Agrupacion })
               imagen={ficha.imagen ? foto(ficha.imagen) : null}
               alt={ficha.alt}
               parrafos={(ficha.parrafos ?? []).filter(Boolean)}
-              agrupacion={NOMBRES[agrupacion]}
+              agrupacion={(idioma === "en" ? NOMBRES_EN : NOMBRES)[agrupacion]}
               invertido={i % 2 === 1}
             />
           </div>

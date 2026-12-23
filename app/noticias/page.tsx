@@ -11,6 +11,28 @@ import { useNoticias, obtenerNoticias, BANNER_NOTICIAS, type NoticiaResumen } fr
 import { NoticiaApertura, NoticiaSecundaria, NoticiaFila, FilaArchivo } from "@/components/noticias-listado"
 import { RedesFlotante } from "@/components/redes-flotante"
 import { MigasDePan } from "@/components/migas-de-pan"
+import { useIdioma } from "@/lib/idioma"
+
+const T = {
+  es: {
+    titulo: "Últimas noticias", miga: "Noticias", buscar: "Buscar noticias", borrar: "Borrar búsqueda",
+    errorBuscar: "No se ha podido hacer la búsqueda", buscando: "Buscando…",
+    resultados: (n: number, q: string) => `${n} ${n === 1 ? "resultado" : "resultados"} para «${q}»`,
+    probar: "Prueba con otra palabra o quita el filtro de categoría.", otras: "Otras noticias recientes", mas: "Más noticias",
+    archivo: "Archivo de noticias", publicaciones: (n: number) => `${n} ${n === 1 ? "publicación" : "publicaciones"}`, en: (a: string) => ` en ${a}`,
+    filtrar: "Filtrar archivo por año", todos: "Todos", mostrarMas: "Mostrar más", cargando: "Cargando noticias…",
+    error: "No se han podido cargar las noticias. Inténtalo de nuevo más tarde.", vacio: "Todavía no hay noticias publicadas.",
+  },
+  en: {
+    titulo: "Latest news", miga: "News", buscar: "Search news", borrar: "Clear search",
+    errorBuscar: "The search couldn't be completed", buscando: "Searching…",
+    resultados: (n: number, q: string) => `${n} ${n === 1 ? "result" : "results"} for “${q}”`,
+    probar: "Try another word.", otras: "Other recent news", mas: "More news",
+    archivo: "News archive", publicaciones: (n: number) => `${n} ${n === 1 ? "article" : "articles"}`, en: (a: string) => ` in ${a}`,
+    filtrar: "Filter the archive by year", todos: "All", mostrarMas: "Show more", cargando: "Loading news…",
+    error: "We couldn't load the news. Please try again later.", vacio: "There are no news articles yet.",
+  },
+}
 
 const EN_PORTADA = 9          // las 9 más recientes salen en la portada; el resto, en el archivo
 const POR_TANDA_ARCHIVO = 10  // cuántas más se enseñan al pulsar «Mostrar más»
@@ -25,6 +47,8 @@ const clasePastilla = (activa: boolean, oscura = false) =>
   }`
 
 export default function NoticiasPage() {
+  const idioma = useIdioma()
+  const t = T[idioma]
   const { noticias, error } = useNoticias()
   const todas = noticias ?? []
   const [anio, setAnio] = useState("Todos")
@@ -45,7 +69,7 @@ export default function NoticiasPage() {
     let cancelado = false
     // Espera a que se deje de escribir un momento antes de preguntar al PHP
     const espera = setTimeout(() => {
-      obtenerNoticias({ buscar: termino })
+      obtenerNoticias({ buscar: termino, idioma })
         .then((datos) => {
           if (!cancelado) {
             setResultados(datos)
@@ -60,7 +84,7 @@ export default function NoticiasPage() {
       cancelado = true
       clearTimeout(espera)
     }
-  }, [termino, buscando])
+  }, [termino, buscando, idioma])
 
    // ── Portada: la destacada (si hay) va primero; el resto, por fecha ──
   const destacada = todas.find((n) => n.destacada)
@@ -88,26 +112,26 @@ export default function NoticiasPage() {
 
       {/* Banner */}
       <PageHero imagen={BANNER_NOTICIAS} altoMinimo="min-h-[40vh]">
-        <h1 className="text-white text-5xl md:text-7xl font-serif">Últimas noticias</h1>
+        <h1 className="text-white text-5xl md:text-7xl font-serif">{t.titulo}</h1>
       </PageHero>
 
       {/* Migas de pan */}
-          <MigasDePan items={[{ nombre: "Noticias" }]} />
+          <MigasDePan items={[{ nombre: t.miga }]} />
 
               <div className="bg-background pt-10 pb-20 md:pt-12">
         <div className="mx-auto max-w-7xl px-4 md:px-8">
           {/* Buscador */}
           <div className="mb-8 flex md:justify-end">
 
-            <div className="flex h-12 w-full items-center gap-2.5 rounded-full border-2 border-[#b9bcc4] bg-[#ffffff] px-4 focus-within:border-dark md:w-[340px]">
+            <div className="flex h-12 w-full items-center gap-2.5 rounded-full border-2 border-[#b9bcc4] bg-[var(--surface)] px-4 focus-within:border-dark md:w-[340px]">
               <Search aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
-              <label htmlFor="buscar-noticias" className="sr-only">Buscar noticias</label>
+              <label htmlFor="buscar-noticias" className="sr-only">{t.buscar}</label>
               <input
                 id="buscar-noticias"
                 type="search"
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
-                placeholder="Buscar noticias"
+                placeholder={t.buscar}
                 autoComplete="off"
                 className="w-full bg-transparent text-base text-dark outline-none placeholder:text-muted-foreground"
               />
@@ -115,7 +139,7 @@ export default function NoticiasPage() {
                 <button
                   type="button"
                   onClick={() => setBusqueda("")}
-                  aria-label="Borrar búsqueda"
+                  aria-label={t.borrar}
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-dark/10"
                 >
                   <X aria-hidden="true" className="h-4 w-4" />
@@ -126,14 +150,14 @@ export default function NoticiasPage() {
 
           {/* ── Mientras se busca: lista de resultados ── */}
           {buscando ? (
-            <section aria-labelledby="titulo-resultados" className="rounded-xl bg-[#ffffff] px-5 pb-6 pt-6 md:px-10 md:pt-9">
+            <section aria-labelledby="titulo-resultados" className="rounded-xl bg-[var(--surface)] px-5 pb-6 pt-6 md:px-10 md:pt-9">
               <h2 id="titulo-resultados" className="border-b-2 border-dark pb-4 text-2xl font-black">
                 <span role="status" aria-live="polite">
                   {errorBusqueda
-                    ? "No se ha podido hacer la búsqueda"
+                    ? t.errorBuscar
                     : resultadosFiltrados === null
-                      ? "Buscando…"
-                      : `${resultadosFiltrados.length} ${resultadosFiltrados.length === 1 ? "resultado" : "resultados"} para «${termino}»`}
+                      ? t.buscando
+                      : t.resultados(resultadosFiltrados.length, termino)}
                 </span>
               </h2>
               {resultadosFiltrados && resultadosFiltrados.length > 0 && (
@@ -144,7 +168,7 @@ export default function NoticiasPage() {
                 </ul>
               )}
               {resultadosFiltrados && resultadosFiltrados.length === 0 && (
-                <p className="pt-6 text-muted-foreground">Prueba con otra palabra o quita el filtro de categoría.</p>
+                <p className="pt-6 text-muted-foreground">{t.probar}</p>
               )}
             </section>
           ) : (
@@ -155,7 +179,7 @@ export default function NoticiasPage() {
                   <NoticiaApertura noticia={apertura} />
                   {secundarias.length > 0 && (
                     <aside
-                      aria-label="Otras noticias recientes"
+                      aria-label={t.otras}
                       className="flex flex-[1_1_320px] flex-col gap-6 lg:border-l lg:border-[#c9ccd3] lg:pl-8"
                     >
                       {secundarias.map((n) => (
@@ -168,7 +192,7 @@ export default function NoticiasPage() {
 
               {filas.length > 0 && (
                 <section aria-labelledby="titulo-mas-noticias" className="mt-12 md:mt-16">
-                  <h2 id="titulo-mas-noticias" className="text-2xl font-black md:text-[22px]">Más noticias</h2>
+                  <h2 id="titulo-mas-noticias" className="text-2xl font-black md:text-[22px]">{t.mas}</h2>
                   <div aria-hidden="true" className="mb-7 mt-2.5 h-[5px] w-14 bg-accent-yellow" />
                   <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
                     {filas.map((n) => (
@@ -180,17 +204,17 @@ export default function NoticiasPage() {
 
               {/* ── Archivo (solo si hay noticias que no caben en la portada) ── */}
               {archivoCompleto.length > 0 && (
-                <section aria-labelledby="titulo-archivo" className="mt-16 rounded-xl bg-[#ffffff] px-5 pb-6 pt-6 md:mt-20 md:px-10 md:pt-9">
+                <section aria-labelledby="titulo-archivo" className="mt-16 rounded-xl bg-[var(--surface)] px-5 pb-6 pt-6 md:mt-20 md:px-10 md:pt-9">
                   <div className="flex flex-col gap-4 border-b-2 border-dark pb-5 md:flex-row md:items-end md:justify-between">
                     <div>
-                      <h2 id="titulo-archivo" className="text-2xl font-black md:text-[22px]">Archivo de noticias</h2>
+                      <h2 id="titulo-archivo" className="text-2xl font-black md:text-[22px]">{t.archivo}</h2>
                       <p className="mt-1 text-[15px] text-muted-foreground">
-                        {archivo.length} {archivo.length === 1 ? "publicación" : "publicaciones"}
-                        {anio !== "Todos" && ` en ${anio}`}
+                        {t.publicaciones(archivo.length)}
+                        {anio !== "Todos" && t.en(anio)}
                       </p>
                     </div>
                     {anios.length > 1 && (
-                      <div role="group" aria-label="Filtrar archivo por año" className="-mx-5 flex gap-1.5 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:px-0">
+                      <div role="group" aria-label={t.filtrar} className="-mx-5 flex gap-1.5 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:px-0">
                         {["Todos", ...anios].map((a) => (
                           <button
                             key={a}
@@ -199,7 +223,7 @@ export default function NoticiasPage() {
                             onClick={() => cambiarAnio(a)}
                             className={`shrink-0 ${clasePastilla(anio === a, true)}`}
                           >
-                            {a}
+                            {a === "Todos" ? t.todos : a}
                           </button>
                         ))}
                       </div>
@@ -217,7 +241,7 @@ export default function NoticiasPage() {
                         onClick={() => setVisiblesArchivo((v) => v + POR_TANDA_ARCHIVO)}
                         className="min-h-12 w-full rounded-full border-2 border-dark px-7 font-bold hover:bg-dark hover:text-white md:w-auto"
                       >
-                        Mostrar más
+                        {t.mostrarMas}
                       </button>
                     </div>
                   )}
@@ -228,15 +252,15 @@ export default function NoticiasPage() {
 
           {/* Estados de carga y error */}
           {noticias === null && !error && (
-            <p role="status" aria-live="polite" className="text-center text-muted-foreground">Cargando noticias…</p>
+            <p role="status" aria-live="polite" className="text-center text-muted-foreground">{t.cargando}</p>
           )}
           {error && (
             <p role="alert" className="text-center text-muted-foreground">
-              No se han podido cargar las noticias. Inténtalo de nuevo más tarde.
+              {t.error}
             </p>
           )}
           {noticias && !buscando && todas.length === 0 && (
-            <p className="text-center text-muted-foreground">Todavía no hay noticias publicadas.</p>
+            <p className="text-center text-muted-foreground">{t.vacio}</p>
           )}
         </div>
       </div>

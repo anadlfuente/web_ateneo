@@ -16,6 +16,7 @@ import type { Datos } from "@/lib/cms/esquema"
 import { ArrowRight, Play, Youtube } from "lucide-react"
 import { VideoYoutube } from "@/components/cookies/video-youtube"
 import { useConsentimiento } from "@/components/cookies/consentimiento-provider"
+import { AvisoPestana } from "@/components/idioma/aviso-pestana"
 
 interface Video {
   id: string          // dirección de YouTube o lo que va después de "watch?v="
@@ -70,7 +71,7 @@ export function VideosSection({ datos = POR_DEFECTO }: { datos?: Datos }) {
             <Youtube className="w-5 h-5 mr-2" />
             {d.textoCanal}
             <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-            <span className="sr-only"> (se abre en una pestaña nueva)</span>
+            <AvisoPestana />
           </a>
           )}
         </div>

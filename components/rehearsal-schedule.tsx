@@ -1,8 +1,16 @@
 "use client"
 
-import Link from "next/link"
+import Link from "@/components/idioma/link"
 import { ArrowRight, Clock } from "lucide-react"
 import { type AgrupacionId, infoAgrupacion } from "@/lib/eventos"
+import { useIdioma } from "@/lib/idioma"
+
+const T = {
+  es: { titulo: "Horarios de ensayo", intro: "¿Pensando en unirte? Estos son los horarios de cada agrupación. Pulsa en una para conocer su historia.",
+        historia: "Conoce su historia", unirme: "Quiero unirme" },
+  en: { titulo: "Rehearsal times", intro: "Thinking of joining? These are the rehearsal times of each group. Choose one to learn its history.",
+        historia: "Discover its history", unirme: "I want to join" },
+}
 
 export type Ensayo = {
   agrupacion: AgrupacionId   // "banda", "coral"... (nombre y color salen de lib/eventos.ts)
@@ -17,24 +25,25 @@ type Props = {
   ensayos: Ensayo[]
 }
 export function RehearsalSection({ ensayos }: Props) {
+  const idioma = useIdioma()
+  const t = T[idioma]
   return (
     <div className="max-w-6xl mx-auto px-6">
       <div className="rounded-3xl bg-muted/30 p-8 lg:p-12 xl:-mx-12">
         {/* Texto superior */}
         <div className="mb-8">
           <h2 className="font-serif text-3xl lg:text-4xl text-foreground mb-2">
-            Horarios de ensayo
+            {t.titulo}
           </h2>
           <p className="text-muted-foreground max-w-2xl">
-            ¿Pensando en unirte? Estos son los horarios de cada agrupación.
-            Pulsa en una para conocer su historia.
+            {t.intro}
           </p>
         </div>
 
         {/* Tarjetas */}
         <ul className="grid sm:grid-cols-2 gap-4 lg:gap-6">
           {ensayos.map((ensayo) => {
-            const info = infoAgrupacion(ensayo.agrupacion)
+            const info = infoAgrupacion(ensayo.agrupacion, idioma)
             const Icono = ensayo.icon
             return (
               <li key={ensayo.agrupacion}>
@@ -66,7 +75,7 @@ export function RehearsalSection({ ensayos }: Props) {
                       {ensayo.lugar ? ` · ${ensayo.lugar}` : ""}
                     </p>
                     <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary-blue mt-3 group-hover:underline underline-offset-4">
-                      Conoce su historia
+                      {t.historia}
                       <ArrowRight
                         className="w-4 h-4 group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0 transition-transform"
                         aria-hidden="true"
@@ -89,7 +98,7 @@ export function RehearsalSection({ ensayos }: Props) {
               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue focus-visible:ring-offset-2
             "
           >
-            Quiero unirme
+            {t.unirme}
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </div>

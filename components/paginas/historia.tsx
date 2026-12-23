@@ -8,14 +8,16 @@ import { CabeceraPagina, Capitulos, type Capitulo } from "@/components/paginas/c
 import { useDocumento } from "@/lib/cms/cliente"
 import { HISTORIA } from "@/lib/cms/documentos/paginas"
 import { fondoSeccion } from "@/lib/fondos"
+import { useIdioma } from "@/lib/idioma"
 
 export function PaginaHistoria() {
   const d = useDocumento(HISTORIA)
+  const en = useIdioma() === "en"
   const capitulos = d.bloques as Capitulo[]
   return (
     <>
       <CabeceraPagina banner={d.banner} centrado />
-      <MigasDePan items={[{ nombre: "Quiénes somos" }]} />
+      <MigasDePan items={[{ nombre: en ? "About us" : "Quiénes somos" }]} />
 
       {d.introduccion?.length > 0 && (
         <section className="home-section">

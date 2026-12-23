@@ -30,6 +30,8 @@ try {
     foreach ($docs as $clave => $doc) {
         // Las páginas nuevas sin publicar no se sirven (solo se ven en la vista previa del panel)
         if (strpos($clave, 'libre/') === 0 && (($doc['datos']['publicada'] ?? false) !== true)) continue;
+        // Versión inglesa de una página nueva: se sirve solo si la española está publicada
+        if (strpos($clave, 'en/libre/') === 0 && !webLibrePublicada(substr($clave, 3))) continue;
         $salida[$clave] = ['datos' => $doc['datos'], 'version' => $doc['version']];
     }
     // Sin caché: lo que se publica en el panel se ve al momento

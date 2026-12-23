@@ -19,7 +19,23 @@ import {
   type FotoConEvento,
 } from "@/components/galeria/tipos"
 import { MigasDePan } from "@/components/migas-de-pan"
-import Link from "next/link"
+import Link from "@/components/idioma/link"
+import { useIdioma } from "@/lib/idioma"
+
+const T = {
+  es: {
+    titulo: "Galería de Imágenes", miga: "Galería", sinResultados: (fotos: boolean) => `No hay ${fotos ? "fotos" : "eventos"} con estos filtros.`,
+    quitar: "Quitar filtros", cargando: "Cargando galería…", error: "No se ha podido cargar la galería. Inténtalo de nuevo más tarde.",
+    vacia: "Todavía no hay fotos en la galería.", volver: "← Volver a la galería", comoVer: "Cómo ver la galería",
+    eventos: "Eventos", todas: "Todas las fotos",
+  },
+  en: {
+    titulo: "Photo Gallery", miga: "Gallery", sinResultados: (fotos: boolean) => `There are no ${fotos ? "photos" : "events"} with these filters.`,
+    quitar: "Clear filters", cargando: "Loading the gallery…", error: "We couldn't load the gallery. Please try again later.",
+    vacia: "There are no photos in the gallery yet.", volver: "← Back to the gallery", comoVer: "How to view the gallery",
+    eventos: "Events", todas: "All photos",
+  },
+}
 
 // De dónde se lee el listado. Cuando exista el PHP, cambiar por "/api/galeria.php"
 const URL_LISTADO = "/galeria.json"
@@ -27,6 +43,8 @@ const URL_LISTADO = "/galeria.json"
 type Vista = "eventos" | "fotos"
 
 export default function GaleriaPage() {
+  const idioma = useIdioma()
+  const t = T[idioma]
   const [eventos, setEventos] = useState<Evento[]>([])
   const [estado, setEstado] = useState<"cargando" | "listo" | "error">("cargando")
   const [vista, setVista] = useState<Vista>("eventos")
@@ -145,9 +163,9 @@ export default function GaleriaPage() {
 
   const sinResultados = (
     <div className="py-16 text-center text-gray-600">
-      <p>No hay {vista === "eventos" ? "eventos" : "fotos"} con estos filtros.</p>
+      <p>{t.sinResultados(vista === "fotos")}</p>
       <button type="button" onClick={quitarFiltros} className="mt-2 text-primary-blue hover:underline">
-        Quitar filtros
+        {t.quitar}
       </button>
     </div>
   )
@@ -158,43 +176,43 @@ export default function GaleriaPage() {
 
       {/* Banner */}
       <PageHero imagen="/banner_2.png" altoMinimo="min-h-[40vh]">
-        <h1 className="text-white">Galería de Imágenes</h1>
+        <h1 className="text-white">{t.titulo}</h1>
       </PageHero>
 
       {/* Migas de pan */}
           <MigasDePan
         items={
           eventoAbierto
-            ? [{ nombre: "Galería", onClick: cerrarEvento }, { nombre: eventoAbierto.titulo }]
-            : [{ nombre: "Galería" }]
+            ? [{ nombre: t.miga, onClick: cerrarEvento }, { nombre: eventoAbierto.titulo }]
+            : [{ nombre: t.miga }]
         }
       />
 
       <main className="home-container py-8">
         <div ref={inicioRef} className="scroll-mt-28" />
 
-        {estado === "cargando" && <p className="py-20 text-center text-gray-500">Cargando galería…</p>}
+        {estado === "cargando" && <p className="py-20 text-center text-gray-500">{t.cargando}</p>}
 
         {estado === "error" && (
           <p className="py-20 text-center text-gray-600">
-            No se ha podido cargar la galería. Inténtalo de nuevo más tarde.
+            {t.error}
           </p>
         )}
 
         {estado === "listo" && eventos.length === 0 && (
-          <p className="py-20 text-center text-gray-600">Todavía no hay fotos en la galería.</p>
+          <p className="py-20 text-center text-gray-600">{t.vacia}</p>
         )}
 
         {/* ÁLBUM DE UN EVENTO */}
         {estado === "listo" && eventoAbierto && (
           <section>
             <button type="button" onClick={cerrarEvento} className="mb-6 text-primary-blue hover:underline">
-              ← Volver a la galería
+              {t.volver}
             </button>
 
             <h2 className="font-serif text-3xl md:text-4xl">{eventoAbierto.titulo}</h2>
             <p className="mt-1 text-gray-600">
-              {[formatearFecha(eventoAbierto.fecha), contarFotos(eventoAbierto.fotos.length)]
+              {[formatearFecha(eventoAbierto.fecha, idioma), contarFotos(eventoAbierto.fotos.length, idioma)]
                 .filter(Boolean)
                 .join(" · ")}
             </p>
@@ -218,7 +236,7 @@ export default function GaleriaPage() {
         {/* VISTA GENERAL: EVENTOS O TODAS LAS FOTOS */}
         {estado === "listo" && !eventoAbierto && eventos.length > 0 && (
           <>
-            <div className="segmented mb-6" role="group" aria-label="Cómo ver la galería">
+            <div className="segmented mb-6" role="group" aria-label={t.comoVer}>
               {(["eventos", "fotos"] as Vista[]).map((v) => (
                 <button
                   key={v}
@@ -227,7 +245,7 @@ export default function GaleriaPage() {
                   onClick={() => setVista(v)}
                   className="segmented-option"
                 >
-                  {v === "eventos" ? "Eventos" : "Todas las fotos"}
+                  {v === "eventos" ? t.eventos : t.todas}
                 </button>
               ))}
             </div>

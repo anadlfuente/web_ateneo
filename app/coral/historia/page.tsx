@@ -3,11 +3,12 @@
 
 import type { Metadata } from "next"
 import { HistoriaAgrupacion } from "@/components/paginas/agrupacion"
+import { alternativas } from "@/lib/seo"
 
 export const metadata: Metadata = {
-  title: 'Coral Cantares | Ateneo Musical de Mieres',
+  title: 'Coral Cantares',
   description: 'Historia de la Coral Cantares, coro a cuatro voces del Ateneo Musical de Mieres nacido en 2022 y dirigido por Miguel Quintana. Ensayos los lunes.',
-  alternates: { canonical: '/coral/historia/' },
+  alternates: alternativas("/coral/historia/", "es"),
 };
 
 export default function CoralHistoriaPage() {

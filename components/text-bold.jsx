@@ -1,6 +1,7 @@
 // Pinta los textos con formato: **negrita**, *cursiva* y [enlaces](https://…).
 // La sintaxis está en lib/cms/formato.ts; en el panel se escribe con los botones del editor.
-import Link from "next/link"
+import Link from "@/components/idioma/link"
+import { AvisoPestana } from "@/components/idioma/aviso-pestana"
 import { analizarFormato, enlaceExterno } from "@/lib/cms/formato"
 
 function Trozos({ trozos }) {
@@ -19,7 +20,7 @@ function Trozos({ trozos }) {
           return (
             <a key={i} href={t.href} target="_blank" rel="noopener noreferrer" className="text-link font-semibold">
               <Trozos trozos={t.hijos} />
-              <span className="sr-only"> (se abre en una pestaña nueva)</span>
+              <AvisoPestana />
             </a>
           )
         }

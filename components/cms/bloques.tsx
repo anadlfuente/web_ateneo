@@ -6,6 +6,7 @@
 // Cada bloque recibe su contenido ya combinado con el de por defecto de su tipo,
 // así un bloque guardado antes de que su tipo ganase un campo nuevo sigue funcionando.
 
+import { useComun } from "@/lib/i18n"
 import type { ComponentType } from "react"
 import TextoRico from "@/components/text-bold"
 import Carrusel from "@/components/carrusel"
@@ -14,6 +15,8 @@ import { VideoYoutube } from "@/components/cookies/video-youtube"
 import { EnlaceWeb, TituloResaltado, foto, sinMarcas } from "@/components/cms/textos"
 import { TIPOS_BLOQUE, idYoutube } from "@/lib/cms/bloques"
 import { combinar, type Bloque, type Datos } from "@/lib/cms/esquema"
+import { BLOQUES_EN } from "@/lib/cms/ingles"
+import { useIdioma } from "@/lib/idioma"
 
 export type PropsBloque = { datos: Datos; id: string }
 export type ComponenteBloque = ComponentType<PropsBloque>
@@ -98,6 +101,7 @@ const BloqueImagenTexto: ComponenteBloque = ({ datos, id }) => {
 }
 
 const BloqueLlamada: ComponenteBloque = ({ datos, id }) => {
+  const c = useComun()
   const href = s(datos.href) || "/contacto"
   return (
     <section className="home-section" aria-labelledby={`llamada-${id}`}>
@@ -108,7 +112,7 @@ const BloqueLlamada: ComponenteBloque = ({ datos, id }) => {
           texto={s(datos.texto)}
           href={href}
           boton={s(datos.boton) || "Contacta con nosotros"}
-          externo={/^https?:\/\//.test(href) ? "se abre en una pestaña nueva" : undefined}
+          externo={/^https?:\/\//.test(href) ? c.pestanaNueva : undefined}
         />
       </div>
     </section>
@@ -176,6 +180,7 @@ export const COMPONENTES_GENERICOS: Record<string, ComponenteBloque> = {
 
 /** Dibuja los bloques visibles, en orden. */
 export function Bloques({ lista, propios = {} }: { lista: Bloque[] | undefined; propios?: Record<string, ComponenteBloque> }) {
+  const idioma = useIdioma()
   if (!Array.isArray(lista)) return null
   return (
     <>
@@ -183,7 +188,9 @@ export function Bloques({ lista, propios = {} }: { lista: Bloque[] | undefined; 
         if (!bloque || bloque.visible === false) return null
         const Componente = propios[bloque.tipo] ?? COMPONENTES_GENERICOS[bloque.tipo]
         if (!Componente) return null
-        const datos = combinar(TIPOS_BLOQUE[bloque.tipo]?.porDefecto ?? {}, bloque.datos)
+        // Lo guardado se completa con el contenido inicial del tipo, en el idioma de la página
+        const inicial = (idioma === "en" ? BLOQUES_EN[bloque.tipo] : undefined) ?? TIPOS_BLOQUE[bloque.tipo]?.porDefecto ?? {}
+        const datos = combinar(inicial, bloque.datos)
         return <Componente key={bloque.id} id={bloque.id} datos={datos} />
       })}
     </>

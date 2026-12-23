@@ -7,10 +7,13 @@
 // - Vista previa, Ver en la web e Historial van en la barra fija de abajo, siempre a mano.
 // - Publicar, descartar, cargar una versión y restablecer piden confirmación.
 // - En las páginas nuevas, "restablecer" es borrar la página.
+// - Pestañas «Español | Inglés»: la versión inglesa es otro documento ("en/<clave>")
+//   con los mismos controles; no muestra los campos comunes (fotos, logos…), que se
+//   toman siempre del español (lib/cms/ingles.ts).
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { AlertTriangle, ArrowLeft, Check, ExternalLink, History, Loader2, RotateCcw, Sparkles, Trash2, X } from "lucide-react"
 import { EditorCampos } from "@/components/admin/cms/editor-campos"
 import { ProveedorAnuncios, claseBotonSuave, useAnunciar } from "@/components/admin/cms/controles"
@@ -25,6 +28,10 @@ import type { Documento } from "@/lib/cms/documento"
 import { combinar, type Datos } from "@/lib/cms/esquema"
 import { GRUPOS } from "@/lib/cms/registro"
 import { PREFIJO_LIBRE } from "@/lib/cms/documentos/libres"
+import { PREFIJO_INGLES, versionInglesa } from "@/lib/cms/ingles"
+import { rutaEnIdioma, type Idioma } from "@/lib/idioma"
+import { IdiomaEdicion, quitarComunes } from "@/components/admin/cms/idioma-edicion"
+import { useInglesActivo } from "@/components/idioma/guardia-ingles"
 
 const CLAVE_RESCATE = "ateneo-cms-rescate:"
 const MOTIVOS: Record<Revision["motivo"], string> = {
@@ -36,14 +43,110 @@ const MOTIVOS: Record<Revision["motivo"], string> = {
 export function EditorDocumento({ doc }: { doc: Documento<unknown> }) {
   return (
     <ProveedorAnuncios>
-      <Editor doc={doc} />
+      <EditorConIdiomas doc={doc} />
     </ProveedorAnuncios>
   )
 }
 
+/** La versión inglesa de un documento, o null si es igual en los dos idiomas. */
+function documentoIngles(doc: Documento<unknown>): Documento<unknown> | null {
+  const v = versionInglesa(doc.clave)
+  if (!v || v.sinIngles) return null
+  return {
+    ...doc,
+    clave: PREFIJO_INGLES + doc.clave,
+    campos: quitarComunes(doc.campos, v.comunes),
+    porDefecto: v.porDefecto ?? doc.porDefecto,
+    ruta: doc.ruta ? rutaEnIdioma(doc.ruta, "en") : undefined,
+  }
+}
+
+const tieneBloques = (doc: Documento<unknown>) => doc.campos.some((c) => c.tipo === "bloques")
+
+function EditorConIdiomas({ doc }: { doc: Documento<unknown> }) {
+  const confirmar = useConfirmar()
+  const parametros = useSearchParams()
+  const docEn = useMemo(() => documentoIngles(doc), [doc])
+  const [idioma, setIdioma] = useState<Idioma>(docEn && parametros.get("idioma") === "en" ? "en" : "es")
+  const sucio = useRef(false)
+  const inglesActivo = useInglesActivo()
+  const esLibre = doc.clave.startsWith(PREFIJO_LIBRE)
+  const alCambiar = useCallback((s: boolean) => { sucio.current = s }, [])
+  // Las páginas nuevas no tienen texto en inglés de partida: se empieza con el español
+  const semilla = useMemo(
+    () => (esLibre ? async () => (await leerDocumento(doc.clave)).datos ?? undefined : undefined),
+    [esLibre, doc.clave],
+  )
+
+  async function cambiar(nuevo: Idioma) {
+    if (nuevo === idioma) return
+    if (sucio.current) {
+      const si = await confirmar({
+        titulo: "¿Cambiar de idioma sin publicar?",
+        texto: "Tienes cambios sin publicar en esta versión. Si cambias de idioma, se pierden.",
+        accion: "Cambiar de idioma",
+        cancelar: "Seguir editando",
+        peligro: true,
+      })
+      if (!si) return
+    }
+    sucio.current = false
+    setIdioma(nuevo)
+    const url = new URL(window.location.href)
+    if (nuevo === "en") url.searchParams.set("idioma", "en")
+    else url.searchParams.delete("idioma")
+    window.history.replaceState(window.history.state, "", url)
+  }
+
+  const pestanas = docEn ? (
+    <div className="cms-idiomas">
+      <div role="group" aria-label="Idioma del contenido" className="adm-pestanas">
+        {(["es", "en"] as const).map((i) => (
+          <button key={i} type="button" aria-pressed={idioma === i} onClick={() => cambiar(i)}>
+            {i === "es" ? "Español" : "Inglés"}
+          </button>
+        ))}
+      </div>
+      {idioma === "en" && (
+        <div className="cms-idiomas-nota" role="note">
+          <p>
+            Estás editando la <strong>versión en inglés</strong>. Las fotos, logotipos y otros datos comunes no salen aquí:
+            se toman siempre de la versión en español.
+            {tieneBloques(doc) && " Las secciones se añaden, quitan y ordenan por separado en cada idioma."}
+            {esLibre && " Mientras no publiques la traducción, la página en inglés muestra el texto en español."}
+          </p>
+          {!inglesActivo && (
+            <p className="mt-2">
+              Ahora la web está solo en castellano (Toda la web › Idiomas): lo que publiques aquí se verá cuando actives el inglés.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  ) : null
+
+  return (
+    <IdiomaEdicion.Provider value={idioma}>
+      {idioma === "en" && docEn ? (
+        <Editor key="en" doc={docEn} pestanas={pestanas} onSucio={alCambiar} semilla={semilla} />
+      ) : (
+        <Editor key="es" doc={doc} pestanas={pestanas} onSucio={alCambiar} />
+      )}
+    </IdiomaEdicion.Provider>
+  )
+}
+
+type PropsEditor = {
+  doc: Documento<unknown>
+  pestanas?: ReactNode
+  onSucio?: (sucio: boolean) => void
+  // Contenido de partida si esta versión aún no se ha guardado (la inglesa de las páginas nuevas)
+  semilla?: () => Promise<unknown>
+}
+
 type Aviso = { tipo: "ok" | "error" | "conflicto"; texto: string } | null
 
-function Editor({ doc }: { doc: Documento<unknown> }) {
+function Editor({ doc, pestanas, onSucio, semilla }: PropsEditor) {
   const { sesionCaducada } = useSesionAdmin()
   const anunciar = useAnunciar()
   const confirmar = useConfirmar()
@@ -67,6 +170,10 @@ function Editor({ doc }: { doc: Documento<unknown> }) {
 
   const sucio = JSON.stringify(datos) !== JSON.stringify(base)
   const editado = version > 0
+
+  useEffect(() => {
+    onSucio?.(sucio)
+  }, [sucio, onSucio])
 
   const fallo = useCallback(
     (err: unknown, conDatos?: Datos) => {
@@ -92,7 +199,9 @@ function Editor({ doc }: { doc: Documento<unknown> }) {
     setAviso(null)
     try {
       const r = await leerDocumento(doc.clave)
-      const contenido = combinar(porDefecto, r.datos ?? undefined)
+      let guardado: unknown = r.datos ?? undefined
+      if (guardado === undefined && r.version === 0 && semilla) guardado = await semilla()
+      const contenido = combinar(porDefecto, guardado)
       setDatos(contenido)
       setBase(contenido)
       setVersion(r.version)
@@ -107,7 +216,7 @@ function Editor({ doc }: { doc: Documento<unknown> }) {
       fallo(err)
       setEstado("error")
     }
-  }, [doc.clave, porDefecto, fallo])
+  }, [doc.clave, porDefecto, fallo, semilla])
 
   useEffect(() => {
     cargar()
@@ -167,6 +276,13 @@ function Editor({ doc }: { doc: Documento<unknown> }) {
             accion: "Borrar página",
             peligro: true,
           }
+        : semilla
+        ? {
+            titulo: "¿Borrar la traducción al inglés?",
+            texto: "La página en inglés volverá a mostrar el texto en español. Lo que hay ahora queda en el historial.",
+            accion: "Borrar traducción",
+            peligro: true,
+          }
         : {
             titulo: "¿Restablecer el contenido original?",
             texto: "La web volverá a mostrar el contenido con el que se creó esta parte. Lo que hay ahora queda en el historial.",
@@ -183,6 +299,14 @@ function Editor({ doc }: { doc: Documento<unknown> }) {
       if (esPaginaNueva) {
         setBase(datos) // para que no avise de cambios sin guardar al salir
         router.push("/admin/web/?borrada=1")
+        return
+      }
+      if (semilla) {
+        // Sin traducción guardada se vuelve a partir del texto en español
+        await cargar()
+        setRevisiones(r.revisiones ?? [])
+        setAviso({ tipo: "ok", texto: "Traducción borrada. La página en inglés muestra el texto en español." })
+        anunciar("Traducción borrada.")
         return
       }
       setDatos(porDefecto)
@@ -255,7 +379,7 @@ function Editor({ doc }: { doc: Documento<unknown> }) {
   })
 
   const grupo = GRUPOS.find((g) => g.id === doc.grupo)
-  const titulo = esPaginaNueva ? (datos as { titulo?: string }).titulo || "Página nueva" : doc.titulo
+  const titulo = esPaginaNueva || semilla ? (datos as { titulo?: string }).titulo || "Página nueva" : doc.titulo
 
   return (
     <div className="cms-editor">
@@ -281,7 +405,7 @@ function Editor({ doc }: { doc: Documento<unknown> }) {
               ) : editado ? (
                 <span className="cms-estado cms-estado-editado">Editado · {fechaCorta(actualizado)}</span>
               ) : (
-                <span className="cms-estado">Contenido original</span>
+                <span className="cms-estado">{semilla ? "Sin traducir" : "Contenido original"}</span>
               ))}
           </p>
         </div>
@@ -292,6 +416,8 @@ function Editor({ doc }: { doc: Documento<unknown> }) {
           </button>
         )}
       </header>
+
+      {pestanas}
 
       {rescate && (
         <div className="cms-aviso-panel cms-aviso-panel-error" role="alert">
@@ -391,9 +517,11 @@ function Editor({ doc }: { doc: Documento<unknown> }) {
           <div className="mt-6 border-t border-foreground/10 pt-4">
             <button type="button" className={`${claseBotonSuave} w-full ${editado ? "border-error text-error" : ""}`} onClick={restablecer} disabled={!editado || guardando}>
               {esPaginaNueva ? <Trash2 className="h-4 w-4" aria-hidden="true" /> : <RotateCcw className="h-4 w-4" aria-hidden="true" />}
-              {esPaginaNueva ? "Borrar esta página" : "Restablecer el contenido original"}
+              {esPaginaNueva ? "Borrar esta página" : semilla ? "Borrar la traducción" : "Restablecer el contenido original"}
             </button>
-            {!editado && !esPaginaNueva && <p className="mt-2 text-sm text-foreground/65">Ya se está mostrando el contenido original.</p>}
+            {!editado && !esPaginaNueva && (
+              <p className="mt-2 text-sm text-foreground/65">{semilla ? "Todavía no hay traducción publicada." : "Ya se está mostrando el contenido original."}</p>
+            )}
           </div>
         </div>
       </dialog>

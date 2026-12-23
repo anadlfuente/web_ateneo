@@ -1,6 +1,7 @@
 "use client"
 
 // Patrocinadores (portada). Se editan en el panel: Contenido web › Toda la web › Patrocinadores.
+import { useIdioma } from "@/lib/idioma"
 import Image from "next/image"
 import { useDocumento } from "@/lib/cms/cliente"
 import { PATROCINADORES } from "@/lib/cms/documentos/global"
@@ -8,6 +9,7 @@ import { EnlaceWeb, TextoConEnlace, foto } from "@/components/cms/textos"
 
 export function SponsorsSection() {
   const d = useDocumento(PATROCINADORES)
+  const en = useIdioma() === "en"
   const lista = (d.lista ?? []).filter((p) => p?.logo)
 
   return (
@@ -31,7 +33,7 @@ export function SponsorsSection() {
         {lista.length > 0 && (
           <div
             role="region"
-            aria-label="Logotipos de los patrocinadores actuales"
+            aria-label={en ? "Logos of our current sponsors" : "Logotipos de los patrocinadores actuales"}
             className="rounded-xl bg-background p-3 sm:p-4"
           >
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
@@ -54,7 +56,7 @@ export function SponsorsSection() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className={clase}
-                    aria-label={`Sitio de ${sponsor.nombre} (se abre en una pestaña nueva)`}
+                    aria-label={en ? `${sponsor.nombre} website (opens in a new tab)` : `Sitio de ${sponsor.nombre} (se abre en una pestaña nueva)`}
                   >
                     {logo}
                   </a>

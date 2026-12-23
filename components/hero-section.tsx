@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { useIdioma } from "@/lib/idioma"
 import TextoRico from "@/components/text-bold"
 import { EnlaceWeb, foto } from "@/components/cms/textos"
 import { TIPOS_BLOQUE } from "@/lib/cms/bloques"
@@ -23,6 +24,7 @@ const POR_DEFECTO = TIPOS_BLOQUE.portada.porDefecto as DatosPortada
 
 export function HeroSection({ datos = POR_DEFECTO as unknown as Datos }: { datos?: Datos }) {
   const d = datos as unknown as DatosPortada
+  const en = useIdioma() === "en"
   const figura = foto(d.figura)
   return (
     <section className="hero-banner relative isolate min-h-[33rem] overflow-hidden text-light sm:min-h-[42rem] lg:min-h-[44rem]">
@@ -73,7 +75,7 @@ export function HeroSection({ datos = POR_DEFECTO as unknown as Datos }: { datos
             )}
           </div>
           {d.datos?.length > 0 && (
-            <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm" aria-label="Datos de la asociación">
+            <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm" aria-label={en ? "About the association" : "Datos de la asociación"}>
               {d.datos.filter(Boolean).map((dato) => <li key={dato}><strong>{dato}</strong></li>)}
             </ul>
           )}

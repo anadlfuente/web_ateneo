@@ -1,4 +1,10 @@
 import { SIN_FECHA } from "@/components/galeria/tipos"
+import { useIdioma } from "@/lib/idioma"
+
+const T = {
+  es: { agrupacion: "Agrupación", resultado: "resultado", resultados: "resultados", anio: "Año", todos: "Todos", sinFecha: "Sin fecha", quitar: "Quitar filtros" },
+  en: { agrupacion: "Group", resultado: "result", resultados: "results", anio: "Year", todos: "All", sinFecha: "Undated", quitar: "Clear filters" },
+}
 
 // Filtros de la galería: agrupaciones (se pueden marcar varias) y año.
 // Mismo estilo que los botones de asunto y los campos del formulario de contacto
@@ -25,6 +31,7 @@ export function FiltrosGaleria({
   hayFiltros,
   onQuitarFiltros,
 }: Props) {
+  const t = T[useIdioma()]
   function alternar(nombre: string) {
     onCambiarSeleccionadas(
       seleccionadas.includes(nombre)
@@ -38,7 +45,7 @@ export function FiltrosGaleria({
       {/* Agrupaciones */}
       {opcionesAgrupacion.length > 0 && (
         <fieldset>
-          <legend className="contact-label mb-2">Agrupación</legend>
+          <legend className="contact-label mb-2">{t.agrupacion}</legend>
           <div className="flex flex-wrap gap-2">
             {opcionesAgrupacion.map(({ nombre, cantidad }) => {
               const activa = seleccionadas.includes(nombre)
@@ -53,7 +60,7 @@ export function FiltrosGaleria({
                   {nombre}
                   <span className="chip-count">
                     {cantidad}
-                    <span className="sr-only"> {cantidad === 1 ? "resultado" : "resultados"}</span>
+                    <span className="sr-only"> {cantidad === 1 ? t.resultado : t.resultados}</span>
                   </span>
                 </button>
               )
@@ -65,17 +72,17 @@ export function FiltrosGaleria({
       {/* Año + quitar filtros */}
       <div className="flex flex-wrap items-end gap-4">
         <div className="contact-field">
-          <label htmlFor="galeria-anio" className="contact-label">Año</label>
+          <label htmlFor="galeria-anio" className="contact-label">{t.anio}</label>
           <select
             id="galeria-anio"
             value={anio}
             onChange={(e) => onCambiarAnio(e.target.value)}
             className="contact-input gallery-select"
           >
-            <option value="">Todos</option>
+            <option value="">{t.todos}</option>
             {opcionesAnio.map((valor) => (
               <option key={valor} value={valor}>
-                {valor === SIN_FECHA ? "Sin fecha" : valor}
+                {valor === SIN_FECHA ? t.sinFecha : valor}
               </option>
             ))}
           </select>
@@ -83,7 +90,7 @@ export function FiltrosGaleria({
 
         {hayFiltros && (
           <button type="button" onClick={onQuitarFiltros} className="text-link gallery-clear">
-            Quitar filtros
+            {t.quitar}
           </button>
         )}
       </div>

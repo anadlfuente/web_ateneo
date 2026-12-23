@@ -2,11 +2,12 @@ import { Header } from "@/components/header"
 import { Inicio } from "@/components/paginas/inicio"
 import { Footer } from "@/components/footer"
 import type { Metadata } from 'next';
+import { alternativas } from "@/lib/seo"
 
 export const metadata: Metadata = {
   title: 'Ateneo Musical de Mieres | Web Oficial',
   description: 'Ateneo Musical de Mieres: Banda Sinfónica, Coral Cantares, Claxon Boys y Charanga New Paentamala. Conciertos, procesiones y fiestas en Asturias.',
-  alternates: { canonical: '/' },
+  alternates: alternativas("/", "es"),
 };
 
 export default function Home() {

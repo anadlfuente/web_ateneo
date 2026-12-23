@@ -182,8 +182,9 @@ Los archivos que empiezan por `_` (`_web-contenidos.php`, `_formularios.php`, `a
 | **`web_contenidos`** | *Nueva.* Un JSON por documento editable, con su versión y quién lo guardó |
 | **`web_revisiones`** | *Nueva.* Las 30 últimas versiones de cada documento |
 | **`web_usuarios`** | *Nueva.* Usuarios del panel (contraseña con `password_hash`) |
+| **`web_traducciones`** | *Nueva.* Versión en inglés de noticias y eventos (título, resumen, descripción, textos del cuerpo) |
 
-Las tablas nuevas están en `api/sql/` (`web-contenidos.sql` y `web-usuarios.sql`). Usan `CREATE TABLE IF NOT EXISTS` y no modifican ninguna tabla anterior. El PHP también las crea solo la primera vez que se usa el panel.
+Las tablas nuevas están en `api/sql/` (`web-contenidos.sql`, `web-usuarios.sql` y `web-traducciones.sql`). Usan `CREATE TABLE IF NOT EXISTS` y no modifican ninguna tabla anterior. El PHP también las crea solo la primera vez que se usa el panel.
 
 ---
 
@@ -228,6 +229,6 @@ Estructura en el hosting:
 2. **Copia de seguridad**: descarga `public_html/` y exporta la base de datos desde phpMyAdmin.
 3. **Subir la web**: sube el **contenido** de `out/` a `public_html/` y reemplaza los archivos. No borres `public_html/api/config*`, `public_html/uploads/` ni nada que no venga de `out/`.
 4. **Subir la API**: sube `api/` a `public_html/api/`, incluidos `vendor/` y los archivos nuevos (`_web-contenidos.php`, `_formularios.php`, `contenido.php`, `acuse.php`, `correo/`, `admin/contenidos.php`, `admin/usuarios.php`, `admin/_usuarios.php`, `sql/`). **No subas** `config.php`, `config.local.php` ni `eventos-config.local.php`: en el hosting se usan los de `/config/`.
-5. **Base de datos**: en phpMyAdmin, importa `api/sql/web-contenidos.sql` y `api/sql/web-usuarios.sql`. Si no lo haces, el panel crea las tablas solo, pero así ves cualquier error al momento. **No importes una copia completa de la base de datos local encima de la de producción**: borrarías los eventos y noticias reales.
+5. **Base de datos**: en phpMyAdmin, importa `api/sql/web-contenidos.sql`, `api/sql/web-usuarios.sql` y `api/sql/web-traducciones.sql`. Si no lo haces, el panel crea las tablas solo, pero así ves cualquier error al momento. **No importes una copia completa de la base de datos local encima de la de producción**: borrarías los eventos y noticias reales.
 6. **Configuración**: comprueba que `/config/eventos-config.php` tiene `admin_user`, `admin_password_hash` y `site_url`, y que `/config/config.php` tiene el SMTP real y los correos de destino del Ateneo.
 7. **Comprobar**: abre la web y `/admin`, edita algo pequeño, publícalo y mira que se ve. Prueba el formulario de contacto y revisa `/sitemap.xml`.

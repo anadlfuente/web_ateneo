@@ -3,14 +3,34 @@
 Options -Indexes
 RewriteEngine On
 
+# Página propia para las direcciones que no existen (con su código 404)
+ErrorDocument 404 /404.html
+
 # Quien entre por www. va a la dirección sin www (una sola dirección por página, mejor para Google)
 RewriteCond %{HTTP_HOST} ^www\.ateneomusicalmieres\.es$ [NC]
 RewriteRule ^(.*)$ https://ateneomusicalmieres.es/$1 [L,R=301]
+
+# Web solo en castellano (se elige en el panel → Toda la web → Idiomas):
+# las direcciones en inglés /en/… pasan a la misma página en español.
+# El panel crea o borra el archivo uploads/ajustes/solo-castellano.
+RewriteCond %{DOCUMENT_ROOT}/uploads/ajustes/solo-castellano -f
+RewriteRule ^en(?:/(.*))?$ /$1 [R=302,L,QSA]
 
 # Noticias: /noticias/<slug>/ la atiende el PHP que escribe el contenido para buscadores.
 # /noticias/ver/ es la página real y no se toca.
 RewriteCond %{REQUEST_URI} !^/noticias/ver/
 RewriteRule ^noticias/([a-z0-9-]+)/?$ api/noticia-pagina.php?slug=$1 [L,QSA]
+
+# Eventos: /evento/?id=<número> la atiende el PHP que escribe los datos del evento para buscadores
+# (fecha, lugar, cartel). La dirección no cambia; React carga encima la página normal.
+RewriteCond %{QUERY_STRING} (?:^|&)id=([0-9]+)(?:&|$)
+RewriteRule ^evento/?$ api/evento-pagina.php?id=%1 [L]
+
+# Lo mismo en inglés: /en/noticias/<slug>/ y /en/evento/?id=<número>
+RewriteCond %{REQUEST_URI} !^/en/noticias/ver/
+RewriteRule ^en/noticias/([a-z0-9-]+)/?$ api/noticia-pagina.php?slug=$1&idioma=en [L,QSA]
+RewriteCond %{QUERY_STRING} (?:^|&)id=([0-9]+)(?:&|$)
+RewriteRule ^en/evento/?$ api/evento-pagina.php?id=%1&idioma=en [L]
 
 # Mapa del sitio generado desde la base de datos
 RewriteRule ^sitemap\.xml$ api/sitemap.php [L]

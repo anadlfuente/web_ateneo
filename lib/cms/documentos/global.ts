@@ -248,3 +248,20 @@ export const PATROCINADORES = definirDocumento({
     ] as Patrocinador[],
   },
 })
+
+// ── Idiomas ──
+// Con «ingles» apagado la web queda solo en castellano: desaparece el botón EN,
+// las direcciones /en/… llevan a la misma página en español y el mapa del sitio
+// deja de anunciar las páginas en inglés (lo hace api/admin/contenidos.php).
+export const IDIOMAS = definirDocumento({
+  clave: "global/idiomas",
+  titulo: "Idiomas",
+  descripcion: "Activa o desactiva la versión en inglés de la web.",
+  grupo: "global",
+  campos: [
+    siNo("ingles", "Versión en inglés activa", {
+      ayuda: "Si la apagas, la web se ve solo en castellano: se quita el botón EN de la cabecera y quien entre en una página en inglés pasa a la misma página en español. Los textos en inglés no se borran: al volver a activarla siguen ahí.",
+    }),
+  ],
+  porDefecto: { ingles: true },
+})

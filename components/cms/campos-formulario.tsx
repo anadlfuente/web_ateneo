@@ -5,6 +5,7 @@
 // al PHP dentro de "extra": { id: valor }. El PHP vuelve a validarlos.
 
 import { AlertCircle } from "lucide-react"
+import { useIdioma, type Idioma } from "@/lib/idioma"
 import { idCampo, type CampoFormulario } from "@/lib/cms/documentos/formularios"
 
 export type ValoresExtra = Record<string, string | boolean>
@@ -20,23 +21,33 @@ export function camposVisibles(campos: CampoFormulario[] | undefined, asunto?: s
     .filter((c) => asunto === undefined || !c.asuntos?.length || c.asuntos.includes(asunto))
 }
 
-export function validarExtra(campos: CampoFormulario[], valores: ValoresExtra): ErroresExtra {
+const TE = {
+  es: { casilla: "Marca esta casilla para continuar.", opcion: "Elige una opción.", rellena: "Rellena este campo.",
+        email: "Revisa el correo: debe tener el formato nombre@ejemplo.com.", telefono: "Revisa el teléfono: solo números, espacios y +.",
+        numero: "Escribe un número.", opciones: "Elige una de las opciones." },
+  en: { casilla: "Tick this box to continue.", opcion: "Choose an option.", rellena: "Please fill in this field.",
+        email: "Check your email address: it should look like name@example.com.", telefono: "Check the phone number: only numbers, spaces and +.",
+        numero: "Enter a number.", opciones: "Choose one of the options." },
+}
+
+export function validarExtra(campos: CampoFormulario[], valores: ValoresExtra, idioma: Idioma = "es"): ErroresExtra {
   const errores: ErroresExtra = {}
+  const t = TE[idioma]
   for (const c of campos) {
     const v = valores[c.id]
     if (c.tipo === "casilla") {
-      if (c.obligatorio && v !== true) errores[c.id] = "Marca esta casilla para continuar."
+      if (c.obligatorio && v !== true) errores[c.id] = t.casilla
       continue
     }
     const texto = typeof v === "string" ? v.trim() : ""
     if (!texto) {
-      if (c.obligatorio) errores[c.id] = c.tipo === "seleccion" ? "Elige una opción." : "Rellena este campo."
+      if (c.obligatorio) errores[c.id] = c.tipo === "seleccion" ? t.opcion : t.rellena
       continue
     }
-    if (c.tipo === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(texto)) errores[c.id] = "Revisa el correo: debe tener el formato nombre@ejemplo.com."
-    if (c.tipo === "telefono" && !/^[0-9 +()\-]{6,20}$/.test(texto)) errores[c.id] = "Revisa el teléfono: solo números, espacios y +."
-    if (c.tipo === "numero" && !/^-?\d+([.,]\d+)?$/.test(texto)) errores[c.id] = "Escribe un número."
-    if (c.tipo === "seleccion" && !c.opciones.includes(texto)) errores[c.id] = "Elige una de las opciones."
+    if (c.tipo === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(texto)) errores[c.id] = t.email
+    if (c.tipo === "telefono" && !/^[0-9 +()\-]{6,20}$/.test(texto)) errores[c.id] = t.telefono
+    if (c.tipo === "numero" && !/^-?\d+([.,]\d+)?$/.test(texto)) errores[c.id] = t.numero
+    if (c.tipo === "seleccion" && !c.opciones.includes(texto)) errores[c.id] = t.opciones
   }
   return errores
 }
@@ -50,6 +61,7 @@ type Props = {
 }
 
 export function CamposFormulario({ campos, valores, errores, prefijo, onCambio }: Props) {
+  const idioma = useIdioma()
   if (campos.length === 0) return null
   return (
     <>
@@ -98,7 +110,7 @@ export function CamposFormulario({ campos, valores, errores, prefijo, onCambio }
         } else if (c.tipo === "seleccion") {
           control = (
             <select {...comunes} value={valor} onChange={(e) => onCambio(c.id, e.target.value)} className="contact-input">
-              <option value="">Elige una opción</option>
+              <option value="">{idioma === "en" ? "Choose an option" : "Elige una opción"}</option>
               {c.opciones.filter(Boolean).map((o) => <option key={o} value={o}>{o}</option>)}
             </select>
           )

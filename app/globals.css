@@ -25,7 +25,7 @@
   --secondary: var(--primary-blue);
   --secondary-foreground: var(--dark);
   --muted: var(--light);
-  --muted-foreground: rgb(1 2 10 / 72%);
+  --muted-foreground: color-mix(in srgb, var(--dark) 72%, transparent);
   --accent: var(--primary-blue);
   --accent-foreground: var(--dark);
   --destructive: var(--dark);
@@ -37,7 +37,7 @@
   --chart-2: var(--primary-blue);
   --chart-3: var(--accent-green);
   --chart-4: var(--dark);
-  --chart-5: rgb(1 2 10 / 72%);
+  --chart-5: color-mix(in srgb, var(--dark) 72%, transparent);
   --radius: 0rem;
   --header-h: 5rem;
 }
@@ -92,7 +92,7 @@
   --color-error: color-mix(in srgb, var(--light) 30%, var(--dark));
   --color-red-800: color-mix(in srgb, var(--light) 20%, var(--dark));
   --color-red-900: color-mix(in srgb, var(--light) 10%, var(--dark));
-  --color-error: #b3261e;
+  --color-error: var(--error); /* sigue al modo: rojo oscuro en claro, rojo suave en oscuro */
   --color-green-50: color-mix(in srgb, var(--light) 96%, var(--dark));
   --color-green-100: color-mix(in srgb, var(--light) 90%, var(--dark));
   --color-green-200: color-mix(in srgb, var(--light) 80%, var(--dark));
@@ -419,28 +419,11 @@ h1, h2, h3 {
   text-align: left;
 }
 
-/* Secciones azules: paneles con el azul de la web.
-   En móvil, a todo el ancho; desde 48rem, un panel separado de los bordes
-   de la pantalla con esquinas redondeadas y un filo azul muy fino. */
 .home-section-blue {
-  --panel-margen: 0px;
-  width: calc(100vw - 2 * var(--panel-margen));
-  margin-left: calc(50% - 50vw + var(--panel-margen));
-  background-color: color-mix(in srgb, var(--primary-blue) 15%, var(--light));
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  background-color: color-mix(in srgb, var(--primary-blue) 16%, var(--light));
   color: var(--dark);
-}
-
-@media (min-width: 48rem) {
-  .home-section-blue {
-    --panel-margen: clamp(0.75rem, 1.5vw, 1.25rem);
-    border-radius: clamp(1.25rem, 2.5vw, 2rem);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-blue) 18%, transparent);
-  }
-}
-
-/* Dos paneles azules seguidos no se pegan */
-.home-section-blue + .home-section-blue {
-  margin-top: var(--panel-margen);
 }
 
 .sponsor-heading {
@@ -525,6 +508,15 @@ h3 {
 .bg-primary,
 .bg-accent {
   color: var(--dark);
+}
+
+/* Las negritas del texto de la portada («cuatro agrupaciones») van en blanco sobre la foto.
+   En modo oscuro se dejan como están (ya salen claras). */
+:root:not([data-tema="oscuro"]) .hero-banner strong {
+  color: var(--light);
+}
+:root[data-tema="oscuro"] .hero-banner strong {
+  color: #e8ebf0;
 }
 
 .hero-banner-shade {
@@ -2846,8 +2838,8 @@ main#contenido .home-section.socio-ticket-section {
    "guardado". Títulos en DM Serif, como la web.
    ───────────────────────────────────────────────────────────── */
 .adm {
-  --adm-borde: rgb(1 2 10 / 12%);
-  --adm-suave: rgb(1 2 10 / 4%);
+  --adm-borde: color-mix(in srgb, var(--dark) 12%, transparent);
+  --adm-suave: color-mix(in srgb, var(--dark) 4%, transparent);
   min-height: 100dvh;
   background: var(--light);
   color: var(--dark);
@@ -3018,9 +3010,9 @@ main#contenido .home-section.socio-ticket-section {
 
 .cms-vacio {
   padding: 1rem;
-  border: 1px dashed rgb(1 2 10 / 22%);
+  border: 1px dashed color-mix(in srgb, var(--dark) 22%, transparent);
   border-radius: 0.75rem;
-  color: rgb(1 2 10 / 70%);
+  color: color-mix(in srgb, var(--dark) 70%, transparent);
   font-size: 0.9375rem;
 }
 
@@ -3097,7 +3089,7 @@ main#contenido .home-section.socio-ticket-section {
   background: var(--surface);
 }
 
-.adm-atajo:hover { border-color: rgb(1 2 10 / 35%); }
+.adm-atajo:hover { border-color: color-mix(in srgb, var(--dark) 35%, transparent); }
 .adm-atajo:focus-visible { outline: 2px solid var(--dark); outline-offset: 2px; }
 
 .adm-atajo-icono {
@@ -3186,7 +3178,7 @@ main#contenido .home-section.socio-ticket-section {
 }
 
 .cms-elemento.is-abierto {
-  border-color: rgb(1 2 10 / 30%);
+  border-color: color-mix(in srgb, var(--dark) 30%, transparent);
   box-shadow: inset 0.1875rem 0 0 var(--primary-blue);
 }
 
@@ -3240,7 +3232,7 @@ main#contenido .home-section.socio-ticket-section {
 .cms-etiqueta-oculta {
   margin-left: auto;
   padding: 0 0.5rem;
-  border: 1px dashed rgb(1 2 10 / 40%);
+  border: 1px dashed color-mix(in srgb, var(--dark) 40%, transparent);
   border-radius: 999px;
   font-size: 0.8125rem;
 }
@@ -3282,7 +3274,7 @@ main#contenido .home-section.socio-ticket-section {
 .cms-tipo:focus-visible { outline: 2px solid var(--dark); outline-offset: 2px; }
 .cms-tipo:disabled { cursor: not-allowed; opacity: 0.55; }
 .cms-tipo-nombre { font-weight: 700; }
-.cms-tipo-descripcion { color: rgb(1 2 10 / 68%); font-size: 0.875rem; line-height: 1.4; }
+.cms-tipo-descripcion { color: color-mix(in srgb, var(--dark) 68%, transparent); font-size: 0.875rem; line-height: 1.4; }
 
 /* Opciones de una selección corta, como segmentos */
 .cms-segmentos {
@@ -3290,7 +3282,7 @@ main#contenido .home-section.socio-ticket-section {
   flex-wrap: wrap;
   gap: 0.25rem;
   padding: 0.25rem;
-  border: 1px solid rgb(1 2 10 / 20%);
+  border: 1px solid color-mix(in srgb, var(--dark) 20%, transparent);
   border-radius: 0.75rem;
   background: var(--surface);
 }
@@ -3324,9 +3316,9 @@ main#contenido .home-section.socio-ticket-section {
   height: 1.75rem;
   flex-shrink: 0;
   margin-top: 0.125rem;
-  border: 1px solid rgb(1 2 10 / 45%);
+  border: 1px solid color-mix(in srgb, var(--dark) 45%, transparent);
   border-radius: 999px;
-  background: rgb(1 2 10 / 12%);
+  background: color-mix(in srgb, var(--dark) 12%, transparent);
   transition: background-color 160ms ease;
 }
 
@@ -3416,7 +3408,7 @@ main#contenido .home-section.socio-ticket-section {
 }
 
 .cms-boton-publicar:hover:not(:disabled) { transform: translateY(-1px); }
-.cms-boton-publicar:disabled { cursor: not-allowed; border-color: rgb(1 2 10 / 30%); background: rgb(1 2 10 / 8%); color: rgb(1 2 10 / 55%); }
+.cms-boton-publicar:disabled { cursor: not-allowed; border-color: color-mix(in srgb, var(--dark) 30%, transparent); background: color-mix(in srgb, var(--dark) 8%, transparent); color: color-mix(in srgb, var(--dark) 55%, transparent); }
 .cms-boton-publicar:focus-visible { outline: 3px solid var(--blue-border); outline-offset: 3px; }
 
 /* ─────────────────────────────────────────────────────────────
@@ -3544,13 +3536,13 @@ main#contenido .home-section.socio-ticket-section {
   width: 100%;
   min-height: 3rem;
   padding: 0.625rem 0.875rem;
-  border: 1px solid rgb(1 2 10 / 35%);
+  border: 1px solid color-mix(in srgb, var(--dark) 35%, transparent);
   border-radius: 0.75rem;
   background: var(--surface);
   color: var(--dark);
 }
 
-.acceso-campo:hover { border-color: rgb(1 2 10 / 60%); }
+.acceso-campo:hover { border-color: color-mix(in srgb, var(--dark) 60%, transparent); }
 .acceso-campo:focus-visible { border-color: var(--dark); outline: 2px solid var(--dark); outline-offset: 2px; }
 .acceso-campo[aria-invalid="true"] { border: 2px solid var(--error); }
 
@@ -3632,14 +3624,14 @@ main#contenido .home-section.socio-ticket-section {
   width: min(28rem, calc(100vw - 2rem));
   margin: auto;
   padding: 0;
-  border: 1px solid var(--adm-borde, rgb(1 2 10 / 12%));
+  border: 1px solid var(--adm-borde, color-mix(in srgb, var(--dark) 12%, transparent));
   border-radius: 1.25rem;
   background: var(--surface);
   color: var(--dark);
   box-shadow: 0 1.5rem 4rem rgb(1 2 10 / 28%);
 }
 
-.cms-confirmar::backdrop { background: rgb(1 2 10 / 55%); backdrop-filter: blur(2px); }
+.cms-confirmar::backdrop { background: color-mix(in srgb, var(--dark) 55%, transparent); backdrop-filter: blur(2px); }
 .cms-confirmar[open] { animation: cms-aparece 160ms ease-out; }
 
 @keyframes cms-aparece {
@@ -3668,7 +3660,7 @@ main#contenido .home-section.socio-ticket-section {
   line-height: 1.2;
 }
 
-.cms-confirmar-texto { margin-top: 0.5rem; color: rgb(1 2 10 / 72%); line-height: 1.55; }
+.cms-confirmar-texto { margin-top: 0.5rem; color: color-mix(in srgb, var(--dark) 72%, transparent); line-height: 1.55; }
 
 .cms-confirmar-botones {
   display: flex;
@@ -3689,7 +3681,7 @@ main#contenido .home-section.socio-ticket-section {
   justify-content: center;
   gap: 0.5rem;
   padding: 0.5rem 1.125rem;
-  border: 1px solid rgb(1 2 10 / 25%);
+  border: 1px solid color-mix(in srgb, var(--dark) 25%, transparent);
   border-radius: 999px;
   background: var(--surface);
   font-weight: 700;
@@ -3697,7 +3689,7 @@ main#contenido .home-section.socio-ticket-section {
 
 .cms-confirmar-no:hover,
 .cms-boton-suave-texto:hover,
-.cms-texto-cancelar:hover { border-color: rgb(1 2 10 / 60%); }
+.cms-texto-cancelar:hover { border-color: color-mix(in srgb, var(--dark) 60%, transparent); }
 
 .cms-confirmar-si,
 .cms-texto-aplicar { border-color: var(--dark); background: var(--accent-yellow); color: var(--dark); }
@@ -3717,13 +3709,13 @@ main#contenido .home-section.socio-ticket-section {
   margin: 0 0 0 auto;
   padding: 0;
   border: 0;
-  border-left: 1px solid rgb(1 2 10 / 12%);
+  border-left: 1px solid color-mix(in srgb, var(--dark) 12%, transparent);
   background: var(--surface);
   color: var(--dark);
   box-shadow: -1rem 0 3rem rgb(1 2 10 / 20%);
 }
 
-.cms-cajon::backdrop { background: rgb(1 2 10 / 40%); }
+.cms-cajon::backdrop { background: color-mix(in srgb, var(--dark) 40%, transparent); }
 .cms-cajon[open] { animation: cms-entra-lado 200ms ease-out; }
 
 @keyframes cms-entra-lado {
@@ -3741,7 +3733,7 @@ main#contenido .home-section.socio-ticket-section {
   border-radius: 50%;
 }
 
-.cms-cajon-cerrar:hover { background: rgb(1 2 10 / 7%); }
+.cms-cajon-cerrar:hover { background: color-mix(in srgb, var(--dark) 7%, transparent); }
 .cms-cajon-cerrar:focus-visible { outline: 3px solid var(--blue-border); }
 
 /* Barra fija: herramientas · estado · publicar */
@@ -3763,14 +3755,14 @@ main#contenido .home-section.socio-ticket-section {
   text-decoration: none;
 }
 
-.cms-herramienta:hover:not(:disabled) { background: rgb(1 2 10 / 7%); }
+.cms-herramienta:hover:not(:disabled) { background: color-mix(in srgb, var(--dark) 7%, transparent); }
 .cms-herramienta:disabled { opacity: 0.45; }
 .cms-herramienta:focus-visible { outline: 3px solid var(--blue-border); outline-offset: 1px; }
 .cms-herramienta .cms-contador { margin-left: 0.125rem; }
 
 .cms-barra-herramientas + .cms-barra-estado {
   padding-left: 0.875rem;
-  border-left: 1px solid rgb(1 2 10 / 14%);
+  border-left: 1px solid color-mix(in srgb, var(--dark) 14%, transparent);
 }
 
 @media (max-width: 47.99rem) {
@@ -3786,12 +3778,12 @@ main#contenido .home-section.socio-ticket-section {
 /* Editor de texto (TipTap) */
 .cms-texto {
   overflow: hidden;
-  border: 1px solid rgb(1 2 10 / 30%);
+  border: 1px solid color-mix(in srgb, var(--dark) 30%, transparent);
   border-radius: 0.625rem;
   background: var(--surface);
 }
 
-.cms-texto:hover { border-color: rgb(1 2 10 / 55%); }
+.cms-texto:hover { border-color: color-mix(in srgb, var(--dark) 55%, transparent); }
 .cms-texto:focus-within { border-color: var(--dark); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--dark); }
 
 .cms-texto-barra {
@@ -3800,8 +3792,8 @@ main#contenido .home-section.socio-ticket-section {
   align-items: center;
   gap: 0.125rem;
   padding: 0.25rem;
-  border-bottom: 1px solid rgb(1 2 10 / 10%);
-  background: rgb(1 2 10 / 3%);
+  border-bottom: 1px solid color-mix(in srgb, var(--dark) 10%, transparent);
+  background: color-mix(in srgb, var(--dark) 3%, transparent);
 }
 
 .cms-texto-boton {
@@ -3817,12 +3809,12 @@ main#contenido .home-section.socio-ticket-section {
   font-weight: 600;
 }
 
-.cms-texto-boton:hover:not(:disabled) { background: rgb(1 2 10 / 8%); }
+.cms-texto-boton:hover:not(:disabled) { background: color-mix(in srgb, var(--dark) 8%, transparent); }
 .cms-texto-boton[aria-pressed="true"] { background: var(--dark); color: var(--light); }
 .cms-texto-boton:focus-visible { outline: 2px solid var(--dark); outline-offset: 1px; }
 .cms-texto-boton:disabled { opacity: 0.4; }
 
-.cms-texto-separador { width: 1px; height: 1.5rem; margin-inline: 0.25rem; background: rgb(1 2 10 / 15%); }
+.cms-texto-separador { width: 1px; height: 1.5rem; margin-inline: 0.25rem; background: color-mix(in srgb, var(--dark) 15%, transparent); }
 
 .cms-texto-enlace {
   display: flex;
@@ -3830,7 +3822,7 @@ main#contenido .home-section.socio-ticket-section {
   align-items: center;
   gap: 0.5rem;
   padding: 0.625rem;
-  border-bottom: 1px solid rgb(1 2 10 / 10%);
+  border-bottom: 1px solid color-mix(in srgb, var(--dark) 10%, transparent);
   background: rgb(51 153 254 / 8%);
 }
 
@@ -3878,7 +3870,7 @@ main#contenido .home-section.socio-ticket-section {
   height: 2.75rem;
   place-items: center;
   border-radius: 50%;
-  color: rgb(1 2 10 / 50%);
+  color: color-mix(in srgb, var(--dark) 50%, transparent);
   transition: background-color 120ms, color 120ms;
 }
 
@@ -3932,12 +3924,12 @@ main#contenido .home-section.socio-ticket-section {
   align-items: center;
   gap: 0.75rem 1rem;
   padding: 0.75rem 0.875rem;
-  border: 1px solid rgb(1 2 10 / 10%);
+  border: 1px solid color-mix(in srgb, var(--dark) 10%, transparent);
   border-radius: 0.875rem;
 }
 
-.adm-usuario.is-inactivo { background: rgb(1 2 10 / 3%); }
-.adm-usuario.is-inactivo .adm-usuario-inicial { background: rgb(1 2 10 / 10%); color: rgb(1 2 10 / 55%); }
+.adm-usuario.is-inactivo { background: color-mix(in srgb, var(--dark) 3%, transparent); }
+.adm-usuario.is-inactivo .adm-usuario-inicial { background: color-mix(in srgb, var(--dark) 10%, transparent); color: color-mix(in srgb, var(--dark) 55%, transparent); }
 
 .adm-usuario-inicial {
   display: grid;
@@ -3952,11 +3944,13 @@ main#contenido .home-section.socio-ticket-section {
 
 .adm-usuario-inicial.is-principal { background: var(--dark); color: var(--accent-yellow); }
 
+/* Etiqueta «Tú» junto al usuario con el que has entrado */
 .adm-usuario-tu {
   margin-left: 0.5rem;
   padding: 0.0625rem 0.5rem;
   border-radius: 999px;
   background: var(--accent-yellow);
+  color: var(--dark);
   font-size: 0.75rem;
   font-weight: 800;
   vertical-align: 0.125rem;
@@ -3968,13 +3962,13 @@ main#contenido .home-section.socio-ticket-section {
   align-items: center;
   gap: 0.375rem;
   padding: 0 0.75rem;
-  border: 1px solid rgb(1 2 10 / 18%);
+  border: 1px solid color-mix(in srgb, var(--dark) 18%, transparent);
   border-radius: 999px;
   font-size: 0.875rem;
   font-weight: 600;
 }
 
-.adm-usuario-accion:hover:not(:disabled) { border-color: rgb(1 2 10 / 55%); }
+.adm-usuario-accion:hover:not(:disabled) { border-color: color-mix(in srgb, var(--dark) 55%, transparent); }
 .adm-usuario-accion.is-peligro { color: var(--error); }
 .adm-usuario-accion.is-peligro:hover:not(:disabled) { border-color: var(--error); }
 .adm-usuario-accion:focus-visible { outline: 3px solid var(--blue-border); outline-offset: 1px; }
@@ -3985,7 +3979,7 @@ main#contenido .home-section.socio-ticket-section {
   flex-basis: 100%;
   gap: 0.375rem;
   padding-top: 0.75rem;
-  border-top: 1px dashed rgb(1 2 10 / 15%);
+  border-top: 1px dashed color-mix(in srgb, var(--dark) 15%, transparent);
 }
 
 /* Inicio: calendario y noticia destacada */
@@ -4009,14 +4003,14 @@ main#contenido .home-section.socio-ticket-section {
   align-items: center;
   font-weight: 700;
   text-decoration: underline;
-  text-decoration-color: rgb(1 2 10 / 30%);
+  text-decoration-color: color-mix(in srgb, var(--dark) 30%, transparent);
   text-underline-offset: 4px;
 }
 
 .adm-resumen-todos:hover { text-decoration-color: var(--dark); }
 
 .adm-agenda { display: grid; }
-.adm-agenda li + li { border-top: 1px solid rgb(1 2 10 / 8%); }
+.adm-agenda li + li { border-top: 1px solid color-mix(in srgb, var(--dark) 8%, transparent); }
 
 .adm-agenda-enlace {
   display: flex;
@@ -4026,7 +4020,7 @@ main#contenido .home-section.socio-ticket-section {
   border-radius: 0.75rem;
 }
 
-.adm-agenda-enlace:hover { background: rgb(1 2 10 / 4%); }
+.adm-agenda-enlace:hover { background: color-mix(in srgb, var(--dark) 4%, transparent); }
 .adm-agenda-enlace:focus-visible { outline: 3px solid var(--blue-border); }
 
 /* La fecha como una hoja de calendario */
@@ -4100,7 +4094,7 @@ main#contenido .home-section.socio-ticket-section {
   text-wrap: pretty;
 }
 
-.adm-contenido .divide-border > * + * { border-color: rgb(1 2 10 / 9%); }
+.adm-contenido .divide-border > * + * { border-color: color-mix(in srgb, var(--dark) 9%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
   .cms-confirmar[open],
@@ -4119,7 +4113,7 @@ main#contenido .home-section.socio-ticket-section {
   background: var(--surface);
 }
 
-.adm-pestanas [role="tab"] {
+.adm-pestanas :is([role="tab"], [aria-pressed]) {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
@@ -4129,9 +4123,21 @@ main#contenido .home-section.socio-ticket-section {
   font-weight: 700;
 }
 
-.adm-pestanas [role="tab"]:hover { background: rgb(1 2 10 / 6%); }
-.adm-pestanas [role="tab"][aria-selected="true"] { background: var(--dark); color: var(--light); }
-.adm-pestanas [role="tab"]:focus-visible { outline: 3px solid var(--blue-border); outline-offset: 2px; }
+.adm-pestanas :is([role="tab"], [aria-pressed]):hover { background: color-mix(in srgb, var(--dark) 6%, transparent); }
+.adm-pestanas :is([role="tab"][aria-selected="true"], [aria-pressed="true"]) { background: var(--dark); color: var(--light); }
+.adm-pestanas :is([role="tab"], [aria-pressed]):focus-visible { outline: 3px solid var(--blue-border); outline-offset: 2px; }
+
+.cms-idiomas { margin-bottom: 1.25rem; }
+.cms-idiomas .adm-pestanas { margin-bottom: 0.75rem; }
+.cms-idiomas-nota {
+  max-width: 60rem;
+  padding: 0.875rem 1rem;
+  border-left: 4px solid var(--blue-border);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--blue-border) 12%, var(--surface));
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
 
 .adm-doc {
   max-width: 50rem;
@@ -4158,6 +4164,7 @@ main#contenido .home-section.socio-ticket-section {
 
 .adm-doc p,
 .adm-doc li { max-width: 68ch; }
+.adm-doc h3 { margin: 1.5rem 0 0.625rem; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
 .adm-doc p + p,
 .adm-doc p + ol,
 .adm-doc p + ul,
@@ -4171,12 +4178,12 @@ main#contenido .home-section.socio-ticket-section {
 .adm-doc ol { list-style: decimal; }
 .adm-doc ul { list-style: disc; }
 .adm-doc li ul { margin-top: 0.5rem; }
-.adm-doc li::marker { color: rgb(1 2 10 / 55%); font-weight: 700; }
+.adm-doc li::marker { color: color-mix(in srgb, var(--dark) 55%, transparent); font-weight: 700; }
 
 .adm-doc code {
   padding: 0.0625rem 0.375rem;
   border-radius: 0.375rem;
-  background: rgb(1 2 10 / 6%);
+  background: color-mix(in srgb, var(--dark) 6%, transparent);
   font-size: 0.875em;
   overflow-wrap: anywhere;
 }
@@ -4194,7 +4201,7 @@ main#contenido .home-section.socio-ticket-section {
 
 .adm-doc kbd {
   padding: 0 0.375rem;
-  border: 1px solid rgb(1 2 10 / 25%);
+  border: 1px solid color-mix(in srgb, var(--dark) 25%, transparent);
   border-bottom-width: 2px;
   border-radius: 0.3125rem;
   background: var(--surface);
@@ -4207,7 +4214,7 @@ main#contenido .home-section.socio-ticket-section {
 .adm-doc-boton {
   display: inline-block;
   padding: 0 0.5rem;
-  border: 1px solid rgb(1 2 10 / 22%);
+  border: 1px solid color-mix(in srgb, var(--dark) 22%, transparent);
   border-radius: 999px;
   font-size: 0.875em;
   font-weight: 700;
@@ -4227,7 +4234,7 @@ main#contenido .home-section.socio-ticket-section {
   margin-bottom: 2.25rem;
   padding: 1rem 1.25rem;
   border-radius: 0.875rem;
-  background: rgb(1 2 10 / 4%);
+  background: color-mix(in srgb, var(--dark) 4%, transparent);
 }
 
 .adm-doc-indice > p { margin-bottom: 0.5rem; font-weight: 700; }
@@ -4237,7 +4244,7 @@ main#contenido .home-section.socio-ticket-section {
   .adm-doc .adm-doc-indice ol { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; }
 }
 
-.adm-doc-indice a { text-decoration: underline; text-decoration-color: rgb(1 2 10 / 30%); text-underline-offset: 3px; }
+.adm-doc-indice a { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--dark) 30%, transparent); text-underline-offset: 3px; }
 .adm-doc-indice a:hover { text-decoration-color: var(--dark); }
 
 .adm-doc-tabla { overflow-x: auto; }
@@ -4248,5 +4255,169 @@ main#contenido .home-section.socio-ticket-section {
 
 @media (max-width: 40rem) {
   .adm-pestanas { display: grid; grid-template-columns: 1fr 1fr; border-radius: 1rem; }
-  .adm-pestanas [role="tab"] { justify-content: center; padding: 0.5rem 0.625rem; border-radius: 0.75rem; text-align: center; line-height: 1.25; }
+  .adm-pestanas :is([role="tab"], [aria-pressed]) { justify-content: center; padding: 0.5rem 0.625rem; border-radius: 0.75rem; text-align: center; line-height: 1.25; }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   MODO OSCURO (web y panel)
+   Se activa con data-tema="oscuro" en <html> (components/tema).
+   La paleta tiene dos tintas que se intercambian: --light (el papel)
+   pasa a ser un gris casi negro y --dark (la tinta) un gris casi blanco.
+   Así casi toda la web cambia sola. Lo que debe verse siempre igual
+   (fotos con texto encima, el pie, los botones amarillos, los fondos
+   azules o verdes) recupera sus colores de siempre con .tema-fijo-*.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --tinta: #01020a;
+  --papel: #f4f4f4;
+  color-scheme: light;
+}
+
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --light: #11151b;
+  --surface: #1a1f27;
+  --dark: #e8ebf0;
+  --muted-foreground: color-mix(in srgb, var(--dark) 72%, transparent);
+  --chart-5: color-mix(in srgb, var(--dark) 72%, transparent);
+  --error: #ff8f86;
+  --accent-green: #2f6b50;
+  --blue-border: color-mix(in srgb, var(--primary-blue) 80%, var(--dark));
+}
+
+/* Zonas que se ven igual en los dos modos: se les devuelve la paleta clara */
+:root[data-tema="oscuro"] :is(
+  .site-footer,
+  .hero-banner,
+  .page-hero,
+  .cta-primary,
+  .skip-link,
+  .bg-accent-yellow,
+  .bg-primary-blue,
+  .bg-primary,
+  .bg-accent,
+  .bg-accent-green,
+  .page-hero-compact,
+  .adm-lateral,
+  .adm-atajo-principal,
+  .adm-destacada,
+  .adm-usuario-tu,
+  .cms-boton-publicar:not(:disabled),
+  .hire,
+  .director-caption,
+  .junta-head,
+  .orga-count,
+  .transparency-badge,
+  .tema-fijo
+) {
+  --light: var(--papel);
+  --surface: #ffffff;
+  --dark: var(--tinta);
+  /* --foreground y compañía se calculan en :root: hay que volver a darlos aquí
+     para que text-foreground sea oscuro sobre el amarillo, el azul… */
+  --background: var(--papel);
+  --foreground: var(--tinta);
+  --card: var(--papel);
+  --card-foreground: var(--tinta);
+  --popover: var(--papel);
+  --popover-foreground: var(--tinta);
+  --muted-foreground: rgb(1 2 10 / 72%);
+  --blue-border: color-mix(in srgb, var(--primary-blue) 90%, var(--tinta));
+}
+
+/* Las sombras oscuras no se ven sobre fondo oscuro: un filo fino en su lugar */
+:root[data-tema="oscuro"] :is(.home-card, .group-card, .home-card-shadow) {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dark) 10%, transparent);
+}
+:root[data-tema="oscuro"] :is(.home-card, .group-card, .home-card-shadow):hover {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dark) 22%, transparent);
+}
+:root[data-tema="oscuro"] .site-header {
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--dark) 12%, transparent);
+}
+
+/* Panel: los bordes y fondos suaves salen de la tinta del modo */
+:root[data-tema="oscuro"] .adm {
+  --adm-borde: color-mix(in srgb, var(--dark) 14%, transparent);
+  --adm-suave: color-mix(in srgb, var(--dark) 6%, transparent);
+}
+
+/* Logotipos oscuros sobre fondo transparente: en una pastilla clara */
+:root[data-tema="oscuro"] .tema-logo {
+  border-radius: 0.5rem;
+  background: var(--papel);
+}
+/* Logo del Ateneo (negro y azul, fondo transparente): se invierte el negro a
+   blanco y el giro de tono mantiene el azul. Fuera del menú del panel, que ya
+   lo pone sobre una pastilla clara. */
+:root[data-tema="oscuro"] :is(img[src*="logo_ateneo"], img[src*="coral_cantares_logo-no-bg"]):not(.adm-lateral img) {
+  filter: invert(1) hue-rotate(180deg);
+}
+/* Logotipos de patrocinadores: cada uno con sus colores, sobre una pastilla clara
+   (como el logo de «Colabora» del pie) */
+:root[data-tema="oscuro"] .sponsor-logo {
+  background: var(--papel);
+}
+/* Texto verde sobre fondo oscuro: un verde más claro para que se lea */
+:root[data-tema="oscuro"] :is(.orga-total-number, .orga-role, .junta-clef, .cms-estado-editado) {
+  color: color-mix(in srgb, var(--accent-green) 45%, var(--dark));
+}
+/* Precio del ticket de socio (fondo verde): texto claro como en modo claro.
+   No se usa tema-fijo porque sus muescas copian el color de la página. */
+:root[data-tema="oscuro"] :is(.socio-ticket-price, .socio-ticket-price .join-price-amount, .socio-ticket-price .join-price-number) {
+  color: var(--papel);
+}
+:root[data-tema="oscuro"] .socio-ticket-period {
+  color: rgb(244 244 244 / 85%);
+}
+
+/* Botón del tema (sol / luna) */
+.boton-tema {
+  display: inline-flex;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--dark);
+}
+.boton-tema:hover {
+  background: color-mix(in srgb, var(--primary-blue) 15%, transparent);
+}
+.boton-tema:focus-visible {
+  outline: 3px solid var(--blue-border);
+  outline-offset: 2px;
+}
+/* En el menú lateral del panel, como un enlace más del menú */
+.adm-nav .boton-tema { justify-content: flex-start; border-radius: 0.625rem; }
+
+/* Selector de idioma (ES / EN) de la cabecera */
+.selector-idioma {
+  display: inline-flex;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--dark);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+.selector-idioma:hover {
+  background: color-mix(in srgb, var(--primary-blue) 15%, transparent);
+}
+.selector-idioma:focus-visible {
+  outline: 3px solid var(--blue-border);
+  outline-offset: 2px;
+}
+.mobile-nav-drawer .selector-idioma {
+  justify-content: flex-start;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--blue-border);
+  font-size: 0.9375rem;
+}
+.mobile-nav-drawer .boton-tema {
+  border: 1px solid var(--blue-border);
 }

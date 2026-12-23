@@ -6,6 +6,7 @@
 // número de músicos en verde.
 // Estilos: .orga-* en globals.css.
 
+import { useIdioma } from "@/lib/idioma"
 import { ChevronDown } from "lucide-react"
 
 type Section = {
@@ -20,7 +21,9 @@ type Props = {
   unidad?: string
 }
 
-export default function Organigram({ titulo, descripcion, secciones, unidad = "músicos" }: Props) {
+export default function Organigram({ titulo, descripcion, secciones, unidad: unidadProp }: Props) {
+  const idioma = useIdioma()
+  const unidad = unidadProp ?? (idioma === "en" ? "musicians" : "músicos")
   const total = secciones.reduce((suma, s) => suma + s.miembros.length, 0)
 
   return (

@@ -1,4 +1,5 @@
 import type { FotoConEvento } from "@/components/galeria/tipos"
+import { useIdioma } from "@/lib/idioma"
 
 type Props = {
   fotos: FotoConEvento[]
@@ -12,6 +13,7 @@ function proporcion(foto: FotoConEvento): string {
 }
 
 export function Mosaico({ fotos, onAbrir, mostrarEvento = false }: Props) {
+  const en = useIdioma() === "en"
   return (
     <div className="columns-2 gap-3 md:columns-3 lg:columns-4">
       {fotos.map((foto, i) => (
@@ -19,7 +21,7 @@ export function Mosaico({ fotos, onAbrir, mostrarEvento = false }: Props) {
           key={foto.src}
           type="button"
           onClick={() => onAbrir(i)}
-          aria-label={`Abrir ${foto.tipo === "video" ? "vídeo" : "foto"} de ${foto.evento.titulo}`}
+          aria-label={en ? `Open ${foto.tipo === "video" ? "video" : "photo"}: ${foto.evento.titulo}` : `Abrir ${foto.tipo === "video" ? "vídeo" : "foto"} de ${foto.evento.titulo}`}
           style={{ aspectRatio: proporcion(foto) }}
           className="group relative mb-3 block w-full break-inside-avoid overflow-hidden bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue"
         >

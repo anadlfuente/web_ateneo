@@ -11,6 +11,7 @@ import { CalendarDays, CircleHelp, ExternalLink, House, LayoutTemplate, LogOut, 
 import { comprobarSesion, cerrarSesion, type CuentaAdmin } from "@/lib/admin"
 import { FormularioLogin } from "@/components/admin/formulario-login"
 import { ProveedorConfirmar } from "@/components/admin/confirmar"
+import { BotonTema } from "@/components/tema/tema"
 
 type Estado = "comprobando" | "fuera" | "dentro" | "error"
 
@@ -129,6 +130,9 @@ export function SesionAdmin({ children }: { children: ReactNode }) {
                     <ExternalLink className="h-5 w-5 shrink-0" aria-hidden="true" />
                     Ver la web<span className="sr-only"> (se abre en una pestaña nueva)</span>
                   </a>
+                </li>
+                <li>
+                  <BotonTema conTexto />
                 </li>
                 <li>
                   <button type="button" onClick={salir}>

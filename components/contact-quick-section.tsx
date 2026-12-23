@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/idioma/link"
 import { Mail, MapPin, Phone } from "lucide-react"
 
 export function ContactQuickSection() {

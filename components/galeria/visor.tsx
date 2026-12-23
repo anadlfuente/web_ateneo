@@ -3,6 +3,12 @@
 import { useEffect, useRef, type MouseEvent } from "react"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
 import { formatearFecha, type FotoConEvento } from "@/components/galeria/tipos"
+import { useIdioma } from "@/lib/idioma"
+
+const T = {
+  es: { visor: "Visor de fotos", cerrar: "Cerrar", anterior: "Foto anterior", siguiente: "Foto siguiente", foto: "Foto" },
+  en: { visor: "Photo viewer", cerrar: "Close", anterior: "Previous photo", siguiente: "Next photo", foto: "Photo" },
+}
 
 type Props = {
   fotos: FotoConEvento[]
@@ -13,6 +19,8 @@ type Props = {
 
 export function Visor({ fotos, indice, onCambiar, onCerrar }: Props) {
   const total = fotos.length
+  const idioma = useIdioma()
+  const t = T[idioma]
   const foto = fotos[indice]
   const inicioToque = useRef<number | null>(null)
 
@@ -53,7 +61,7 @@ export function Visor({ fotos, indice, onCambiar, onCerrar }: Props) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Visor de fotos"
+      aria-label={t.visor}
       onClick={onCerrar}
       onTouchStart={(e) => (inicioToque.current = e.touches[0].clientX)}
       onTouchEnd={(e) => {
@@ -73,7 +81,7 @@ export function Visor({ fotos, indice, onCambiar, onCerrar }: Props) {
           type="button"
           autoFocus
           onClick={onCerrar}
-          aria-label="Cerrar"
+          aria-label={t.cerrar}
           className="media-nav media-nav-dark"
         >
           <X className="h-6 w-6" aria-hidden="true" />
@@ -110,7 +118,7 @@ export function Visor({ fotos, indice, onCambiar, onCerrar }: Props) {
                 e.stopPropagation()
                 anterior()
               }}
-              aria-label="Foto anterior"
+              aria-label={t.anterior}
               className="media-nav media-nav-dark media-nav-prev max-sm:hidden"
             >
               <ChevronLeft className="h-6 w-6" aria-hidden="true" />
@@ -121,7 +129,7 @@ export function Visor({ fotos, indice, onCambiar, onCerrar }: Props) {
                 e.stopPropagation()
                 siguiente()
               }}
-              aria-label="Foto siguiente"
+              aria-label={t.siguiente}
               className="media-nav media-nav-dark media-nav-next max-sm:hidden"
             >
               <ChevronRight className="h-6 w-6" aria-hidden="true" />
@@ -134,11 +142,11 @@ export function Visor({ fotos, indice, onCambiar, onCerrar }: Props) {
       <div className="p-4 text-center text-sm" onClick={detener}>
         <p className="font-medium">{foto.evento.titulo}</p>
         <p className="text-white/70">
-          {formatearFecha(foto.evento.fecha)}
+          {formatearFecha(foto.evento.fecha, idioma)}
           {foto.evento.fecha && foto.autor && " · "}
           {foto.autor && (
             <>
-              Foto:{" "}
+              {t.foto}:{" "}
               {foto.enlaceAutor ? (
                 <a
                   href={foto.enlaceAutor}

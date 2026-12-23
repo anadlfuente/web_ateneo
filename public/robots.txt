@@ -1,0 +1,5 @@
+# Web del Ateneo Musical de Mieres
+User-agent: *
+Allow: /
+
+Sitemap: https://ateneomusicalmieres.es/sitemap.xml

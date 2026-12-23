@@ -5,6 +5,14 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { type Evento, agrupacionesEvento, fondoPelota, aISO } from "@/lib/eventos"
+import { useIdioma, LOCALE } from "@/lib/idioma"
+
+const T = {
+  es: { dias: ["L", "M", "X", "J", "V", "S", "D"], anterior: "Mes anterior", siguiente: "Mes siguiente", hoy: "Ir a hoy",
+        dia: (d: number, m: string, ev: boolean) => `${d} de ${m}${ev ? ", con eventos" : ""}` },
+  en: { dias: ["M", "T", "W", "T", "F", "S", "S"], anterior: "Previous month", siguiente: "Next month", hoy: "Go to today",
+        dia: (d: number, m: string, ev: boolean) => `${m} ${d}${ev ? ", has events" : ""}` },
+}
 
 type Props = {
   year: number
@@ -18,11 +26,11 @@ type Props = {
   cargando?: boolean
 }
 
-const DIAS_SEMANA = ["L", "M", "X", "J", "V", "S", "D"]
-
 export function MiniCalendario({
   year, month, eventos, seleccionado, onSeleccionar, onPrev, onNext, onHoy, cargando = false,
 }: Props) {
+  const idioma = useIdioma()
+  const t = T[idioma]
   const daysInMonth = new Date(year, month + 1, 0).getDate()
   const startOffset = (new Date(year, month, 1).getDay() + 6) % 7   // empieza en lunes
   const hoyISO = aISO(new Date())
@@ -39,22 +47,22 @@ export function MiniCalendario({
     return [...new Set(fondos)]
   }
 
-  const monthName = new Date(year, month, 1).toLocaleString("es-ES", { month: "long" })
+  const monthName = new Date(year, month, 1).toLocaleString(LOCALE[idioma], { month: "long" })
 
   return (
     <div className={`bg-white rounded-3xl p-4 shadow-sm border border-border transition-opacity ${cargando ? "opacity-50" : ""}`}
          aria-busy={cargando}>
       {/* Cabecera: mes y flechas */}
       <div className="flex items-center justify-between mb-4">
-        <button onClick={onPrev} aria-label="Mes anterior"
+        <button onClick={onPrev} aria-label={t.anterior}
                 className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-primary-blue hover:text-white transition-colors">
           <ChevronLeft className="w-4 h-4" />
         </button>
         <div className="flex flex-col items-center">
           <h3 className="text-lg font-serif capitalize" aria-live="polite">{monthName} {year}</h3>
-          <button onClick={onHoy} className="text-xs text-primary-blue hover:underline">Ir a hoy</button>
+          <button onClick={onHoy} className="text-xs text-primary-blue hover:underline">{t.hoy}</button>
         </div>
-        <button onClick={onNext} aria-label="Mes siguiente"
+        <button onClick={onNext} aria-label={t.siguiente}
                 className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-primary-blue hover:text-white transition-colors">
           <ChevronRight className="w-4 h-4" />
         </button>
@@ -62,7 +70,7 @@ export function MiniCalendario({
 
       {/* Días de la semana */}
       <div className="grid grid-cols-7 text-center text-xs font-semibold text-muted-foreground mb-1">
-        {DIAS_SEMANA.map((d) => <div key={d}>{d}</div>)}
+        {t.dias.map((d, i) => <div key={i}>{d}</div>)}
       </div>
 
       {/* Días del mes */}
@@ -80,7 +88,7 @@ export function MiniCalendario({
               key={fecha}
               onClick={() => onSeleccionar(fecha)}
               aria-pressed={activo}
-              aria-label={`${day} de ${monthName}${puntos.length ? ", con eventos" : ""}`}
+              aria-label={t.dia(day, monthName, puntos.length > 0)}
               className={`
                 aspect-square rounded-xl flex flex-col items-center justify-center text-sm transition-colors
                 ${activo

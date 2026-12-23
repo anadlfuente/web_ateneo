@@ -4,9 +4,10 @@
 // (Historia · Directores · Organigrama). Marca sola la sección en la que se está.
 // Se usa en el layout de cada agrupación, p. ej. app/banda/layout.tsx.
 
-import Link from "next/link"
+import Link from "@/components/idioma/link"
 import { usePathname } from "next/navigation"
 import { MigasDePan } from "@/components/migas-de-pan"
+import { rutaSinIdioma, useIdioma } from "@/lib/idioma"
 
 export type SeccionAgrupacion = { nombre: string; href: string }
 
@@ -16,7 +17,8 @@ type Props = {
 }
 
 export function SubmenuAgrupacion({ agrupacion, secciones }: Props) {
-  const ruta = usePathname().replace(/\/$/, "")   // por si la dirección acaba en "/"
+  const idioma = useIdioma()
+  const ruta = rutaSinIdioma(usePathname()).replace(/\/$/, "")   // sin /en y por si acaba en "/"
   const actual = secciones.find((s) => s.href === ruta) ?? secciones[0]
 
   return (
@@ -25,7 +27,7 @@ export function SubmenuAgrupacion({ agrupacion, secciones }: Props) {
         items={[{ nombre: agrupacion, href: secciones[0].href }, { nombre: actual.nombre }]}
       />
 
-      <nav aria-label={`Secciones de ${agrupacion}`} className="mt-5 border-b border-gray-200">
+      <nav aria-label={idioma === "en" ? `${agrupacion} sections` : `Secciones de ${agrupacion}`} className="mt-5 border-b border-gray-200">
         <ul className="home-container flex gap-6 sm:gap-8">
           {secciones.map((s) => {
             const activa = s.href === actual.href

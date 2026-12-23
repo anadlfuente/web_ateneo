@@ -108,6 +108,7 @@ function GuiaEdicion() {
           ["e-paginas", "Crear, publicar y borrar páginas"],
           ["e-historial", "Historial y vuelta atrás"],
           ["e-otros", "Eventos, noticias y organigrama"],
+          ["e-ingles", "Versión en inglés"],
           ["e-usuarios", "Usuarios"],
           ["e-problemas", "Si algo no sale"],
         ]}
@@ -194,6 +195,40 @@ function GuiaEdicion() {
         <p>En <Boton>Inicio</Boton> tienes a mano los próximos eventos y la noticia destacada.</p>
       </Apartado>
 
+      <Apartado id="e-ingles" titulo="Versión en inglés">
+        <p>
+          La web tiene una versión en inglés (las direcciones empiezan por <code>/en/</code>, y en la cabecera está el botón <strong>EN</strong>). Los menús,
+          botones y avisos ya están traducidos; lo que escribís vosotros se traduce aquí:
+        </p>
+        <ul>
+          <li>
+            <strong>Páginas y partes de la web</strong>: arriba del editor hay dos botones, <Boton>Español</Boton> e <Boton>Inglés</Boton>. En Inglés editas
+            los textos en inglés con los mismos pasos (vista previa, publicar, historial). Las fotos, logotipos y otros datos comunes no salen ahí: se toman
+            siempre de la versión en español, así que solo se cambian una vez.
+          </li>
+          <li>
+            Las <strong>secciones</strong> se añaden, quitan y ordenan por separado en cada idioma: si añades una sección en español, añádela también en
+            inglés.
+          </li>
+          <li>
+            <strong>Páginas nuevas</strong>: la pestaña Inglés empieza con el texto en español para que lo traduzcas. Mientras no publiques la traducción, la
+            página en inglés enseña el texto en español.
+          </li>
+          <li>
+            <strong>Eventos y noticias</strong>: al final del formulario está <Boton>Versión en inglés (opcional)</Boton>. Si lo dejas vacío, en inglés se ve
+            el texto en español.
+          </li>
+          <li>
+            <strong>Web solo en castellano</strong>: en <Boton>Contenido web</Boton> › Toda la web › Idiomas puedes apagar la versión en inglés. Desaparece el
+            botón EN y quien entre en una página en inglés pasa a la misma en español. Lo traducido no se borra: al volver a activarla sigue ahí.
+          </li>
+        </ul>
+        <Nota>
+          Modo oscuro: la web y el panel tienen un botón con una luna (en el panel, «Activar modo oscuro» en el menú). Cada visita empieza en modo claro;
+          el modo oscuro dura hasta que se cierra la pestaña.
+        </Nota>
+      </Apartado>
+
       <Apartado id="e-usuarios" titulo="Usuarios">
         <p>
           Cada persona que edita debería tener su propio usuario: así el historial dice quién cambió qué. Los usuarios se ven en <Boton>Inicio</Boton>, pero
@@ -226,8 +261,10 @@ function GuiaDesarrollo() {
           ["d-cms", "Cómo funciona el gestor de contenidos"],
           ["d-nuevo", "Hacer editable algo nuevo"],
           ["d-formato", "Formato de los textos"],
+          ["d-idiomas", "Inglés y modo oscuro"],
           ["d-api", "API PHP"],
           ["d-bd", "Base de datos"],
+          ["d-seo", "SEO: que Google encuentre la web"],
           ["d-seguridad", "Seguridad"],
           ["d-local", "Trabajar en local"],
           ["d-despliegue", "Publicar en el hosting"],
@@ -297,6 +334,25 @@ public/              imágenes y .htaccess de la web`}</pre>
         </p>
       </Apartado>
 
+      <Apartado id="d-idiomas" titulo="Inglés y modo oscuro">
+        <h3>Versión en inglés</h3>
+        <ul>
+          <li><strong>Rutas</strong>: las páginas en inglés están en <code>app/en/</code> y reutilizan los mismos componentes. <code>useIdioma()</code> (<code>lib/idioma.ts</code>) saca el idioma de la dirección; el <code>Link</code> de <code>components/idioma/link</code> añade <code>/en</code> solo, y <code>rutaEnIdioma()</code> / <code>rutaSinIdioma()</code> convierten direcciones.</li>
+          <li><strong>Textos de la interfaz</strong>: cada componente tiene su diccionario <code>const T = {"{ es: {…}, en: {…} }"}</code>; los comunes («se abre en una pestaña nueva»…) están en <code>useComun()</code> (<code>lib/i18n.ts</code>). Fechas con <code>LOCALE[idioma]</code>.</li>
+          <li><strong>Contenido editable</strong>: la versión inglesa de cada documento se guarda con la clave <code>en/&lt;clave&gt;</code>, así el español no se toca. Su contenido original y sus <code>comunes</code> (campos que se toman siempre del español: fotos, logos…) están en <code>lib/cms/ingles.ts</code>; <code>sinIngles</code> marca los documentos iguales en los dos idiomas. <code>useDocumento()</code> elige la versión según el idioma y copia los comunes (en los bloques, del bloque español con el mismo <code>id</code>).</li>
+          <li><strong>Panel</strong>: <code>editor-documento.tsx</code> pone las pestañas Español / Inglés; la inglesa es el mismo editor sobre <code>en/&lt;clave&gt;</code> sin los campos comunes (<code>quitarComunes</code> en <code>components/admin/cms/idioma-edicion.tsx</code>).</li>
+          <li><strong>Eventos y noticias</strong>: su traducción va en la tabla <code>web_traducciones</code> (<code>api/admin/traducciones.php</code>); <code>eventos.php</code> y <code>noticias.php</code> la mezclan con <code>?idioma=en</code> y, si falta un campo, usan el español.</li>
+          <li><strong>Al hacer editable algo nuevo</strong>: añade su versión inglesa a <code>INGLES</code> en <code>lib/cms/ingles.ts</code> (o <code>sinIngles: true</code>).</li>
+          <li><strong>Interruptor</strong>: el documento <code>global/idiomas</code>; con el inglés apagado, <code>GuardiaIngles</code> y el <code>.htaccess</code> mandan <code>/en/…</code> al español.</li>
+        </ul>
+        <h3>Modo oscuro</h3>
+        <ul>
+          <li><code>components/tema/tema.tsx</code>: el botón pone <code>data-tema=&quot;oscuro&quot;</code> en <code>&lt;html&gt;</code> y lo recuerda en <code>sessionStorage</code> (solo durante la visita: siempre se entra en claro).</li>
+          <li>En <code>app/globals.css</code> («MODO OSCURO») se intercambian <code>--light</code> y <code>--dark</code>, así casi todo cambia solo. Lo que debe verse igual en los dos modos (fotos con texto encima, botones amarillos, el pie, el menú del panel) lleva <code>tema-fijo</code> o está en esa lista.</li>
+          <li>Para colores nuevos, usa las variables (<code>var(--light)</code>, <code>var(--dark)</code>, <code>var(--surface)</code>) y no blancos o negros fijos.</li>
+        </ul>
+      </Apartado>
+
       <Apartado id="d-api" titulo="API PHP">
         <div className="adm-doc-tabla">
           <table>
@@ -307,7 +363,7 @@ public/              imágenes y .htaccess de la web`}</pre>
               <tr><td><code>contenido.php</code></td><td>Lee documentos publicados (<code>?claves=a,b</code>). Público.</td></tr>
               <tr><td><code>contacto.php</code>, <code>socios.php</code></td><td>Formularios: validan, mandan el correo y el acuse de recibo (<code>acuse.php</code>).</td></tr>
               <tr><td><code>eventos.php</code>, <code>noticias.php</code>, <code>organigrama.php</code></td><td>Datos públicos del calendario, noticias y organigrama.</td></tr>
-              <tr><td><code>noticia-pagina.php</code>, <code>sitemap.php</code></td><td>HTML de cada noticia para buscadores y mapa del sitio.</td></tr>
+              <tr><td><code>noticia-pagina.php</code>, <code>evento-pagina.php</code>, <code>sitemap.php</code></td><td>HTML de cada noticia y de cada evento para buscadores, y mapa del sitio (ver «SEO»).</td></tr>
               <tr><td><code>admin/login.php</code>, <code>logout.php</code>, <code>estado.php</code></td><td>Sesión del panel.</td></tr>
               <tr><td><code>admin/contenidos.php</code></td><td>Leer, guardar (con versión), historial y restablecer documentos.</td></tr>
               <tr><td><code>admin/usuarios.php</code></td><td>Usuarios del panel (solo la cuenta principal los gestiona).</td></tr>
@@ -326,8 +382,51 @@ public/              imágenes y .htaccess de la web`}</pre>
               <li><code>web_contenidos</code>: un JSON por documento, con su versión. Si dos personas guardan a la vez, la segunda recibe un aviso (409) en lugar de pisar la primera.</li>
               <li><code>web_revisiones</code>: las 30 últimas versiones de cada documento.</li>
               <li><code>web_usuarios</code>: usuarios del panel (contraseña con <code>password_hash</code>).</li>
+              <li><code>web_traducciones</code>: versión en inglés de eventos y noticias (un JSON por elemento e idioma).</li>
             </ul>
           </li>
+        </ul>
+      </Apartado>
+
+      <Apartado id="d-seo" titulo="SEO: que Google encuentre la web">
+        <p>
+          SEO (<em>Search Engine Optimization</em>, posicionamiento en buscadores) es todo lo que ayuda a que Google y Bing encuentren la web, entiendan de qué
+          trata cada página y la enseñen cuando alguien busca, por ejemplo, «banda de música Mieres» o «concierto de Navidad Mieres». No es un truco: es
+          que cada página diga con claridad qué es y que el buscador pueda leerla.
+        </p>
+        <h3>Lo importante, por orden</h3>
+        <ol>
+          <li><strong>El contenido</strong>: textos propios, claros y al día (agrupaciones, eventos, noticias). Es lo que más cuenta y se cuida desde el panel.</li>
+          <li><strong>Título y descripción de cada página</strong>: el título sale en la pestaña y como enlace azul en Google; la descripción, debajo. Cada página tiene los suyos, distintos. Están en el <code>metadata</code> de cada <code>page.tsx</code> o <code>layout.tsx</code>; el nombre «| Ateneo Musical de Mieres» lo añade solo <code>app/layout.tsx</code> (no repetirlo en el título).</li>
+          <li><strong>Una sola dirección por página</strong> («canónica», <code>alternates.canonical</code>): evita que Google vea la misma página dos veces (con y sin <code>www</code>, con parámetros…). El <code>.htaccess</code> manda <code>www.</code> a la dirección sin <code>www</code>.</li>
+          <li><strong>Que se pueda leer sin JavaScript</strong>: las páginas fijas se generan en HTML con <code>npm run build</code>. Las noticias y los eventos salen de la base de datos, así que en el hosting el <code>.htaccess</code> los manda a <code>api/noticia-pagina.php</code> y <code>api/evento-pagina.php</code>, que escriben en la página su título, descripción, imagen y datos estructurados antes de enviarla.</li>
+          <li><strong>Datos estructurados</strong> (JSON-LD de schema.org): le dicen a Google qué es cada cosa. La organización y sus agrupaciones van en <code>app/layout.tsx</code>; cada noticia es un <code>NewsArticle</code> y cada evento un <code>Event</code> (fecha, hora, lugar, cartel), que Google puede enseñar como resultado de evento. Los ensayos no se indexan.</li>
+          <li><strong>Mapa del sitio</strong> (<code>/sitemap.xml</code>, lo genera <code>api/sitemap.php</code>): la lista de páginas para los buscadores. Las noticias, los eventos y las páginas nuevas publicadas entran solas; si se crea una página fija en el código, hay que añadirla a <code>PAGINAS_FIJAS</code>.</li>
+          <li><strong><code>robots.txt</code></strong> (<code>public/robots.txt</code>): indica dónde está el mapa del sitio. No nombra el panel a propósito, porque el archivo es público y el panel no se enseña; el panel ya lleva <code>noindex</code> y no está enlazado. <code>robots.txt</code> no bloquea a las personas: el equipo entra en <code>/admin</code> igual.</li>
+          <li><strong>Al compartir</strong> (Open Graph): la imagen y el texto que salen en WhatsApp, Facebook o X. Por defecto, <code>public/compartir.jpg</code> (1200×630); las noticias y los eventos usan su propia foto o cartel.</li>
+          <li><strong>Móvil, velocidad y accesibilidad</strong>: Google mira la versión móvil. Fotos con el tamaño justo (mejor <code>.webp</code>), textos alternativos en las imágenes y un solo <code>h1</code> por página.</li>
+          <li><strong>Páginas que no existen</strong>: devuelven el código 404 con la página <code>app/not-found.tsx</code> (<code>ErrorDocument</code> en el <code>.htaccess</code>), para que Google no las guarde.</li>
+        </ol>
+        <h3>SEO de la versión en inglés</h3>
+        <ul>
+          <li><strong>Una dirección por idioma</strong>: español en la raíz (<code>/historia/</code>) e inglés bajo <code>/en/</code> (<code>/en/historia/</code>). Cada página en inglés tiene su título y descripción en inglés en <code>app/en/</code>.</li>
+          <li><strong>hreflang</strong>: cada página dice dónde está su versión en el otro idioma (<code>alternativas()</code> de <code>lib/seo.ts</code>, y en <code>api/sitemap.php</code> con <code>xhtml:link</code>). <code>x-default</code> es la española.</li>
+          <li><strong><code>lang=&quot;en&quot;</code> en el HTML</strong>: lo pone <code>scripts/idioma-html.mjs</code> justo después de <code>next build</code>, para que Google no tenga que ejecutar JavaScript para saber el idioma.</li>
+          <li><strong>Sin copias</strong>: las noticias, eventos y páginas nuevas solo se anuncian en inglés si se han traducido en el panel. Si no lo están, su dirección <code>/en/…</code> enseña el texto en español y su canónica es la española. Las traducciones de noticias y eventos están en la tabla <code>web_traducciones</code> (<code>api/_traducciones.php</code>).</li>
+          <li><strong>Web solo en castellano</strong> (panel → Contenido web → Toda la web → Idiomas): al apagarla, el panel crea <code>uploads/ajustes/solo-castellano</code>; el <code>.htaccess</code> manda <code>/en/…</code> a la página en español (302), el mapa del sitio deja de listar las direcciones en inglés y desaparece el botón EN. Al volver a activarla, todo vuelve como estaba.</li>
+        </ul>
+        <h3>Al crear una página nueva en el código</h3>
+        <ul>
+          <li>Pon <code>title</code>, <code>description</code> (unos 150 caracteres) y <code>alternates: alternativas(&quot;/ruta/&quot;, &quot;es&quot;)</code>. Si la página es <code>&quot;use client&quot;</code>, ponlos en un <code>layout.tsx</code> de su carpeta.</li>
+          <li>Crea su versión en <code>app/en/</code> con lo mismo en inglés y <code>alternativas(&quot;/ruta/&quot;, &quot;en&quot;)</code>.</li>
+          <li>Añádela a <code>PAGINAS_FIJAS</code> en <code>api/sitemap.php</code>.</li>
+        </ul>
+        <h3>Cómo comprobarlo</h3>
+        <ul>
+          <li><strong>Google Search Console</strong>: envía <code>https://ateneomusicalmieres.es/sitemap.xml</code> en «Sitemaps» y revisa «Páginas» e «Inspección de URLs».</li>
+          <li><strong>Prueba de resultados enriquecidos</strong> (search.google.com/test/rich-results): pega la dirección de una noticia o de un evento.</li>
+          <li><strong>Vista al compartir</strong>: pega un enlace en opengraph.xyz o mándatelo por WhatsApp.</li>
+          <li>En local, tras <code>npm run build</code>: <code>http://localhost:8000/api/evento-pagina.php?id=1</code> (en inglés, añade <code>&amp;idioma=en</code>) y <code>http://localhost:8000/api/sitemap.php</code>; con Ctrl+U se ve lo que recibe Google.</li>
         </ul>
       </Apartado>
 

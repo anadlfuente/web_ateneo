@@ -5,6 +5,7 @@
 // y guarda lo común: categorías, agrupaciones, imágenes y estilos.
 // ─────────────────────────────────────────────────────────────
 
+import { LOCALE, rutaEnIdioma, useIdioma, type Idioma } from "@/lib/idioma"
 import { useEffect, useState } from "react"
 import { Trophy, Ticket, FileText, Newspaper, Music, type LucideIcon } from "lucide-react"
 
@@ -103,8 +104,9 @@ export function urlArchivo(ruta: string): string {
 }
 
 /** Noticias publicadas, de la más reciente a la más antigua (sin el cuerpo). */
-export async function obtenerNoticias(params: { agrupacion?: Agrupacion; limite?: number; buscar?: string } = {}): Promise<NoticiaResumen[]> {
+export async function obtenerNoticias(params: { agrupacion?: Agrupacion; limite?: number; buscar?: string; idioma?: Idioma } = {}): Promise<NoticiaResumen[]> {
   const query = new URLSearchParams()
+  if (params.idioma === "en") query.set("idioma", "en")
   if (params.agrupacion) query.set("agrupacion", params.agrupacion)
   if (params.limite) query.set("limite", String(params.limite))
   if (params.buscar) query.set("buscar", params.buscar)
@@ -116,8 +118,8 @@ export async function obtenerNoticias(params: { agrupacion?: Agrupacion; limite?
 }
 
 /** Una noticia completa por su slug, o null si no existe o no está publicada. */
-export async function obtenerNoticia(slug: string): Promise<Noticia | null> {
-  const res = await fetch(`${API_URL}/noticias.php?slug=${encodeURIComponent(slug)}`)
+export async function obtenerNoticia(slug: string, idioma: Idioma = "es"): Promise<Noticia | null> {
+  const res = await fetch(`${API_URL}/noticias.php?slug=${encodeURIComponent(slug)}${idioma === "en" ? "&idioma=en" : ""}`)
   if (res.status === 404) return null
   if (!res.ok) throw new Error("No se pudo cargar la noticia")
   const datos: NoticiaDatos = await res.json()
@@ -129,10 +131,11 @@ export async function obtenerNoticia(slug: string): Promise<Noticia | null> {
  * En el hosting: /noticias/<slug>/ (la atiende el PHP del paso 5).
  * En local con `next dev` esa ruta no existe, así que se usa /noticias/ver/?slug=<slug>.
  */
-export function urlNoticia(slug: string): string {
-  return process.env.NODE_ENV === "development"
+export function urlNoticia(slug: string, idioma: Idioma = "es"): string {
+  const ruta = process.env.NODE_ENV === "development"
     ? `/noticias/ver/?slug=${encodeURIComponent(slug)}`
     : `/noticias/${slug}/`
+  return rutaEnIdioma(ruta, idioma)
 }
 
 // ── Para usar en los componentes ─────────────────────────────
@@ -144,12 +147,13 @@ export function urlNoticia(slug: string): string {
  */
 export function useNoticias(params: { agrupacion?: Agrupacion; limite?: number } = {}) {
   const { agrupacion, limite } = params
+  const idioma = useIdioma()
   const [noticias, setNoticias] = useState<NoticiaResumen[] | null>(null)
   const [error, setError] = useState(false)
 
   useEffect(() => {
     let cancelado = false
-    obtenerNoticias({ agrupacion, limite })
+    obtenerNoticias({ agrupacion, limite, idioma })
       .then((datos) => {
         if (!cancelado) setNoticias(datos)
       })
@@ -159,19 +163,33 @@ export function useNoticias(params: { agrupacion?: Agrupacion; limite?: number }
     return () => {
       cancelado = true
     }
-  }, [agrupacion, limite])
+  }, [agrupacion, limite, idioma])
 
   return { noticias, error }
 }
 
-/** Convierte "2026-02-10" en "10 de febrero de 2026" sin desfases de zona horaria. */
-export function formatearFecha(fecha: string): string {
+/** Convierte "2026-02-10" en "10 de febrero de 2026" (en inglés, "10 February 2026") sin desfases de zona horaria. */
+export function formatearFecha(fecha: string, idioma: Idioma = "es"): string {
   const [y, m, d] = fecha.split("-").map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString("es-ES", {
+  return new Date(y, m - 1, d).toLocaleDateString(LOCALE[idioma], {
     day: "numeric",
     month: "long",
     year: "numeric",
   })
+}
+
+// ── Nombres en inglés ──
+const CATEGORIAS_EN: Record<Categoria, string> = { Logros: "Achievements", Noticias: "News", Prensa: "Press", Conciertos: "Concerts" }
+const AGRUPACIONES_EN: Partial<Record<string, string>> = { "banda-sinfonica": "Symphonic Band", "grupos-camara": "Chamber groups" }
+
+/** Nombre de una categoría en el idioma de la página. */
+export function nombreCategoria(categoria: Categoria, idioma: Idioma = "es"): string {
+  return idioma === "en" ? CATEGORIAS_EN[categoria] ?? categoria : categoria
+}
+
+/** Nombre de una agrupación (de las noticias) en el idioma de la página. */
+export function nombreAgrupacionNoticia(id: string, nombre: string, idioma: Idioma = "es"): string {
+  return idioma === "en" ? AGRUPACIONES_EN[id] ?? nombre : nombre
 }
 
 // ── Estilo visual de cada categoría ──────────────────────────

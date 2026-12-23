@@ -2,7 +2,7 @@
 // Para hacer editable algo nuevo: crea su documento en lib/cms/documentos/ y añádelo aquí.
 
 import type { Documento, GrupoDocumento } from "@/lib/cms/documento"
-import { CABECERA, CONTACTO, PATROCINADORES, PIE, REDES } from "@/lib/cms/documentos/global"
+import { CABECERA, CONTACTO, IDIOMAS, PATROCINADORES, PIE, REDES } from "@/lib/cms/documentos/global"
 import {
   BANDA, BANDA_DIRECTORES, CHARANGA, CLAXON, CONTACTO_PAGINA, CORAL, CORAL_DIRECTOR, HAZTE_SOCIO, HISTORIA, INICIO, TRANSPARENCIA,
 } from "@/lib/cms/documentos/paginas"
@@ -11,7 +11,7 @@ import { PREFIJO_LIBRE, direccionValida, documentoLibre } from "@/lib/cms/docume
 
 export const DOCUMENTOS: Documento<unknown>[] = [
   INICIO, HISTORIA, BANDA, BANDA_DIRECTORES, CORAL, CORAL_DIRECTOR, CLAXON, CHARANGA, TRANSPARENCIA, HAZTE_SOCIO, CONTACTO_PAGINA,
-  CABECERA, PIE, PATROCINADORES, REDES, CONTACTO,
+  CABECERA, PIE, PATROCINADORES, REDES, CONTACTO, IDIOMAS,
   FORMULARIO_CONTACTO, FORMULARIO_SOCIOS,
 ] as Documento<unknown>[]
 

@@ -14,13 +14,40 @@ const WEB_MAX_BYTES      = 400 * 1024;        // tamaño máximo de un documento
 const WEB_TIPOS          = ['global', 'pagina', 'formulario', 'libre'];   // libre: páginas nuevas creadas en el panel
 
 // Clave válida: "pagina/inicio", "global/pie", "formulario/contacto"…
+// La versión inglesa de cada parte lleva delante "en/": "en/pagina/inicio".
 function webClaveValida($clave): bool {
     return is_string($clave)
-        && preg_match('#^(global|pagina|formulario|libre)/[a-z0-9][a-z0-9\-]{0,80}$#', $clave) === 1;
+        && preg_match('#^(en/)?(global|pagina|formulario|libre)/[a-z0-9][a-z0-9\-]{0,80}$#', $clave) === 1;
 }
 
+// "pagina/inicio" → "pagina"; "en/pagina/inicio" → "en-pagina"
 function webTipoDe(string $clave): string {
-    return explode('/', $clave, 2)[0];
+    $partes = explode('/', $clave, 3);
+    return $partes[0] === 'en' ? 'en-' . $partes[1] : $partes[0];
+}
+
+// ── Idiomas: la web se puede dejar solo en castellano desde el panel ──
+// Toda la web → Idiomas (clave global/idiomas, campo «ingles»).
+// Al guardar se crea o se borra este archivo; el .htaccess lo mira para llevar
+// /en/… a la página en español sin consultar la base de datos en cada visita.
+const WEB_MARCA_SOLO_CASTELLANO = __DIR__ . '/../uploads/ajustes/solo-castellano';
+
+function webInglesActivo(): bool {
+    $doc = webLeerUno('global/idiomas');
+    return ($doc['datos']['ingles'] ?? true) !== false;
+}
+
+function webAplicarIdiomas(): void {
+    $marca = WEB_MARCA_SOLO_CASTELLANO;
+    if (webInglesActivo()) {
+        if (is_file($marca)) @unlink($marca);
+        return;
+    }
+    if (!is_dir(dirname($marca))) @mkdir(dirname($marca), 0755, true);
+    if (@file_put_contents($marca, "La web está solo en castellano (panel → Toda la web → Idiomas).
+") === false) {
+        error_log('No se ha podido crear ' . $marca);
+    }
 }
 
 // Crea las tablas si faltan (la primera vez en el hosting no hace falta hacer nada)
@@ -154,6 +181,12 @@ function webRecortarRevisiones(string $clave): void {
          )'
     );
     $stmt->execute([$clave, $clave]);
+}
+
+/** ¿Está publicada la página nueva «libre/…»? */
+function webLibrePublicada(string $clave): bool {
+    $doc = webLeerUno($clave);
+    return $doc !== null && (($doc['datos']['publicada'] ?? false) === true);
 }
 
 /** Resumen de todos los documentos editados (para el listado del panel). */

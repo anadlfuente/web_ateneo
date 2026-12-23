@@ -7,6 +7,7 @@ import { EnlaceWeb, foto } from "@/components/cms/textos"
 import { useRedes } from "@/components/cms/redes"
 import { useDocumento } from "@/lib/cms/cliente"
 import { PIE } from "@/lib/cms/documentos/global"
+import { useComun } from "@/lib/i18n"
 
 const linkClass = "footer-link flex min-h-8 items-center"
 
@@ -17,6 +18,7 @@ function Marca({ texto }: { texto: string }) {
 
 export function Footer() {
   const d = useDocumento(PIE)
+  const c = useComun()
   const redes = useRedes()
   const colaborador = d.colaborador
 
@@ -35,7 +37,7 @@ export function Footer() {
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`${nombre} del Ateneo (se abre en una pestaña nueva)`}
+                  aria-label={`${nombre} ${c.delAteneo} (${c.pestanaNueva})`}
                   className="footer-social-link flex h-11 w-11 items-center justify-center rounded-md"
                 >
                   <Icon className="h-6 w-6" aria-hidden="true" />
@@ -66,7 +68,7 @@ export function Footer() {
               href={colaborador.href || undefined}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${colaborador.nombre} (se abre en una pestaña nueva)`}
+              aria-label={`${colaborador.nombre} (${c.pestanaNueva})`}
               className="footer-collaborator-logo inline-flex items-center justify-center rounded-sm p-2"
             >
               <Image

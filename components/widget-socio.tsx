@@ -21,6 +21,7 @@ import { leerConsentimiento } from "@/lib/cookies"
 import { EnlaceWeb } from "@/components/cms/textos"
 import { TIPOS_BLOQUE } from "@/lib/cms/bloques"
 import type { Datos } from "@/lib/cms/esquema"
+import { useIdioma } from "@/lib/idioma"
 
 // Textos editables en el panel (Contenido web › Portada › Entrada «Hazte socio»)
 type DatosSocio = {
@@ -40,6 +41,7 @@ const SALIDA_MS = 220
 
 export function WidgetSocio({ datos = POR_DEFECTO }: { datos?: Datos }) {
   const d = datos as unknown as DatosSocio
+  const en = useIdioma() === "en"
   const puedeFlotar = d.flotante !== false
   const hueco = useRef<HTMLDivElement>(null)
   const ticket = useRef<HTMLDivElement>(null)
@@ -136,7 +138,7 @@ export function WidgetSocio({ datos = POR_DEFECTO }: { datos?: Datos }) {
           >
             {/* Matriz de la entrada: el precio */}
             <div ref={precio} className="join-price socio-ticket-price">
-              <p className="sr-only">Cuota de socio: {d.precio} euros al año.</p>
+              <p className="sr-only">{en ? `Membership fee: ${d.precio} euros a year.` : `Cuota de socio: ${d.precio} euros al año.`}</p>
               <p className="join-price-amount" aria-hidden="true">
                 <span className="join-price-number">{d.precio}</span>
                 <span className="join-price-currency">€</span>
@@ -144,7 +146,7 @@ export function WidgetSocio({ datos = POR_DEFECTO }: { datos?: Datos }) {
                 <span className="join-price-note join-price-note-2">♫</span>
                 <span className="join-price-note join-price-note-3">♪</span>
               </p>
-              <span className="socio-ticket-period" aria-hidden="true">al año</span>
+              <span className="socio-ticket-period" aria-hidden="true">{en ? "a year" : "al año"}</span>
             </div>
 
             <div className="socio-ticket-text">
@@ -168,7 +170,7 @@ export function WidgetSocio({ datos = POR_DEFECTO }: { datos?: Datos }) {
             {enVuelo && (
               <button type="button" onClick={cerrar} className="socio-ticket-close">
                 <X className="h-5 w-5" aria-hidden="true" />
-                <span className="sr-only">Cerrar el aviso de hacerse socio</span>
+                <span className="sr-only">{en ? "Close the membership notice" : "Cerrar el aviso de hacerse socio"}</span>
               </button>
             )}
           </div>

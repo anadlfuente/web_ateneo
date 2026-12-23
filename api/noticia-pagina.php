@@ -7,8 +7,15 @@
 // los datos estructurados y el texto de la noticia. Así Google y las IA
 // ven el contenido aunque no ejecuten JavaScript. Después React carga
 // encima la página normal, con su diseño.
+//
+// En inglés: /en/noticias/<slug>/ (el .htaccess añade idioma=en). Usa la página
+// en/noticias/ver/ y los textos traducidos en el panel. Si la noticia no está
+// traducida, la dirección canónica es la española (para que Google no vea dos
+// páginas iguales).
 
 require __DIR__ . '/eventos-db.php';
+require_once __DIR__ . '/_traducciones.php';
+require_once __DIR__ . '/_web-contenidos.php';
 
 const NOMBRE_WEB = 'Ateneo Musical de Mieres';
 
@@ -39,19 +46,31 @@ function esEnlaceValido(?string $url): bool {
     return is_string($url) && preg_match('#^https?://#', $url);
 }
 
-// "2026-11-05" → "5 de noviembre de 2026"
-function fechaLarga(string $fecha): string {
+// "2026-11-05" → "5 de noviembre de 2026" / "5 November 2026"
+function fechaLarga(string $fecha, string $idioma = 'es'): string {
+    [$a, $m, $d] = array_map('intval', explode('-', $fecha));
+    if ($idioma === 'en') {
+        $meses = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+                  'August', 'September', 'October', 'November', 'December'];
+        return "$d {$meses[$m - 1]} $a";
+    }
     $meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
               'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-    [$a, $m, $d] = array_map('intval', explode('-', $fecha));
     return "$d de {$meses[$m - 1]} de $a";
 }
 
+$idioma = trIdiomaPedido();
+$TXT = $idioma === 'en'
+    ? ['por' => 'By', 'fuente' => 'Source', 'fuentes' => 'Sources', 'leer' => 'Read the full article', 'locale' => 'en_GB', 'lengua' => 'en-GB']
+    : ['por' => 'Por', 'fuente' => 'Fuente', 'fuentes' => 'Fuentes', 'leer' => 'Leer noticia completa', 'locale' => 'es_ES', 'lengua' => 'es-ES'];
+
 // ── 1. La página que genera Next ──
 // En el hosting está en noticias/ver/; en local, en out/noticias/ver/ tras `npm run build`.
+// La inglesa, en en/noticias/ver/.
 
+$carpeta = $idioma === 'en' ? 'en/noticias/ver' : 'noticias/ver';
 $plantilla = null;
-foreach ([__DIR__ . '/../noticias/ver/index.html', __DIR__ . '/../out/noticias/ver/index.html'] as $ruta) {
+foreach ([__DIR__ . "/../$carpeta/index.html", __DIR__ . "/../out/$carpeta/index.html"] as $ruta) {
     if (is_file($ruta)) {
         $plantilla = file_get_contents($ruta);
         break;
@@ -90,16 +109,43 @@ if (!$n) {
 
 $contenido = json_decode($n['contenido'], true) ?: [];
 $fuentes   = $n['fuentes'] ? (json_decode($n['fuentes'], true) ?: []) : [];
-$url       = $siteUrl . '/noticias/' . $n['slug'] . '/';
 $imagen    = urlCompleta($n['imagen'] ?: '/logo_ateneo.png', $siteUrl);
+
+// Versión inglesa: solo cuenta si está activa en el panel y la noticia tiene título traducido
+$traduccion = null;
+try {
+    $traduccion = webInglesActivo() ? (trLeer('noticia', [$n['id']], 'en')[(int)$n['id']] ?? null) : null;
+} catch (Throwable $e) {
+    // Sin traducciones: la noticia sale en español
+}
+$traducida = trTraducida($traduccion);
+
+if ($idioma === 'en' && $traduccion) {
+    $t = trAplicar(
+        ['titulo' => $n['titulo'], 'resumen' => $n['resumen'], 'imagenAlt' => $n['imagen_alt'], 'contenido' => $contenido],
+        $traduccion,
+        'noticia'
+    );
+    $n['titulo']  = $t['titulo'];
+    $n['resumen'] = $t['resumen'];
+    $contenido    = $t['contenido'];
+}
+
+$urlEs = $siteUrl . '/noticias/' . $n['slug'] . '/';
+$urlEn = $siteUrl . '/en/noticias/' . $n['slug'] . '/';
+// Dirección de esta página para Google: la inglesa solo si de verdad está en inglés
+$url   = ($idioma === 'en' && $traducida) ? $urlEn : $urlEs;
+$enIngles = $idioma === 'en' && $traducida;
+if (!$enIngles) $TXT['locale'] = 'es_ES';
+if (!$enIngles) $TXT['lengua'] = 'es-ES';
 
 // ── 3. El texto de la noticia en HTML ──
 
 $cuerpo  = '<article class="max-w-5xl mx-auto px-6 py-16">';
 $cuerpo .= '<h1 class="text-4xl font-bold mb-3">' . e($n['titulo']) . '</h1>';
 $cuerpo .= '<p class="text-sm mb-6">'
-         . ($n['autor'] ? 'Por ' . e($n['autor']) . ' · ' : '')
-         . '<time datetime="' . e($n['fecha']) . '">' . e(fechaLarga($n['fecha'])) . '</time></p>';
+         . ($n['autor'] ? $TXT['por'] . ' ' . e($n['autor']) . ' · ' : '')
+         . '<time datetime="' . e($n['fecha']) . '">' . e(fechaLarga($n['fecha'], $idioma)) . '</time></p>';
 $cuerpo .= '<div class="space-y-6"><p class="text-xl">' . e($n['resumen']) . '</p>';
 
 foreach ($contenido as $bloque) {
@@ -131,11 +177,11 @@ $cuerpo .= '</div>';
 
 $fuentesValidas = array_values(array_filter($fuentes, fn($f) => esEnlaceValido($f['url'] ?? null)));
 if ($fuentesValidas) {
-    $cuerpo .= '<p class="mt-12 font-semibold">' . (count($fuentesValidas) === 1 ? 'Fuente' : 'Fuentes') . '</p><ul>';
+    $cuerpo .= '<p class="mt-12 font-semibold">' . (count($fuentesValidas) === 1 ? $TXT['fuente'] : $TXT['fuentes']) . '</p><ul>';
     foreach ($fuentesValidas as $f) {
         $cuerpo .= '<li>' . e($f['medio'] ?? '')
-                 . (!empty($f['fecha']) ? ' (' . e(fechaLarga($f['fecha'])) . ')' : '')
-                 . ' – <a href="' . e($f['url']) . '" rel="noopener noreferrer">Leer noticia completa</a></li>';
+                 . (!empty($f['fecha']) ? ' (' . e(fechaLarga($f['fecha'], $idioma)) . ')' : '')
+                 . ' – <a href="' . e($f['url']) . '" rel="noopener noreferrer">' . e($TXT['leer']) . '</a></li>';
     }
     $cuerpo .= '</ul>';
 }
@@ -161,7 +207,7 @@ $datos = [
     'image'            => [$imagen],
     'datePublished'    => $n['fecha'],
     'dateModified'     => date('c', strtotime($n['actualizado'])),
-    'inLanguage'       => 'es-ES',
+    'inLanguage'       => $TXT['lengua'],
     'mainEntityOfPage' => $url,
     'author'           => $n['autor'] ? ['@type' => 'Person', 'name' => $n['autor']] : $editor,
     'publisher'        => $editor,
@@ -172,12 +218,20 @@ if ($fuentesValidas) {
 
 // ── 5. Etiquetas de la cabecera ──
 
+// Enlaces entre idiomas (hreflang): solo si la noticia está traducida
+$alternativas = $traducida ? [
+    '<link rel="alternate" hreflang="es" href="' . e($urlEs) . '">',
+    '<link rel="alternate" hreflang="en" href="' . e($urlEn) . '">',
+    '<link rel="alternate" hreflang="x-default" href="' . e($urlEs) . '">',
+] : [];
+
 $cabecera = implode("\n", [
     '<link rel="canonical" href="' . e($url) . '">',
+    ...$alternativas,
     '<meta name="description" content="' . e($n['resumen']) . '">',
     '<meta property="og:type" content="article">',
     '<meta property="og:site_name" content="' . e(NOMBRE_WEB) . '">',
-    '<meta property="og:locale" content="es_ES">',
+    '<meta property="og:locale" content="' . $TXT['locale'] . '">',
     '<meta property="og:title" content="' . e($n['titulo']) . '">',
     '<meta property="og:description" content="' . e($n['resumen']) . '">',
     '<meta property="og:url" content="' . e($url) . '">',
@@ -201,8 +255,14 @@ $pagina = preg_replace_callback(
     1
 );
 
-// Se quita la descripción general de la web (se pone la de la noticia)
-$pagina = preg_replace('#<meta name="description"[^>]*>#', '', $pagina, 1);
+// Se quitan las etiquetas generales de la web (se ponen las de la noticia):
+// descripción, canónica y las de compartir en redes
+$pagina = preg_replace('#<meta name="description"[^>]*>#', '', $pagina);
+$pagina = preg_replace('#<link rel="canonical"[^>]*>#', '', $pagina);
+$pagina = preg_replace('#<link rel="alternate" hrefLang="[^"]*"[^>]*>#i', '', $pagina);
+$pagina = preg_replace('#<meta (property|name)="(og|twitter):[^"]*"[^>]*>#', '', $pagina);
+// Una noticia sin traducir se ve en español también en /en/: se marca así
+if ($idioma === 'en' && !$enIngles) $pagina = preg_replace('#<html lang="en"#', '<html lang="es"', $pagina, 1);
 
 // Etiquetas nuevas antes de </head>
 $pagina = preg_replace_callback('#</head>#', fn() => $cabecera . "\n</head>", $pagina, 1);

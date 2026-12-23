@@ -5,11 +5,12 @@ import { CabeceraDePagina, BloquesDeContacto } from "@/components/paginas/cabece
 import { RedesFlotante } from "@/components/redes-flotante"
 import { Suspense } from "react"
 import type { Metadata } from "next"
+import { alternativas } from "@/lib/seo"
 
 export const metadata: Metadata = {
-  title: 'Contacto | Ateneo Musical de Mieres',
+  title: 'Contacto',
   description: 'Contacta con el Ateneo Musical de Mieres para colaboraciones con otras bandas, propuestas para fiestas y eventos o para unirte a una de sus agrupaciones.',
-  alternates: { canonical: '/contacto/' },
+  alternates: alternativas("/contacto/", "es"),
 };
 
 export default function ContactPage() {

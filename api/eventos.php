@@ -3,6 +3,7 @@
 // La web llama a este archivo y recibe la lista de eventos.
 
 require __DIR__ . '/eventos-db.php';
+require_once __DIR__ . '/_traducciones.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -64,7 +65,12 @@ $sql = 'SELECT id, titulo, agrupacion, tipo, fecha, hora, lugar, enlace_maps,
 try {
     $stmt = db()->prepare($sql);
     $stmt->execute($params);
-    $eventos = array_map(function ($e) {
+    $filas = $stmt->fetchAll();
+    // ?idioma=en: título y descripción en inglés si están traducidos (ver api/_traducciones.php)
+    $idioma = trIdiomaPedido();
+    $traducciones = $idioma !== 'es' ? trLeer('evento', array_column($filas, 'id'), $idioma) : [];
+    $eventos = array_map(function ($e) use ($traducciones) {
+        $e = trAplicar($e, $traducciones[(int)$e['id']] ?? null, 'evento');
         $e['id']        = (int)$e['id'];
         $e['destacado'] = (bool)$e['destacado'];
         $e['hora']      = $e['hora'] ? substr($e['hora'], 0, 5) : null;
@@ -72,7 +78,7 @@ try {
         $e['agrupaciones'] = $lista;
         $e['agrupacion']   = $lista[0] ?? $e['agrupacion'];
         return $e;
-    }, $stmt->fetchAll());
+    }, $filas);
 
     header('Cache-Control: public, max-age=60');
     echo json_encode($eventos, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

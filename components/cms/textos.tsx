@@ -3,7 +3,8 @@
 //   [palabras] en títulos → subrayado azul de la web (.title-highlight)
 //   [palabras] en textos  → enlace (lo usa, por ejemplo, el texto de patrocinadores)
 
-import Link from "next/link"
+import Link from "@/components/idioma/link"
+import { AvisoPestana } from "@/components/idioma/aviso-pestana"
 import type { ReactNode } from "react"
 import { urlArchivo } from "@/lib/noticias"
 import { textoPlano } from "@/lib/cms/formato"
@@ -35,7 +36,7 @@ export const esExterno = (href: string) => /^(https?:)?\/\//.test(href) || href.
 
 /** Enlace que decide solo si es de la web (Link) o externo (pestaña nueva). */
 export function EnlaceWeb({
-  href, children, className, avisoExterno = "se abre en una pestaña nueva", ...resto
+  href, children, className, avisoExterno, ...resto
 }: {
   href: string
   children: ReactNode
@@ -47,7 +48,7 @@ export function EnlaceWeb({
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" className={className} {...resto}>
         {children}
-        <span className="sr-only"> ({avisoExterno})</span>
+        <AvisoPestana texto={avisoExterno} />
       </a>
     )
   }

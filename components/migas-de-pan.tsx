@@ -1,10 +1,13 @@
+"use client"
+
 // Migas de pan: muestran dónde está la página dentro de la web.
 // Uso:
 //   <MigasDePan items={[{ nombre: "Banda Sinfónica", href: "/banda/historia" }, { nombre: "Directores" }]} />
 // - "Inicio" se añade solo, no hace falta ponerlo.
 // - El último elemento es la página actual: no lleva enlace (no hace falta poner href).
 // - En vez de href se puede poner onClick (un botón), para volver atrás sin recargar.
-import Link from "next/link"
+import Link from "@/components/idioma/link"
+import { useComun } from "@/lib/i18n"
 
 interface Miga {
   nombre: string
@@ -17,10 +20,11 @@ interface MigasDePanProps {
 }
 
 export function MigasDePan({ items }: MigasDePanProps) {
-  const migas: Miga[] = [{ nombre: "Inicio", href: "/" }, ...items]
+  const c = useComun()
+  const migas: Miga[] = [{ nombre: c.inicio, href: "/" }, ...items]
 
   return (
-    <nav aria-label="Migas de pan" className="home-container pt-6">
+    <nav aria-label={c.migas} className="home-container pt-6">
       <ol className="flex flex-wrap items-center gap-2 text-sm">
         {migas.map((miga, i) => {
           const esUltima = i === migas.length - 1

@@ -6,19 +6,39 @@
 import { PageHero } from "@/components/page-hero"
 import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import Link from "next/link"
+import Link from "@/components/idioma/link"
 import { ArrowLeft, Calendar, CalendarPlus, Clock, MapPin, Ticket, Navigation, X } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import {
-  type Evento, obtenerEventos, infoAgrupacion, agrupacionesEvento, fechaLarga, aISO, urlMaps, rutaImagen, TIPOS, imagenEvento, urlGoogleCalendar,
+  type Evento, obtenerEventos, infoAgrupacion, agrupacionesEvento, fechaLarga, aISO, urlMaps, rutaImagen, nombreTipo, imagenEvento, urlGoogleCalendar,
 } from "@/lib/eventos"
 import { RedesFlotante } from "@/components/redes-flotante"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger, DialogClose } from "@/components/ui/dialog"
 import { MigasDePan } from "@/components/migas-de-pan"
+import { useIdioma } from "@/lib/idioma"
+
+const T = {
+  es: {
+    calendario: "Calendario", errorTitulo: "No hemos podido cargar el evento", noTitulo: "Evento no encontrado",
+    errorTexto: "Inténtalo de nuevo en unos minutos.", noTexto: "Puede que se haya cancelado o que el enlace no sea correcto.",
+    volver: "Volver al calendario", cartel: (t: string) => `Cartel de ${t}`, cartelGrande: "Ver cartel a tamaño completo",
+    cerrar: "Cerrar", celebrado: "Ya celebrado", fecha: "Fecha", hora: "Hora", lugar: "Lugar", llegar: "Cómo llegar",
+    entrada: "Entrada", libre: "Entrada libre hasta completar aforo", comprar: "Comprar entradas", gcal: "Añadir a Google Calendar",
+  },
+  en: {
+    calendario: "Calendar", errorTitulo: "We couldn't load the event", noTitulo: "Event not found",
+    errorTexto: "Please try again in a few minutes.", noTexto: "It may have been cancelled, or the link may be wrong.",
+    volver: "Back to the calendar", cartel: (t: string) => `Poster for ${t}`, cartelGrande: "View the full-size poster",
+    cerrar: "Close", celebrado: "Past event", fecha: "Date", hora: "Time", lugar: "Venue", llegar: "Get directions",
+    entrada: "Admission", libre: "Free admission until full", comprar: "Buy tickets", gcal: "Add to Google Calendar",
+  },
+}
 
 function DetalleEvento() {
   const id = Number(useSearchParams().get("id"))
+  const idioma = useIdioma()
+  const t = T[idioma]
   const [evento, setEvento] = useState<Evento | null>(null)
   const [estado, setEstado] = useState<"cargando" | "ok" | "no-existe" | "error">("cargando")
 
@@ -28,7 +48,7 @@ function DetalleEvento() {
       return
     }
     setEstado("cargando")
-    obtenerEventos({ id })
+    obtenerEventos({ id, idioma })
       .then((datos) => {
         if (datos.length === 0) {
           setEstado("no-existe")
@@ -39,7 +59,7 @@ function DetalleEvento() {
         document.title = `${datos[0].titulo} · Ateneo Musical de Mieres`
       })
       .catch(() => setEstado("error"))
-  }, [id])
+  }, [id, idioma])
 
   // Cargando
   if (estado === "cargando") {
@@ -60,21 +80,19 @@ function DetalleEvento() {
     return (
       <div className="max-w-2xl mx-auto px-6 py-32 text-center">
         <h1 className="font-serif text-4xl mb-4">
-          {estado === "error" ? "No hemos podido cargar el evento" : "Evento no encontrado"}
+          {estado === "error" ? t.errorTitulo : t.noTitulo}
         </h1>
         <p className="text-muted-foreground mb-8">
-          {estado === "error"
-            ? "Inténtalo de nuevo en unos minutos."
-            : "Puede que se haya cancelado o que el enlace no sea correcto."}
+          {estado === "error" ? t.errorTexto : t.noTexto}
         </p>
         <Link href="/calendar" className="inline-flex items-center gap-2 text-primary-blue font-semibold hover:underline">
-          <ArrowLeft className="w-4 h-4" /> Volver al calendario
+          <ArrowLeft className="w-4 h-4" /> {t.volver}
         </Link>
       </div>
     )
   }
 
-  const agrupaciones = agrupacionesEvento(evento).map(infoAgrupacion)
+  const agrupaciones = agrupacionesEvento(evento).map((a) => infoAgrupacion(a, idioma))
   const cartel = rutaImagen(evento.imagen)
   const imagen = imagenEvento(evento)
   const mapa = urlMaps(evento)
@@ -83,14 +101,14 @@ function DetalleEvento() {
   return (
     <>
       {/* Migas de pan */}
-      <MigasDePan items={[{ nombre: "Calendario", href: "/calendar" }, { nombre: evento.titulo }]} />
+      <MigasDePan items={[{ nombre: t.calendario, href: "/calendar" }, { nombre: evento.titulo }]} />
 
     <article className="max-w-5xl mx-auto px-6 py-16 md:py-20">
       <Link
         href="/calendar"
         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary-blue mb-10"
       >
-        <ArrowLeft className="w-4 h-4" /> Volver al calendario
+        <ArrowLeft className="w-4 h-4" /> {t.volver}
       </Link>
 
       <div className={`grid gap-10 md:gap-14 ${imagen ? "md:grid-cols-[2fr_3fr]" : ""}`}>
@@ -102,11 +120,11 @@ function DetalleEvento() {
               <button type="button" className="block w-full group cursor-zoom-in">
                 <img
                   src={cartel}
-                  alt={`Cartel de ${evento.titulo}`}
+                  alt={t.cartel(evento.titulo)}
                   className="w-full shadow-xl border border-border group-hover:shadow-2xl transition-shadow"
                 />
                 <span className="block text-center text-xs text-muted-foreground mt-2">
-                  Ver cartel a tamaño completo
+                  {t.cartelGrande}
                 </span>
               </button>
             </DialogTrigger>
@@ -117,14 +135,14 @@ function DetalleEvento() {
               className="p-0 border-0 bg-transparent shadow-none w-auto max-w-[95vw] sm:max-w-[95vw]"
             >
               {/* Título invisible: lo lee el lector de pantalla al abrir */}
-              <DialogTitle className="sr-only">Cartel de {evento.titulo}</DialogTitle>
+              <DialogTitle className="sr-only">{t.cartel(evento.titulo)}</DialogTitle>
               <img
                 src={cartel}
-                alt={`Cartel de ${evento.titulo}`}
+                alt={t.cartel(evento.titulo)}
                 className="max-h-[90vh] max-w-[95vw] w-auto h-auto"
               />
               <DialogClose
-                aria-label="Cerrar"
+                aria-label={t.cerrar}
                 className="absolute top-3 right-3 w-10 h-10 flex items-center justify-center rounded-full bg-white text-foreground shadow-lg hover:bg-primary-blue hover:text-white transition-colors"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -148,11 +166,11 @@ function DetalleEvento() {
               </span>
             ))}
             <span className="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-muted text-muted-foreground">
-              {TIPOS[evento.tipo] ?? evento.tipo}
+              {nombreTipo(evento.tipo, idioma)}
             </span>
             {yaPasado && (
               <span className="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-foreground/10">
-                Ya celebrado
+                {t.celebrado}
               </span>
             )}
           </div>
@@ -166,8 +184,8 @@ function DetalleEvento() {
             <div className="flex items-start gap-3">
               <Calendar className="w-5 h-5 mt-0.5 text-primary-blue flex-shrink-0" />
               <div>
-                <dt className="sr-only">Fecha</dt>
-                <dd className="first-letter:uppercase">{fechaLarga(evento.fecha)}</dd>
+                <dt className="sr-only">{t.fecha}</dt>
+                <dd className="first-letter:uppercase">{fechaLarga(evento.fecha, idioma)}</dd>
               </div>
             </div>
 
@@ -176,7 +194,7 @@ function DetalleEvento() {
               <div className="flex items-start gap-3">
                 <Clock className="w-5 h-5 mt-0.5 text-primary-blue flex-shrink-0" />
                 <div>
-                  <dt className="sr-only">Hora</dt>
+                  <dt className="sr-only">{t.hora}</dt>
                   <dd>{evento.hora}h</dd>
                 </div>
               </div>
@@ -187,7 +205,7 @@ function DetalleEvento() {
               <div className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 mt-0.5 text-primary-blue flex-shrink-0" />
                 <div>
-                  <dt className="sr-only">Lugar</dt>
+                  <dt className="sr-only">{t.lugar}</dt>
                   <dd className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     {mapa ? (
                       <a href={mapa} target="_blank" rel="noopener" className="hover:text-primary-blue hover:underline">
@@ -203,7 +221,7 @@ function DetalleEvento() {
                         rel="noopener"
                         className="inline-flex items-center gap-1 text-sm text-primary-blue hover:underline"
                       >
-                        <Navigation className="w-3.5 h-3.5" /> Cómo llegar
+                        <Navigation className="w-3.5 h-3.5" /> {t.llegar}
                       </a>
                     )}
                   </dd>
@@ -216,8 +234,8 @@ function DetalleEvento() {
               <div className="flex items-start gap-3">
                 <Ticket className="w-5 h-5 mt-0.5 text-primary-blue flex-shrink-0" aria-hidden="true" />
                 <div>
-                  <dt className="sr-only">Entrada</dt>
-                  <dd>Entrada libre hasta completar aforo</dd>
+                  <dt className="sr-only">{t.entrada}</dt>
+                  <dd>{t.libre}</dd>
                 </div>
               </div>
             )}
@@ -242,16 +260,16 @@ function DetalleEvento() {
                   rel="noopener"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary-blue text-white font-semibold hover:bg-primary-blue/90 transition-colors"
                 >
-                  <Ticket className="w-5 h-5" aria-hidden="true" /> Comprar entradas
+                  <Ticket className="w-5 h-5" aria-hidden="true" /> {t.comprar}
                 </a>
               )}
               <a
-                href={urlGoogleCalendar(evento)}
+                href={urlGoogleCalendar(evento, idioma)}
                 target="_blank"
                 rel="noopener"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-foreground/20 text-sm font-medium hover:bg-primary-blue hover:border-primary-blue hover:text-black transition-colors"
               >
-                <CalendarPlus className="w-4 h-4" aria-hidden="true" /> Añadir a Google Calendar
+                <CalendarPlus className="w-4 h-4" aria-hidden="true" /> {t.gcal}
               </a>
             </div>
           )}
@@ -263,13 +281,14 @@ function DetalleEvento() {
 }
 
 export default function EventoPage() {
+  const t = T[useIdioma()]
   return (
     <main className="min-h-screen">
       <Header />
 
       {/* Banner */}
       <PageHero imagen="/banner_2.png" altoMinimo="min-h-[40vh]">
-        <h1 className="text-white">Calendario</h1>
+        <h1 className="text-white">{t.calendario}</h1>
       </PageHero>
 
       {/* Suspense es necesario para que la página se pueda exportar como estática */}

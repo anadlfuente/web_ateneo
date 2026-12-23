@@ -13,8 +13,10 @@
 //   página con ?vista-previa=1; entonces se ve el borrador sin publicarlo.
 // ─────────────────────────────────────────────────────────────
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { combinar } from "@/lib/cms/esquema"
+import { useIdioma } from "@/lib/idioma"
+import { COMUNES_BLOQUE, PREFIJO_INGLES, aplicarComunes, versionInglesa, type VersionInglesa } from "@/lib/cms/ingles"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "/api"
 export const PREFIJO_BORRADOR = "ateneo-cms-borrador:"
@@ -84,10 +86,11 @@ function leerBorrador(clave: string): unknown {
 }
 
 /** Contenido de una parte de la web: lo editado en el panel sobre el contenido por defecto. */
-export function useContenido<T>(clave: string, porDefecto: T): T {
+export function useContenido<T>(clave: string | null, porDefecto: T): T {
   const [datos, setDatos] = useState<T>(porDefecto)
 
   useEffect(() => {
+    if (!clave) return
     let vigente = true
     if (enVistaPrevia()) {
       const borrador = leerBorrador(clave)
@@ -109,9 +112,43 @@ export function useContenido<T>(clave: string, porDefecto: T): T {
   return datos
 }
 
-/** Atajo: el contenido de un documento del registro (lib/cms/documentos). */
+type BloqueGuardado = { id?: string; tipo?: string; datos?: unknown }
+
+/**
+ * Une la versión inglesa con la española: los campos comunes (fotos, logos,
+ * enlaces…) salen siempre de la española. En las listas de bloques, los
+ * comunes de cada bloque se copian del bloque español con el mismo id.
+ */
+export function fusionarIngles<T>(en: T, es: unknown, version: VersionInglesa): T {
+  let res = aplicarComunes(en, es, version.comunes)
+  for (const campo of ["bloques", "extra"]) {
+    const lista = (res as Record<string, unknown>)?.[campo]
+    const listaEs = (es as Record<string, unknown>)?.[campo]
+    if (!Array.isArray(lista) || !Array.isArray(listaEs)) continue
+    const porId = new Map((listaEs as BloqueGuardado[]).map((b) => [b.id, b]))
+    const nueva = (lista as BloqueGuardado[]).map((b) => {
+      const par = porId.get(b.id)
+      const comunes = b.tipo ? COMUNES_BLOQUE[b.tipo] : undefined
+      return par && comunes ? { ...b, datos: aplicarComunes(b.datos ?? {}, par.datos, comunes) } : b
+    })
+    res = { ...(res as object), [campo]: nueva } as T
+  }
+  return res
+}
+
+/**
+ * Atajo: el contenido de un documento del registro (lib/cms/documentos),
+ * en el idioma de la página. En inglés usa la clave "en/<clave>" y su
+ * contenido inicial de lib/cms/ingles.ts.
+ */
 export function useDocumento<T>(doc: { clave: string; porDefecto: T }): T {
-  return useContenido(doc.clave, doc.porDefecto)
+  const idioma = useIdioma()
+  const version = idioma === "en" ? versionInglesa(doc.clave) : undefined
+  const enIngles = !!version && !version.sinIngles
+  const es = useContenido(doc.clave, doc.porDefecto)
+  const en = useContenido(enIngles ? PREFIJO_INGLES + doc.clave : null, (version?.porDefecto ?? doc.porDefecto) as T)
+  // Memorizado: así quien use el contenido en un efecto no se vuelve a ejecutar en cada render
+  return useMemo(() => (enIngles && version ? fusionarIngles(en, es, version) : es), [enIngles, version, en, es])
 }
 
 /**

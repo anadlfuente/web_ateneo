@@ -100,7 +100,7 @@ function medirTitulo(ctx: CanvasRenderingContext2D, titulo: string, serif: strin
   return altoTitulo(ctx, titulo, serif, 52)
 }
 
-export async function generarStory({ titulo, fecha, imagen }: DatosStory): Promise<Blob> {
+export async function generarStory({ titulo, fecha, imagen, idioma = "es" }: DatosStory & { idioma?: "es" | "en" }): Promise<Blob> {
   const { serif, sans } = await obtenerFuentes()
 
   const canvas = document.createElement("canvas")
@@ -152,7 +152,7 @@ export async function generarStory({ titulo, fecha, imagen }: DatosStory): Promi
   ctx.fillText("DE MIERES", MARGEN, cabeceraY + 40)
 
   ctx.font = `900 30px ${sans}`
-  const etiqueta = "NOTICIA"
+  const etiqueta = idioma === "en" ? "NEWS" : "NOTICIA"
   const anchoEtiqueta = ctx.measureText(etiqueta).width + 56
   ctx.fillStyle = AMARILLO
   ctx.fillRect(ANCHO - MARGEN - anchoEtiqueta, cabeceraY + 3, anchoEtiqueta, 64)
@@ -212,7 +212,7 @@ export async function generarStory({ titulo, fecha, imagen }: DatosStory): Promi
   ctx.fillStyle = OSCURO
   ctx.font = `900 32px ${sans}`
   ctx.textBaseline = "middle"
-  ctx.fillText("Toca el enlace para leer la noticia completa", fx + 40, fy)
+  ctx.fillText(idioma === "en" ? "Tap the link to read the full story" : "Toca el enlace para leer la noticia completa", fx + 40, fy)
 
   // Logo abajo a la derecha (a la izquierda queda el hueco para el sticker)
   try {

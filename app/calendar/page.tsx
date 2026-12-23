@@ -4,26 +4,49 @@ import { PageHero } from "@/components/page-hero"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { useEffect, useMemo, useRef, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/idioma/link"
 import { Music, Mic2, MapPin, Clock, Calendar, Ticket } from "lucide-react"
 import { MiniCalendario } from "@/components/mini-calendario"
 import { RehearsalSection, type Ensayo } from "@/components/rehearsal-schedule"
 import {
   type Evento, type AgrupacionId,
-  AGRUPACIONES, TIPOS, obtenerEventos, infoAgrupacion, agrupacionesEvento, imagenEvento, aISO, fechaLarga, urlMaps,
+  AGRUPACIONES, nombreTipo, obtenerEventos, infoAgrupacion, agrupacionesEvento, imagenEvento, aISO, fechaLarga, urlMaps,
 } from "@/lib/eventos"
 import {RedesFlotante} from "@/components/redes-flotante"
 import { MigasDePan } from "@/components/migas-de-pan"
+import { useIdioma, LOCALE } from "@/lib/idioma"
+
+const T = {
+  es: {
+    titulo: "Calendario", lema: "¡No te pierdas ninguno de nuestros conciertos!", todas: "Todas",
+    verMaps: "Ver en Google Maps", celebrado: "Ya celebrado", entradas: "Entradas",
+    error: "No hemos podido cargar los eventos. Inténtalo de nuevo en unos minutos.",
+    delDia: (f: string) => `Eventos del ${f}`, delMes: (m: string, a: number) => `Eventos de ${m} ${a}`,
+    verMes: "Ver todo el mes", sinDia: "No hay eventos este día.",
+    sinMes: (g: string) => `No hay eventos este mes${g ? ` para ${g}` : ""}.`,
+    sabado: "Sábado", lunes: "Lunes",
+  },
+  en: {
+    titulo: "Calendar", lema: "Don't miss any of our concerts!", todas: "All",
+    verMaps: "View on Google Maps", celebrado: "Past event", entradas: "Tickets",
+    error: "We couldn't load the events. Please try again in a few minutes.",
+    delDia: (f: string) => `Events on ${f}`, delMes: (m: string, a: number) => `Events in ${m} ${a}`,
+    verMes: "See the whole month", sinDia: "There are no events on this day.",
+    sinMes: (g: string) => `There are no events this month${g ? ` for ${g}` : ""}.`,
+    sabado: "Saturday", lunes: "Monday",
+  },
+}
 
 // Horario fijo de ensayos (cambia poco, así que sigue aquí).
 // Los ensayos puntuales (ensayo general, etc.) se meten como eventos de tipo "Ensayo".
-const ensayos: Ensayo[] = [
-  { agrupacion: "banda", dias: "Sábado", hora: "11:00 – 13:30", icon: Music, href: "/banda/historia" },
-  { agrupacion: "coral", dias: "Lunes",   hora: "20:00 – 21:30", icon: Mic2,  href: "/coral/historia" },
+const ensayosDe = (t: (typeof T)["es"]): Ensayo[] => [
+  { agrupacion: "banda", dias: t.sabado, hora: "11:00 – 13:30", icon: Music, href: "/banda/historia" },
+  { agrupacion: "coral", dias: t.lunes,   hora: "20:00 – 21:30", icon: Mic2,  href: "/coral/historia" },
 ]
 
 // Lugar del evento como enlace a Google Maps (o texto, si no hay lugar)
 function LugarMaps({ evento, className = "" }: { evento: Evento; className?: string }) {
+  const t = T[useIdioma()]
   if (!evento.lugar) return null
   const url = urlMaps(evento)
   return (
@@ -31,7 +54,7 @@ function LugarMaps({ evento, className = "" }: { evento: Evento; className?: str
       href={url ?? "#"}
       target="_blank"
       rel="noopener"
-      title="Ver en Google Maps"
+      title={t.verMaps}
       className={`flex items-center gap-1 hover:underline ${className}`}
     >
       <MapPin className="w-3 h-3 shrink-0" />
@@ -42,9 +65,11 @@ function LugarMaps({ evento, className = "" }: { evento: Evento; className?: str
 
 // Ficha de un evento: cartel completo a la izquierda e información a la derecha
 function TarjetaEvento({ evento }: { evento: Evento }) {
-  const agrupaciones = agrupacionesEvento(evento).map(infoAgrupacion)
+  const idioma = useIdioma()
+  const t = T[idioma]
+  const agrupaciones = agrupacionesEvento(evento).map((a) => infoAgrupacion(a, idioma))
   const yaPasado = evento.fecha < aISO(new Date())
-  const fecha = fechaLarga(evento.fecha)
+  const fecha = fechaLarga(evento.fecha, idioma)
 
   return (
     <article className="flex flex-col sm:flex-row bg-white rounded-2xl overflow-hidden shadow-sm border border-border">
@@ -68,11 +93,11 @@ function TarjetaEvento({ evento }: { evento: Evento }) {
               </span>
             ))}
             <span className="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-muted text-muted-foreground">
-              {TIPOS[evento.tipo] ?? evento.tipo}
+              {nombreTipo(evento.tipo, idioma)}
             </span>
             {yaPasado && (
               <span className="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-foreground/10">
-                Ya celebrado
+                {t.celebrado}
               </span>
             )}
           </div>
@@ -108,7 +133,7 @@ function TarjetaEvento({ evento }: { evento: Evento }) {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-blue text-white text-sm font-semibold hover:bg-primary-blue/90 transition-colors"
             >
               <Ticket className="w-4 h-4" aria-hidden="true" />
-              Entradas
+              {t.entradas}
             </a>
           )}
         </div>
@@ -118,6 +143,8 @@ function TarjetaEvento({ evento }: { evento: Evento }) {
 }
 
 export default function CalendarPage() {
+  const idioma = useIdioma()
+  const t = T[idioma]
   // Mes que se está viendo (empieza en el mes actual)
   const [currentDate, setCurrentDate] = useState(() => {
     const hoy = new Date()
@@ -152,6 +179,7 @@ export default function CalendarPage() {
     obtenerEventos({
       desde: aISO(new Date(year, month, 1)),
       hasta: aISO(new Date(year, month, daysInMonth)),
+      idioma,
     })
       .then((datos) => {
         cache.current.set(claveMes, datos)
@@ -160,7 +188,7 @@ export default function CalendarPage() {
       .catch(() => { if (!cancelado) setError(true) })
       .finally(() => { if (!cancelado) setCargando(false) })
     return () => { cancelado = true }
-  }, [claveMes, year, month, daysInMonth])
+  }, [claveMes, year, month, daysInMonth, idioma])
 
   // Eventos que se muestran según el filtro de agrupación
   const visibles = useMemo(
@@ -179,8 +207,8 @@ export default function CalendarPage() {
   // Sin día elegido se ven todos los eventos del mes; con día, solo los de ese día
   const lista = seleccionado ? visibles.filter((e) => e.fecha === seleccionado) : visibles
   const tituloLista = seleccionado
-    ? `Eventos del ${fechaLarga(seleccionado)}`
-    : `Eventos de ${currentDate.toLocaleString("es-ES", { month: "long" })} ${year}`
+    ? t.delDia(fechaLarga(seleccionado, idioma))
+    : t.delMes(currentDate.toLocaleString(LOCALE[idioma], { month: "long" }), year)
 
   // Clic en un día: lo selecciona; clic otra vez en el mismo día: vuelve al mes entero
   const elegirDia = (fecha: string) => setSeleccionado(seleccionado === fecha ? null : fecha)
@@ -204,15 +232,15 @@ export default function CalendarPage() {
 
       {/* Banner */}
       <PageHero imagen="/banner_2.png" altoMinimo="min-h-[40vh]">
-        <h1 className="text-white">Calendario</h1>
+        <h1 className="text-white">{t.titulo}</h1>
       </PageHero>
 
       {/* Migas de pan */}
-      <MigasDePan items={[{ nombre: "Calendario" }]} />
+      <MigasDePan items={[{ nombre: t.titulo }]} />
       
       {/* Contenido */}
       <section className="max-w-6xl mx-auto px-6 py-20">
-        <h2 className="text-4xl font-serif mb-10">¡No te pierdas ninguno de nuestros conciertos!</h2>
+        <h2 className="text-4xl font-serif mb-10">{t.lema}</h2>
 
         {/* Filtros */}
         <div className="flex flex-wrap items-center gap-2 mb-8">
@@ -222,7 +250,7 @@ export default function CalendarPage() {
               filtro === null ? "bg-foreground text-white border-foreground" : "bg-white border-border hover:border-foreground"
             }`}
           >
-            Todas
+            {t.todas}
           </button>
           {agrupacionesDelMes.map((a) => (
             <button
@@ -233,14 +261,14 @@ export default function CalendarPage() {
               }`}
             >
               <span className={`w-2.5 h-2.5 rounded-full ${AGRUPACIONES[a].punto}`} />
-              {AGRUPACIONES[a].nombre}
+              {infoAgrupacion(a, idioma).nombre}
             </button>
           ))}
         </div>
 
         {error && (
           <p className="mb-6 p-4 rounded-2xl bg-red-50 text-error text-sm">
-            No hemos podido cargar los eventos. Inténtalo de nuevo en unos minutos.
+            {t.error}
           </p>
         )}
 
@@ -265,7 +293,7 @@ export default function CalendarPage() {
               <h3 className="font-serif text-2xl md:text-3xl">{tituloLista}</h3>
               {seleccionado && (
                 <button onClick={() => setSeleccionado(null)} className="text-sm text-primary-blue hover:underline">
-                  Ver todo el mes
+                  {t.verMes}
                 </button>
               )}
             </div>
@@ -280,8 +308,8 @@ export default function CalendarPage() {
               !cargando && !error && (
                 <p className="text-muted-foreground">
                   {seleccionado
-                    ? "No hay eventos este día."
-                    : `No hay eventos este mes${filtro ? ` para ${AGRUPACIONES[filtro].nombre}` : ""}.`}
+                    ? t.sinDia
+                    : t.sinMes(filtro ? infoAgrupacion(filtro, idioma).nombre : "")}
                 </p>
               )
             )}
@@ -290,7 +318,7 @@ export default function CalendarPage() {
       </section>
 
       <section className="mb-20">
-        <RehearsalSection ensayos={ensayos} />
+        <RehearsalSection ensayos={ensayosDe(t)} />
       </section>
       <RedesFlotante />
       <Footer />

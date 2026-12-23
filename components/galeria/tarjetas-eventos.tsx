@@ -1,4 +1,5 @@
 import { contarFotos, formatearFecha, type Evento } from "@/components/galeria/tipos"
+import { useIdioma } from "@/lib/idioma"
 
 type Props = {
   eventos: Evento[]
@@ -6,6 +7,7 @@ type Props = {
 }
 
 export function TarjetasEventos({ eventos, onAbrir }: Props) {
+  const idioma = useIdioma()
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {eventos.map((evento) => (
@@ -19,7 +21,7 @@ export function TarjetasEventos({ eventos, onAbrir }: Props) {
             {evento.portada && (
               <img
                 src={evento.portada}
-                alt={`Portada de ${evento.titulo}`}
+                alt={idioma === "en" ? `Cover photo: ${evento.titulo}` : `Portada de ${evento.titulo}`}
                 loading="lazy"
                 decoding="async"
                 className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
@@ -30,7 +32,7 @@ export function TarjetasEventos({ eventos, onAbrir }: Props) {
           <div className="p-4">
             <h3 className="font-serif text-xl">{evento.titulo}</h3>
             <p className="mt-1 text-sm text-gray-600">
-              {[formatearFecha(evento.fecha), contarFotos(evento.fotos.length)].filter(Boolean).join(" · ")}
+              {[formatearFecha(evento.fecha, idioma), contarFotos(evento.fotos.length, idioma)].filter(Boolean).join(" · ")}
             </p>
 
             {evento.agrupaciones.length > 0 && (

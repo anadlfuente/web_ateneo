@@ -5,12 +5,14 @@ import { ExternalLink } from "lucide-react"
 import {
   agrupaciones as nombresAgrupaciones,
   formatearFecha,
+  nombreAgrupacionNoticia,
   urlArchivo,
   type Agrupacion,
   type BloqueContenido,
   type Fuente,
 } from "@/lib/noticias"
 import TextoRico from "@/components/text-bold"
+import { useIdioma } from "@/lib/idioma"
 
 type Props = {
   titulo: string
@@ -27,6 +29,8 @@ type Props = {
 export function NoticiaCuerpo({
   titulo, resumen, imagen, imagenAlt, imagenLado, pieImagen, contenido, fuentes, agrupaciones,
 }: Props) {
+  const idioma = useIdioma()
+  const en = idioma === "en"
   // Lado de la foto flotante (por defecto, derecha)
   const claseLado = imagenLado === "izquierda" ? "md:float-left md:mr-8" : "md:float-right md:ml-8"
 
@@ -115,19 +119,19 @@ className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-primary-blue
       {/* Fuentes de prensa: solo aparecen si la noticia tiene alguna */}
       {fuentes.length > 0 && (
         <div className="mt-12 border-t border-border pt-6 text-sm">
-          <p className="font-semibold mb-2">{fuentes.length === 1 ? "Fuente" : "Fuentes"}</p>
+          <p className="font-semibold mb-2">{fuentes.length === 1 ? (en ? "Source" : "Fuente") : (en ? "Sources" : "Fuentes")}</p>
           <ul className="space-y-1">
             {fuentes.map((f, i) => (
               <li key={i}>
                 {f.medio}
-                {f.fecha && ` (${formatearFecha(f.fecha)})`}
+                {f.fecha && ` (${formatearFecha(f.fecha, idioma)})`}
                 {" – "}
                 <a
                   href={f.url}
                   target="_blank"
                   rel="noopener noreferrer"
 className="inline-flex items-center gap-1 font-semibold text-foreground underline hover:no-underline"                >
-                  Leer noticia completa<span className="sr-only"> en {f.medio}</span>
+                  {en ? "Read the full article" : "Leer noticia completa"}<span className="sr-only"> {en ? "on" : "en"} {f.medio}</span>
                   <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                 </a>
               </li>
@@ -144,7 +148,7 @@ className="inline-flex items-center gap-1 font-semibold text-foreground underlin
               key={a}
               className="px-3 py-1 rounded-full border border-border text-xs font-semibold uppercase tracking-wider text-muted-foreground"
             >
-              {nombresAgrupaciones[a]?.nombre ?? a}
+              {nombreAgrupacionNoticia(a, nombresAgrupaciones[a]?.nombre ?? a, idioma)}
             </span>
           ))}
         </div>

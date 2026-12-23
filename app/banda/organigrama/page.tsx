@@ -3,11 +3,12 @@
 
 import type { Metadata } from "next"
 import OrganigramaDB from "@/components/organigrama-db"
+import { alternativas } from "@/lib/seo"
 
 export const metadata: Metadata = {
-  title: 'Organigrama · Banda Sinfónica | Ateneo Musical de Mieres',
+  title: 'Organigrama · Banda Sinfónica',
   description: 'Músicos de la Banda Sinfónica del Ateneo Musical de Mieres organizados por secciones instrumentales. Ensayos los sábados por la mañana en Mieres.',
-  alternates: { canonical: '/banda/organigrama/' },
+  alternates: alternativas("/banda/organigrama/", "es"),
 };
 
 export default function BandaOrganigramaPage() {

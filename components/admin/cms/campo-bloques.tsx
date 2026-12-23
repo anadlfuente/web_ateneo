@@ -11,6 +11,8 @@ import { claseBotonIcono, claseBotonSuave, enfocar, useAnunciar } from "@/compon
 import { useConfirmar } from "@/components/admin/confirmar"
 import { TIPOS_BLOQUE, crearBloque } from "@/lib/cms/bloques"
 import { combinar, nuevoId, type Bloque, type Campo } from "@/lib/cms/esquema"
+import { BLOQUES_EN, COMUNES_BLOQUE } from "@/lib/cms/ingles"
+import { quitarComunes, useIdiomaEdicion } from "@/components/admin/cms/idioma-edicion"
 
 type CampoTipoBloques = Extract<Campo, { tipo: "bloques" }>
 type Props = { campo: CampoTipoBloques; valor: unknown[]; onCambio: (v: Bloque[]) => void; id: string }
@@ -34,6 +36,14 @@ export function CampoBloques({ campo, valor, onCambio, id }: Props) {
   const [abierto, setAbierto] = useState<string | null>(null)
   const [eligiendo, setEligiendo] = useState(false)
   const [borrado, setBorrado] = useState<{ b: Bloque; i: number } | null>(null)
+  // En la versión inglesa: sin los campos comunes (se toman del bloque en español
+  // con el mismo id) y las secciones nuevas empiezan con el texto en inglés
+  const enIngles = useIdiomaEdicion() === "en"
+  const camposDe = (tipo: string) => {
+    const t = TIPOS_BLOQUE[tipo]
+    return t ? (enIngles ? quitarComunes(t.campos, COMUNES_BLOQUE[tipo]) : t.campos) : []
+  }
+  const inicialDe = (tipo: string) => (enIngles ? BLOQUES_EN[tipo] : undefined) ?? TIPOS_BLOQUE[tipo]?.porDefecto ?? {}
 
   const nombreTipo = (b: Bloque) => TIPOS_BLOQUE[b.tipo]?.nombre ?? b.tipo
   const etiqueta = (b: Bloque) => (resumen(b) ? `${nombreTipo(b)}: ${resumen(b)}` : nombreTipo(b))
@@ -85,7 +95,7 @@ export function CampoBloques({ campo, valor, onCambio, id }: Props) {
   }
 
   function añadir(tipo: string) {
-    const b = crearBloque(tipo)
+    const b = crearBloque(tipo, enIngles ? BLOQUES_EN[tipo] : undefined)
     onCambio([...lista, b])
     setAbierto(b.id)
     setEligiendo(false)
@@ -162,10 +172,10 @@ export function CampoBloques({ campo, valor, onCambio, id }: Props) {
               {estaAbierto && (
                 <div id={`${id}-${b.id}-cuerpo`} className="cms-elemento-cuerpo">
                   {tipo?.descripcion && <p className="mb-4 text-sm text-foreground/65">{tipo.descripcion}</p>}
-                  {tipo && tipo.campos.length > 0 ? (
+                  {tipo && camposDe(b.tipo).length > 0 ? (
                     <EditorCampos
-                      campos={tipo.campos}
-                      valor={combinar(tipo.porDefecto, b.datos)}
+                      campos={camposDe(b.tipo)}
+                      valor={combinar(inicialDe(b.tipo), b.datos)}
                       onCambio={(datos) => cambiar(i, { ...b, datos })}
                       prefijo={`${id}-${b.id}`}
                     />

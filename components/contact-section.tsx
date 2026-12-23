@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "r
 import {
   Mail, Phone, MapPin, Send, AlertCircle, Loader2, Copy, Check, ExternalLink, Info, ArrowRight,
 } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/idioma/link"
 import TextoRico from "@/components/text-bold"
 import { ExitoEnviado } from "@/components/exito-enviado"
 import { useSearchParams } from "next/navigation"
@@ -18,6 +18,33 @@ import { useDocumento } from "@/lib/cms/cliente"
 import { CONTACTO } from "@/lib/cms/documentos/global"
 import { CONTACTO_PAGINA } from "@/lib/cms/documentos/paginas"
 import { FORMULARIO_CONTACTO } from "@/lib/cms/documentos/formularios"
+import { rutaEnIdioma, useIdioma } from "@/lib/idioma"
+import { useComun } from "@/lib/i18n"
+
+const T = {
+  es: {
+    nombre: "Escribe tu nombre.", email: "Escribe tu correo electrónico para poder responderte.",
+    emailFormato: "Revisa el correo: debe tener el formato nombre@ejemplo.com.", asuntoOtro: "Escribe de qué trata tu mensaje.",
+    mensaje: "Escribe tu mensaje.", privacidad: "Debes aceptar la política de privacidad para enviar el mensaje.",
+    errorEnvio: (e: string) => `No se ha podido enviar el mensaje. Inténtalo más tarde o escríbenos a ${e}.`,
+    errorConexion: "No se ha podido conectar. Comprueba tu conexión e inténtalo de nuevo.",
+    correo: "Correo electrónico", copiado: "Correo copiado", copiar: "Copiar el correo electrónico", copiadoCorto: "Copiado", copiarCorto: "Copiar",
+    telefono: "Teléfono", direccion: "Dirección", llegar: "Cómo llegar", mapsNueva: "se abre Google Maps en otra pestaña", siguenos: "Síguenos",
+    obligatorios: ["Los campos marcados con ", "asterisco", " son obligatorios."], para: "Para:", irSocio: "Ir a Hazte socio",
+    asunto: "Asunto", nombreLabel: "Nombre", mensajeLabel: "Mensaje", acepto: "He leído y acepto la", politica: "política de privacidad", enviando: "Enviando…",
+  },
+  en: {
+    nombre: "Please enter your name.", email: "Please enter your email address so we can reply.",
+    emailFormato: "Check your email address: it should look like name@example.com.", asuntoOtro: "Tell us what your message is about.",
+    mensaje: "Please write your message.", privacidad: "You must accept the privacy policy to send the message.",
+    errorEnvio: (e: string) => `The message couldn't be sent. Please try again later or email us at ${e}.`,
+    errorConexion: "We couldn't connect. Check your connection and try again.",
+    correo: "Email", copiado: "Email copied", copiar: "Copy the email address", copiadoCorto: "Copied", copiarCorto: "Copy",
+    telefono: "Phone", direccion: "Address", llegar: "Get directions", mapsNueva: "opens Google Maps in a new tab", siguenos: "Follow us",
+    obligatorios: ["Fields marked with ", "an asterisk", " are required."], para: "For:", irSocio: "Go to Become a member",
+    asunto: "Subject", nombreLabel: "Name", mensajeLabel: "Message", acepto: "I have read and accept the", politica: "privacy policy", enviando: "Sending…",
+  },
+}
 
 // En local usa la dirección de .env.development.local; en el hosting, /api/contacto.php
 const URL_CONTACTO = process.env.NEXT_PUBLIC_CONTACT_URL || "/api/contacto.php"
@@ -44,6 +71,9 @@ type Errores = Partial<Record<Campo, string>>
 const formularioVacio = (asunto = "") => ({ nombre: "", email: "", asunto, asuntoOtro: "", mensaje: "", web: "" })
 
 export function ContactSection({ defaultSubject = "" }: { defaultSubject?: string }) {
+  const idioma = useIdioma()
+  const t = T[idioma]
+  const c = useComun()
   const contacto = useDocumento(CONTACTO)
   const pagina = useDocumento(CONTACTO_PAGINA)
   const formulario = useDocumento(FORMULARIO_CONTACTO)
@@ -87,12 +117,12 @@ export function ContactSection({ defaultSubject = "" }: { defaultSubject?: strin
 
   function validar(f = form, acepta = privacidad): Errores {
     const e: Errores = {}
-    if (!f.nombre.trim()) e.nombre = "Escribe tu nombre."
-    if (!f.email.trim()) e.email = "Escribe tu correo electrónico para poder responderte."
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = "Revisa el correo: debe tener el formato nombre@ejemplo.com."
-    if (f.asunto === "otro" && !f.asuntoOtro.trim()) e.asuntoOtro = "Escribe de qué trata tu mensaje."
-    if (!f.mensaje.trim()) e.mensaje = "Escribe tu mensaje."
-    if (!acepta) e.privacidad = "Debes aceptar la política de privacidad para enviar el mensaje."
+    if (!f.nombre.trim()) e.nombre = t.nombre
+    if (!f.email.trim()) e.email = t.email
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = t.emailFormato
+    if (f.asunto === "otro" && !f.asuntoOtro.trim()) e.asuntoOtro = t.asuntoOtro
+    if (!f.mensaje.trim()) e.mensaje = t.mensaje
+    if (!acepta) e.privacidad = t.privacidad
     return e
   }
 
@@ -106,7 +136,7 @@ export function ContactSection({ defaultSubject = "" }: { defaultSubject?: strin
   function cambiarExtra(id: string, valor: string | boolean) {
     const nuevo = { ...extra, [id]: valor }
     setExtra(nuevo)
-    if (intentado) setErroresExtra(validarExtra(camposExtra, nuevo))
+    if (intentado) setErroresExtra(validarExtra(camposExtra, nuevo, idioma))
   }
 
   function cambiarPrivacidad(acepta: boolean) {
@@ -129,7 +159,7 @@ export function ContactSection({ defaultSubject = "" }: { defaultSubject?: strin
     e.preventDefault()
     setIntentado(true)
     const encontrados = validar()
-    const encontradosExtra = validarExtra(camposExtra, extra)
+    const encontradosExtra = validarExtra(camposExtra, extra, idioma)
     setErrores(encontrados)
     setErroresExtra(encontradosExtra)
 
@@ -159,6 +189,7 @@ export function ContactSection({ defaultSubject = "" }: { defaultSubject?: strin
         body: JSON.stringify({
           ...form,
           mensaje,
+          idioma,
           extra: Object.fromEntries(camposExtra.map((c) => [c.id, extra[c.id] ?? (c.tipo === "casilla" ? false : "")])),
         }),
       })
@@ -174,11 +205,11 @@ export function ContactSection({ defaultSubject = "" }: { defaultSubject?: strin
         setErroresExtra({})
       } else {
         setEstado("error")
-        setMensajeError(datos?.error || "No se ha podido enviar el mensaje. Inténtalo más tarde o escríbenos a " + EMAIL + ".")
+        setMensajeError((idioma === "es" && datos?.error) || t.errorEnvio(EMAIL))
       }
     } catch {
       setEstado("error")
-      setMensajeError("No se ha podido conectar. Comprueba tu conexión e inténtalo de nuevo.")
+      setMensajeError(t.errorConexion)
     }
   }
 
@@ -208,46 +239,46 @@ export function ContactSection({ defaultSubject = "" }: { defaultSubject?: strin
             <li>
               <span className="contact-method-icon" aria-hidden="true"><Mail className="h-5 w-5" /></span>
               <div>
-                <p className="contact-method-label">Correo electrónico</p>
+                <p className="contact-method-label">{t.correo}</p>
                 <a href={`mailto:${EMAIL}`} className="contact-method-value text-link join-email">{EMAIL}</a>
               </div>
               <button
                 type="button"
                 onClick={copiarEmail}
                 className="contact-copy"
-                aria-label={copiado ? "Correo copiado" : "Copiar el correo electrónico"}
+                aria-label={copiado ? t.copiado : t.copiar}
               >
                 {copiado ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-                <span>{copiado ? "Copiado" : "Copiar"}</span>
+                <span>{copiado ? t.copiadoCorto : t.copiarCorto}</span>
               </button>
             </li>
             <li>
               <span className="contact-method-icon" aria-hidden="true"><Phone className="h-5 w-5" /></span>
               <div>
-                <p className="contact-method-label">Teléfono</p>
+                <p className="contact-method-label">{t.telefono}</p>
                 <a href={`tel:${contacto.telefonoEnlace}`} className="contact-method-value text-link">{contacto.telefono}</a>
               </div>
             </li>
             <li>
               <span className="contact-method-icon" aria-hidden="true"><MapPin className="h-5 w-5" /></span>
               <div>
-                <p className="contact-method-label">Dirección</p>
+                <p className="contact-method-label">{t.direccion}</p>
                 <p className="contact-method-value">{contacto.direccion}</p>
                 {contacto.mapa && <a href={contacto.mapa} target="_blank" rel="noopener noreferrer" className="text-link mt-1 inline-flex min-h-6 items-center gap-1.5 text-sm font-semibold">
-                  Cómo llegar
+                  {t.llegar}
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="sr-only">(se abre Google Maps en otra pestaña)</span>
+                  <span className="sr-only">({t.mapsNueva})</span>
                 </a>}
               </div>
             </li>
           </ul>
 
           {pagina.mostrarRedes && redesSociales.length > 0 && <div className="contact-social">
-            <p className="contact-method-label">Síguenos</p>
+            <p className="contact-method-label">{t.siguenos}</p>
             <ul className="flex flex-wrap gap-2">
               {redesSociales.map(({ nombre, Icon: Icono, href: url }) => (
                 <li key={`${nombre}-${url}`}>
-                  <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${nombre} (se abre en otra pestaña)`} title={nombre} className="contact-social-link">
+                  <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${nombre} (${c.pestanaNueva})`} title={nombre} className="contact-social-link">
                     <Icono className="h-5 w-5" aria-hidden="true" />
                   </a>
                 </li>
@@ -263,7 +294,7 @@ export function ContactSection({ defaultSubject = "" }: { defaultSubject?: strin
           ) : (
             <>
               <h3 className="contact-card-title">{formulario.titulo}</h3>
-              <p className="contact-card-note">Los campos marcados con <span aria-hidden="true">*</span><span className="sr-only">asterisco</span> son obligatorios.</p>
+              <p className="contact-card-note">{t.obligatorios[0]}<span aria-hidden="true">*</span><span className="sr-only">{t.obligatorios[1]}</span>{t.obligatorios[2]}</p>
 
               <form onSubmit={enviar} noValidate className="contact-form">
                 {/* Asunto: opciones visibles en lugar de un desplegable */}
@@ -285,7 +316,7 @@ export function ContactSection({ defaultSubject = "" }: { defaultSubject?: strin
                   </div>
                   {form.asunto === "contratar" && agrupacionEnlace && (
                     <p className="contact-help mt-3">
-                      Para: <strong>{agrupacionEnlace}</strong>
+                      {t.para} <strong>{agrupacionEnlace}</strong>
                     </p>
                   )}
                   {/* Dudas sobre ser socio: es una consulta; el alta tiene su propio formulario */}
@@ -295,7 +326,7 @@ export function ContactSection({ defaultSubject = "" }: { defaultSubject?: strin
                       <div>
                         <p><TextoRico texto={formulario.avisoSocio} /></p>
                         <Link href="/join/#solicitar-alta" className="text-link mt-2 inline-flex min-h-11 items-center gap-1.5 font-semibold">
-                          Ir a Hazte socio <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                          {t.irSocio} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                         </Link>
                       </div>
                     </div>
@@ -305,7 +336,7 @@ export function ContactSection({ defaultSubject = "" }: { defaultSubject?: strin
                 {/* Si elige "Otro tema", escribe su propio asunto */}
                 {form.asunto === "otro" && (
                   <div className="contact-field">
-                    <label htmlFor="contacto-asuntoOtro" className="contact-label">Asunto <span aria-hidden="true">*</span></label>
+                    <label htmlFor="contacto-asuntoOtro" className="contact-label">{t.asunto} <span aria-hidden="true">*</span></label>
                     <input
                       id="contacto-asuntoOtro"
                       name="asuntoOtro"
@@ -322,7 +353,7 @@ export function ContactSection({ defaultSubject = "" }: { defaultSubject?: strin
 
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div className="contact-field">
-                    <label htmlFor="contacto-nombre" className="contact-label">Nombre <span aria-hidden="true">*</span></label>
+                    <label htmlFor="contacto-nombre" className="contact-label">{t.nombreLabel} <span aria-hidden="true">*</span></label>
                     <input
                       id="contacto-nombre"
                       name="nombre"
@@ -337,7 +368,7 @@ export function ContactSection({ defaultSubject = "" }: { defaultSubject?: strin
                     <ErrorCampo campo="nombre" />
                   </div>
                   <div className="contact-field">
-                    <label htmlFor="contacto-email" className="contact-label">Correo electrónico <span aria-hidden="true">*</span></label>
+                    <label htmlFor="contacto-email" className="contact-label">{t.correo} <span aria-hidden="true">*</span></label>
                     <input
                       id="contacto-email"
                       name="email"
@@ -357,7 +388,7 @@ export function ContactSection({ defaultSubject = "" }: { defaultSubject?: strin
 
                 <div className="contact-field">
                   <div className="flex items-baseline justify-between gap-4">
-                    <label htmlFor="contacto-mensaje" className="contact-label">Mensaje <span aria-hidden="true">*</span></label>
+                    <label htmlFor="contacto-mensaje" className="contact-label">{t.mensajeLabel} <span aria-hidden="true">*</span></label>
                     {form.mensaje.length > MAX_MENSAJE * 0.8 && (
                       <span className="contact-help tabular-nums" aria-live="polite">
                         {form.mensaje.length} / {MAX_MENSAJE}
@@ -406,10 +437,10 @@ export function ContactSection({ defaultSubject = "" }: { defaultSubject?: strin
                       {...a11y("privacidad")}
                     />
                     <span>
-                      He leído y acepto la{" "}
-                      <a href="/legal/" target="_blank" rel="noopener noreferrer" className="text-link">
-                        política de privacidad
-                        <span className="sr-only"> (se abre en otra pestaña)</span>
+                      {t.acepto}{" "}
+                      <a href={rutaEnIdioma("/legal/", idioma)} target="_blank" rel="noopener noreferrer" className="text-link">
+                        {t.politica}
+                        <span className="sr-only"> ({c.pestanaNueva})</span>
                       </a>
                       . <span aria-hidden="true">*</span>
                     </span>
@@ -428,7 +459,7 @@ export function ContactSection({ defaultSubject = "" }: { defaultSubject?: strin
                   {estado === "enviando" ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      Enviando…
+                      {t.enviando}
                     </>
                   ) : (
                     <>

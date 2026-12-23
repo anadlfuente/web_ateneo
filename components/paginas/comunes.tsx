@@ -6,6 +6,7 @@ import { PageHero } from "@/components/page-hero"
 import { LlamadaContratar } from "@/components/llamada-contratar"
 import { foto } from "@/components/cms/textos"
 import { fondoSeccion } from "@/lib/fondos"
+import { useComun } from "@/lib/i18n"
 
 export type Banner = { titulo: string; subtitulo?: string; imagen: string; posicion?: string }
 
@@ -73,8 +74,9 @@ export type Llamada = { visible: boolean; titulo: string; texto: string; boton: 
 
 /** Llamada final «¿Quieres contar con…?» en su propia sección. */
 export function SeccionLlamada({ llamada, id = "contratar-final", seccion = true }: { llamada: Llamada; id?: string; seccion?: boolean }) {
+  const c = useComun()
   if (!llamada?.visible) return null
-  const externo = llamada.externo || (/^https?:\/\//.test(llamada.href) ? "se abre en una pestaña nueva" : undefined)
+  const externo = llamada.externo || (/^https?:\/\//.test(llamada.href) ? c.pestanaNueva : undefined)
   const bloque = (
     <LlamadaContratar id={id} titulo={llamada.titulo} texto={llamada.texto} href={llamada.href || "/contacto"} boton={llamada.boton} externo={externo} />
   )

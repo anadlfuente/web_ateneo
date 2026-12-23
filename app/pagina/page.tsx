@@ -7,7 +7,7 @@ import { Footer } from "@/components/footer"
 import { PaginaLibre } from "@/components/paginas/pagina-libre"
 
 export const metadata: Metadata = {
-  title: "Ateneo Musical de Mieres",
+  title: { absolute: "Ateneo Musical de Mieres" },
 }
 
 export default function Pagina() {

@@ -12,6 +12,10 @@ import { PrivacyPolicy } from "@/components/legal/PrivacyPolicy"
 import { CookiesPolicy } from "@/components/legal/CookiesPolicy"
 import { RedesFlotante } from "@/components/redes-flotante"
 import { MigasDePan } from "@/components/migas-de-pan"
+import { useIdioma } from "@/lib/idioma"
+import { LegalNoticeEn } from "@/components/legal/en/LegalNoticeEn"
+import { PrivacyPolicyEn } from "@/components/legal/en/PrivacyPolicyEn"
+import { CookiesPolicyEn } from "@/components/legal/en/CookiesPolicyEn"
 
 function AccordionItem({ title, isOpen, onClick, children }: any) {
   return (
@@ -41,6 +45,7 @@ function AccordionItem({ title, isOpen, onClick, children }: any) {
 }
 
 export default function LegalClient() {
+  const en = useIdioma() === "en"
   const searchParams = useSearchParams()
   const section = searchParams.get("section")
 
@@ -65,38 +70,43 @@ export default function LegalClient() {
             centrado
           >
             <h1 className="text-white text-5xl md:text-7xl font-serif leading-tight">
-              Reglamento
+              {en ? "Legal information" : "Reglamento"}
             </h1>
           </PageHero>
 
           {/* Migas de pan */}
-              <MigasDePan items={[{ nombre: "Reglamento" }]} />
+              <MigasDePan items={[{ nombre: en ? "Legal information" : "Reglamento" }]} />
 
           <section className="relative w-full">
             <div className="max-w-4xl mx-auto py-20 px-6">
+            {en && (
+              <p className="mb-6 text-sm text-muted-foreground">
+                This is an English translation provided for information only. In the event of any discrepancy, the Spanish version prevails.
+              </p>
+            )}
             
             <AccordionItem
-              title="Aviso Legal"
+              title={en ? "Legal Notice" : "Aviso Legal"}
               isOpen={open === "legal"}
               onClick={() => setOpen(open === "legal" ? null : "legal")}
             >
-              <LegalNotice />
+              {en ? <LegalNoticeEn /> : <LegalNotice />}
             </AccordionItem>
     
             <AccordionItem
-              title="Política de Privacidad"
+              title={en ? "Privacy Policy" : "Política de Privacidad"}
               isOpen={open === "privacy"}
               onClick={() => setOpen(open === "privacy" ? null : "privacy")}
             >
-              <PrivacyPolicy />
+              {en ? <PrivacyPolicyEn /> : <PrivacyPolicy />}
             </AccordionItem>
     
             <AccordionItem
-              title="Política de Cookies"
+              title={en ? "Cookie Policy" : "Política de Cookies"}
               isOpen={open === "cookies"}
               onClick={() => setOpen(open === "cookies" ? null : "cookies")}
             >
-              <CookiesPolicy />
+              {en ? <CookiesPolicyEn /> : <CookiesPolicy />}
             </AccordionItem>
     
           </div>

@@ -2,23 +2,36 @@
 
 import { useEffect, useState } from "react"
 import Image from "next/image"
-import Link from "next/link"
+import Link from "@/components/idioma/link"
 import { usePathname } from "next/navigation"
 import { ChevronDown, Menu, X } from "lucide-react"
 import { useRedes } from "@/components/cms/redes"
 import { EnlaceWeb } from "@/components/cms/textos"
 import { useDocumento } from "@/lib/cms/cliente"
 import { CABECERA } from "@/lib/cms/documentos/global"
+import { rutaSinIdioma, useIdioma } from "@/lib/idioma"
+import { useComun } from "@/lib/i18n"
+import { BotonTema } from "@/components/tema/tema"
+import { SelectorIdioma } from "@/components/idioma/selector-idioma"
+
+const T = {
+  es: { abrir: "Abrir", cerrar: "Cerrar", menu: "menú", abrirMenu: "Abrir menú", cerrarMenu: "Cerrar menú", inicio: "Ateneo Musical de Mieres, inicio", nav: "Navegación principal", navMovil: "Navegación principal móvil", redes: "Redes sociales", ajustes: "Idioma y apariencia" },
+  en: { abrir: "Open", cerrar: "Close", menu: "menu", abrirMenu: "Open menu", cerrarMenu: "Close menu", inicio: "Ateneo Musical de Mieres, home", nav: "Main navigation", navMovil: "Main navigation (mobile)", redes: "Social media", ajustes: "Language and appearance" },
+}
 
 // Menú, botones y redes: se editan en el panel (Contenido web › Toda la web).
 
 function currentPage(pathname: string, href: string) {
-  const path = href.split(/[?#]/)[0]
-  return path === pathname
+  const path = href.split(/[?#]/)[0].replace(/\/$/, "") || "/"
+  const actual = rutaSinIdioma(pathname).replace(/\/$/, "") || "/"
+  return path === actual
 }
 
 export function Header() {
   const pathname = usePathname()
+  const idioma = useIdioma()
+  const t = T[idioma]
+  const c = useComun()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null)
   const cabecera = useDocumento(CABECERA)
@@ -72,7 +85,7 @@ export function Header() {
               {item.submenu && (
                 <button
                   type="button"
-                  aria-label={`${isOpen ? "Cerrar" : "Abrir"} menú ${item.name}`}
+                  aria-label={`${isOpen ? t.cerrar : t.abrir} ${t.menu} ${item.name}`}
                   aria-expanded={isOpen}
                   aria-controls={`submenu-${mobile ? "mobile-" : ""}${item.name.replace(/\s+/g, "-").toLowerCase()}`}
                   onClick={() => setActiveDropdown(isOpen ? null : item.name)}
@@ -119,7 +132,7 @@ export function Header() {
         <div className="flex min-h-16 items-center gap-2 xl:min-h-20 xl:justify-between">
           <button
             type="button"
-            aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-label={mobileMenuOpen ? t.cerrarMenu : t.abrirMenu}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation"
             onClick={() => {
@@ -131,18 +144,22 @@ export function Header() {
             {mobileMenuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           </button>
 
-          <Link href="/" aria-label="Ateneo Musical de Mieres, inicio" aria-current={currentPage(pathname, "/") ? "page" : undefined} className="flex min-w-0 shrink items-center gap-2 xl:gap-3">
+          <Link href="/" aria-label={t.inicio} aria-current={currentPage(pathname, "/") ? "page" : undefined} className="flex min-w-0 shrink items-center gap-2 xl:gap-3">
             <Image src="/logos/logo_ateneo_sin_texto-no-bg.png" alt="" width={44} height={44} className="h-9 w-9 shrink-0 object-contain xl:h-10 xl:w-10" priority />
             <span className="min-w-0 max-w-[8rem] font-[family-name:var(--font-dm-serif-display)] text-sm font-normal leading-tight sm:max-w-none sm:text-sm xl:text-lg">
               {cabecera.marca}
             </span>
           </Link>
 
-          <nav aria-label="Navegación principal" className="hidden xl:ml-12 xl:block">
+          <nav aria-label={t.nav} className="hidden xl:ml-12 xl:block">
             {renderNav()}
           </nav>
 
           <div className="ml-auto hidden items-center gap-2 xl:flex">
+            <div role="group" aria-label={t.ajustes} className="flex items-center">
+              <SelectorIdioma />
+              <BotonTema idioma={idioma} />
+            </div>
             {principal?.texto && <EnlaceWeb href={principal.href} data-cta="contratanos" data-cta-location="cabecera" className="cta-primary header-cta">{principal.texto}</EnlaceWeb>}
             {secundario && <EnlaceWeb href={secundario.href} data-cta="hazte-socio" data-cta-location="cabecera" className="cta-secondary header-cta">{secundario.texto}</EnlaceWeb>}
           </div>
@@ -160,13 +177,13 @@ export function Header() {
         >
           <button
             type="button"
-            aria-label="Cerrar menú"
+            aria-label={t.cerrarMenu}
             tabIndex={-1}
             onClick={() => setMobileMenuOpen(false)}
             className="absolute inset-0 h-full w-full cursor-default"
           />
           <div className="mobile-nav-drawer absolute inset-y-0 left-0 w-[min(88vw,22rem)] overflow-y-auto border-r border-blue-border px-5 py-6">
-            <nav aria-label="Navegación principal móvil">{renderNav(true)}</nav>
+            <nav aria-label={t.navMovil}>{renderNav(true)}</nav>
             {secundario && (
               <Link
                 href={secundario.href || "/"}
@@ -179,14 +196,18 @@ export function Header() {
                 {secundario.texto}
               </Link>
             )}
-            <nav aria-label="Redes sociales" className="mt-6 flex flex-wrap items-center gap-2 border-t border-blue-border pt-4">
+            <div role="group" aria-label={t.ajustes} className="mt-6 flex flex-wrap items-center gap-2 border-t border-blue-border pt-4">
+              <SelectorIdioma conTexto />
+              <BotonTema idioma={idioma} />
+            </div>
+            <nav aria-label={t.redes} className="mt-4 flex flex-wrap items-center gap-2 border-t border-blue-border pt-4">
               {socialLinks.map(({ nombre, href, Icon }) => (
                 <a
                   key={`${nombre}-${href}`}
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`${nombre} (se abre en una pestaña nueva)`}
+                  aria-label={`${nombre} (${c.pestanaNueva})`}
                   className="header-social-link flex h-11 w-11 items-center justify-center rounded-md focus-visible:outline"
                 >
                   <Icon className="h-6 w-6" aria-hidden="true" />

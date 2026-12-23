@@ -4,11 +4,12 @@ import { JoinSection } from "@/components/join-section"
 import { CabeceraDePagina } from "@/components/paginas/cabeceras"
 import { RedesFlotante } from "@/components/redes-flotante"
 import type { Metadata } from "next"
+import { alternativas } from "@/lib/seo"
 
 export const metadata: Metadata = {
-  title: 'Hazte socio | Ateneo Musical de Mieres',
+  title: 'Hazte socio',
   description: 'Hazte socio del Ateneo Musical de Mieres por 20 € al año y apoya la actividad de la Banda Sinfónica, la Coral Cantares y el resto de agrupaciones.',
-  alternates: { canonical: '/join/' },
+  alternates: alternativas("/join/", "es"),
 };
 
 export default function JoinPage() {

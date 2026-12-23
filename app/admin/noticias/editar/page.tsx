@@ -20,6 +20,9 @@ import { EditorFuentes } from "@/components/admin/editor-fuentes"
 import { NoticiaCuerpo } from "@/components/noticia-cuerpo"
 import { ErrorAdmin } from "@/lib/admin"
 import { leerNoticiaAdmin, guardarNoticiaAdmin, type NoticiaAdmin } from "@/lib/admin-noticias"
+import { SeccionIngles, type BloqueIngles } from "@/components/admin/seccion-ingles"
+import { guardarTraduccion, hayTraduccion, leerTraduccion, type Traduccion } from "@/lib/admin-traducciones"
+import type { BloqueContenido } from "@/lib/noticias"
 import { agrupaciones, estiloCategoria, formatearFecha, urlNoticia, type Agrupacion, type Categoria } from "@/lib/noticias"
 
 const CATEGORIAS = Object.keys(estiloCategoria) as Categoria[]
@@ -71,6 +74,10 @@ function Editor() {
   const [sucio, setSucio] = useState(false)
   const [slugTocado, setSlugTocado] = useState(Boolean(idParam))
   const [vistaPrevia, setVistaPrevia] = useState(false)
+  // Versión en inglés: se carga aparte y se guarda justo después de la noticia
+  const [ingles, setIngles] = useState<Traduccion>({})
+  const [inglesCambiado, setInglesCambiado] = useState(false)
+  const [erroresIngles, setErroresIngles] = useState<Record<string, string>>({})
   const cajaErrores = useRef<HTMLDivElement>(null)
 
   // Si hay cambios que no se llegaron a guardar (sesión caducada), se recuperan
@@ -98,6 +105,7 @@ function Editor() {
         setNoticia(n)
         setEstado("listo")
         recuperarCopia(idParam)
+        leerTraduccion("noticia", idParam).then(setIngles).catch(() => {})
       })
       .catch((err) => {
         if (err instanceof ErrorAdmin && err.estado === 401) sesionCaducada()
@@ -165,6 +173,21 @@ function Editor() {
 
       // Una noticia nueva pasa a tener su id en la dirección (para que al volver a guardar se actualice)
       if (!noticia.id) window.history.replaceState(null, "", `/admin/noticias/editar/?id=${r.id}`)
+
+      // Después, la versión en inglés (si se ha tocado). La noticia ya está guardada:
+      // si esto falla, se avisa y se puede volver a guardar sin duplicar nada.
+      if (inglesCambiado) {
+        try {
+          await guardarTraduccion("noticia", r.id, ingles)
+          setInglesCambiado(false)
+          setErroresIngles({})
+        } catch (err) {
+          if (err instanceof ErrorAdmin && err.estado === 422) setErroresIngles(err.campos)
+          setSucio(true)
+          setMensajeError(`La noticia se ha guardado, pero la versión en inglés no: ${err instanceof ErrorAdmin ? err.message : "inténtalo de nuevo."}`)
+          requestAnimationFrame(() => cajaErrores.current?.focus())
+        }
+      }
     } catch (err) {
       if (err instanceof ErrorAdmin && err.estado === 401) {
         try {
@@ -435,6 +458,25 @@ function Editor() {
           <EditorFuentes fuentes={noticia.fuentes} alCambiar={(fuentes) => cambiar({ fuentes })} errores={e} />
         </section>
 
+        {/* ── Versión en inglés ── */}
+        <SeccionIngles
+          valor={ingles}
+          alCambiar={(t) => {
+            setIngles(t)
+            setInglesCambiado(true)
+            setSucio(true)
+          }}
+          campos={[
+            { clave: "titulo", etiqueta: "Título en inglés", espanol: noticia.titulo },
+            { clave: "resumen", etiqueta: "Resumen en inglés", espanol: noticia.resumen, largo: true },
+            { clave: "imagenAlt", etiqueta: "Descripción de la foto principal en inglés", espanol: noticia.imagenAlt },
+            { clave: "pieImagen", etiqueta: "Pie de la foto principal en inglés", espanol: noticia.pieImagen },
+          ]}
+          bloques={bloquesIngles(noticia.contenido)}
+          errores={erroresIngles}
+          abierta={hayTraduccion(ingles) || Object.keys(erroresIngles).length > 0}
+        />
+
         {/* ── Botones (se quedan fijos abajo al bajar por la página) ── */}
         <div className="sticky bottom-0 z-10 -mx-6 flex flex-wrap items-center gap-3 border-t border-border bg-white px-6 py-4">
           {noticia.publicado ? (
@@ -515,4 +557,24 @@ export default function EditarNoticiaPage() {
       <Editor />
     </Suspense>
   )
+}
+// Textos de cada bloque del cuerpo que se pueden poner en inglés (en el mismo orden)
+function bloquesIngles(contenido: BloqueContenido[]): BloqueIngles[] {
+  const nombres: Record<BloqueContenido["tipo"], string> = {
+    parrafo: "Párrafo", subtitulo: "Subtítulo", imagen: "Foto", cita: "Cita", enlace: "Botón con enlace",
+  }
+  return contenido.map((b, i) => {
+    const titulo = `Bloque ${i + 1}: ${nombres[b.tipo]}`
+    switch (b.tipo) {
+      case "imagen":
+        return { titulo, textos: [
+          { clave: "alt", etiqueta: "Descripción de la foto en inglés", espanol: b.alt },
+          { clave: "pie", etiqueta: "Pie de foto en inglés", espanol: b.pie ?? "" },
+        ] }
+      case "enlace":
+        return { titulo, textos: [{ clave: "texto", etiqueta: "Texto del botón en inglés", espanol: b.texto }] }
+      default:
+        return { titulo, textos: [{ clave: "texto", etiqueta: "Texto en inglés", espanol: b.texto, largo: b.tipo !== "subtitulo" }] }
+    }
+  })
 }
