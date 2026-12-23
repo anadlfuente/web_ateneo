@@ -29,8 +29,8 @@ export function PrivacyPolicy() {
           </li>
           <li>
             <strong className={labelStyle}>Correo electrónico:</strong>{" "}
-            <a href="mailto:ateneomusicalmieres@gmail.com" className={linkStyle}>
-              ateneomusicalmieres@gmail.com
+            <a href="mailto:ateneomusicaldemieres@gmail.com" className={linkStyle}>
+              ateneomusicaldemieres@gmail.com
             </a>
           </li>
         </ul>
@@ -160,7 +160,10 @@ export function PrivacyPolicy() {
         </p>
         <ul className="list-disc space-y-1 pl-6">
           <li>
-            <strong className={labelStyle}>Alojamiento web y correo electrónico:</strong> DonDominio
+            <strong className={labelStyle}>Alojamiento web:</strong> Hostinger International Ltd. (Larnaca, Chipre, Unión Europea).
+          </li>
+                    <li>
+            <strong className={labelStyle}>Correo electrónico:</strong> Google LLC (Gmail).
           </li>
           <li>
             <strong className={labelStyle}>Analítica web:</strong> Google LLC (Google Analytics).{" "}
@@ -203,8 +206,8 @@ export function PrivacyPolicy() {
         </ul>
         <p>
           Para ejercerlos, puede escribir a{" "}
-          <a href="mailto:ateneomusicalmieres@gmail.com" className={linkStyle}>
-            ateneomusicalmieres@gmail.com
+          <a href="mailto:ateneomusicaldemieres@gmail.com" className={linkStyle}>
+            ateneomusicaldemieres@gmail.com
           </a>{" "}
           o enviar un escrito a la dirección postal indicada, indicando el derecho que desea ejercer
           y adjuntando una copia de un documento que acredite su identidad.

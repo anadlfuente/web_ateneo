@@ -17,10 +17,12 @@ node_modules
 # Backend PHP
 api/vendor/
 api/config.php
+config.php
 
 # Web estática generada
 out/
 
 # Calendario: contraseña del hosting e imágenes subidas
+api/eventos-config_hostinger.php
 api/eventos-config.php
 uploads/

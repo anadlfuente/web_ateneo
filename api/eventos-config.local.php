@@ -10,8 +10,10 @@ return [
 
     'cors_origins' => ['http://localhost:3000'],
 
+    // Dirección de la web (para enlaces completos en el mapa del sitio y al compartir)
+    'site_url' => 'http://localhost:8000',
     'admin_user'          => 'ateneo',
-    'admin_password_hash' => '',
+    'admin_password_hash' => '$2y$12$zmMNg2o30HKRNW2jflvrF.fJ6shP0sagGl5OpEiEO1nUZSuxdoWc.',
 
     'uploads_dir' => __DIR__ . '/../uploads/eventos',
     'uploads_url' => 'http://localhost:8000/uploads/eventos',

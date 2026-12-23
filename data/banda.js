@@ -37,7 +37,7 @@ export const banda = {
       alt: "Bandera del Ateneo Musical de Mieres",
       parrafos: [
         "La **Banda Sinfónica** no solo fue la primera agrupación del Ateneo Musical de Mieres, sino también el motor que impulsó el nacimiento del resto de proyectos de la asociación.",
-        "Con el paso de los años fueron incorporándose nuevas formaciones como la **Coral Cantares**, la **New Charanga Paentamala**, **Claxon Boys** y distintos grupos de cámara, compartiendo músicos, recursos e incluso proyectos artísticos.",
+        "Con el paso de los años fueron incorporándose nuevas formaciones como la **Coral Cantares**, la **Charanga New Paentamala**, **Claxon Boys** y distintos grupos de cámara, compartiendo músicos, recursos e incluso proyectos artísticos.",
         "Este modelo de colaboración ha permitido crear un auténtico **ecosistema musical**, en el que numerosos intérpretes participan simultáneamente en varias agrupaciones.",
       ],
     },
@@ -108,13 +108,13 @@ export const banda = {
     },
 
     {
-      titulo: "Villafranca de los Caballeros",
+      titulo: "Gira por tierras toledanas",
       flotante: true,
-      imagen: "/historia/villafranca.jpg", // ← añade esta foto
+      imagen: "/galeria-section/2026-05-01-santa-cruz-de-la-zarza/001.webp", // ← añade esta foto
       alt: "La Banda Sinfónica del Ateneo Musical de Mieres en Villafranca de los Caballeros",
       parrafos: [
-        "En 2026, la banda volvió a salir de Asturias para participar en un encuentro musical en **Villafranca de los Caballeros** (Toledo).",
-        "Este viaje reafirmó el compromiso del Ateneo Musical con los intercambios culturales y permitió seguir estrechando relaciones con otras bandas españolas, compartiendo repertorio, experiencias y formas de entender la música de banda.",
+        "En 2026, la banda volvió a salir de Asturias para una pequeña gira por tierras toledanas. El 1 de mayo actuó en **Santa Cruz de la Zarza** y, al día siguiente, participó en un encuentro musical en **Villafranca de los Caballeros**: dos conciertos en dos días que llevaron la música del Ateneo a nuevos públicos.",
+        "Este viaje reafirmó el compromiso del Ateneo Musical con los intercambios culturales y permitió seguir estrechando lazos con otras bandas españolas, compartiendo repertorio, experiencias y formas de entender la música de banda.",
       ],
     },
     {
@@ -129,20 +129,5 @@ export const banda = {
         "Hoy, la Banda Sinfónica continúa escribiendo su historia concierto tras concierto. Lo que comenzó como **el sueño compartido de un grupo de músicos se ha transformado en una realidad consolidada**, reconocida dentro y fuera de Asturias, y con un futuro lleno de nuevos retos, nuevos escenarios y nuevos proyectos que seguirán llevando el nombre del Ateneo Musical de Mieres allí donde la música tenga cabida.",
       ],
     },
-  ],
-
-  organigrama: [
-    { nombre: "Clarinetes", miembros: ["Nacho Fernández López (Concertino)", "Aaron Mompó López", "Alicia Martínez Gutiérrez", "Alma Suárez","Carlos Álvarez Vázquez","Carlos García Rodríguez","Corona Morató Cecchini","Daniela Boto López","Graciela Pozo","Héctor Gil Ortiz","Iñaki de Barutell García","Pablo García González","Pablo Laviana","Paula García Valles","Pilar Sierra García","Sergio Moro Cueva","Soraya Álvarez Ferreras","Gerardo Rodríguez Suárez"] },
-    { nombre: "Flautas", miembros: ["Alba Díaz de Anda", "Alba Fernández Antomil", "Ana de la Fuente","Carmen","Chus Fernández","Miriam González Rodríguez","Mónica","Nora Fariz Muñoz","Pablo Paniagua Álvarez","Simón Garnacho Escayo"] },
-    { nombre: "Oboes", miembros: ["Clara Suárez Díaz", "Lucia del Casar Cabal"] },
-    { nombre: "Saxofones", miembros: ["Ismael Fernández Arboleya","Jesús Martínez Barrial","José María Castillo Rojo","Lola Villa Suárez","Marta Carro Amigo","Pablo Jiménez Nogales","Siria González","Carmen Loriente Medina","Juanjo Ceñal Moral","Pablo Rodríguez"] },
-    { nombre: "Trompas", miembros: ["Beatriz Martínez Pardo", "Juan Cecchini Neketan","Yelitza J Piniella Grillet"] },
-    { nombre: "Trompetas", miembros: ["Diego García Jiménez", "Juan Neira","Laura López Quesada","Mara Moreno Ramos","Marcos Soto Díaz","Mateo Velasco Fernández","Pelayo Herrero Antolín"] },
-    { nombre: "Trombones", miembros: ["Marcos Malnero", "Mateo Valdés","Pedro T."] },
-    { nombre: "Fagots", miembros: ["Karly Esteban"] },
-    { nombre: "Bombardinos y Tubas", miembros: ["Alicia Gutiérrez Rico","Anna J Piniella Grillet", "Pedro Blanco Rodríguez","Boniel Llaneza Carrio","Julián Oliver López"] },
-    { nombre: "Violonchelos y Contrabajo", miembros: ["David García Cueto", "Valeria Pérez","Marco Pérez"] },
-    { nombre: "Percusión", miembros: ["Clara Sampietro Rafel", "Jose Ramón Vidal","Jaime Montaño Domínguez","Sergio Costa Pesquera","Miriam Casanova Benavent"] },
-    { nombre: "Piano", miembros: ["Hugo Álvarez Llanero"] },
   ],
 }

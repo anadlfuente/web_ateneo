@@ -9,7 +9,7 @@ export function LegalNotice() {
           Este sitio web (en adelante, «el sitio web») es titularidad del Ateneo Musical de Mieres, 
           asociación de carácter cultural. En cumplimiento de lo establecido en la Ley 34/2002, de 11 de julio, 
           de Servicios de la Sociedad de la Información y el Comercio Electrónico (LSSICE), se informa a todos 
-          los usuarios es titularidad de:
+          los usuarios de que el sitio web es titularidad de:
         </p>
         <ul className="list-disc space-y-1 pl-6">
           <li><strong className="text-foreground">Titular:</strong> ATENEO MUSICAL DE MIERES</li>
@@ -17,8 +17,8 @@ export function LegalNotice() {
           <li><strong className="text-foreground">Domicilio:</strong> Lugar Avellanedo 37N. 33618, Mieres (Asturias). España.</li>
           <li>
             <strong className="text-foreground">Correo electrónico:</strong>{" "}
-            <a href="mailto:ateneomusicalmieres@gmail.com" className="font-medium text-foreground underline underline-offset-2 hover:text-primary">
-              ateneomusicalmieres@gmail.com
+            <a href="mailto:ateneomusicaldemieres@gmail.com" className="font-medium text-foreground underline underline-offset-2 hover:text-primary">
+              ateneomusicaldemieres@gmail.com
             </a>
           </li>
           <li><strong className="text-foreground">Teléfono:</strong> 681188519</li>

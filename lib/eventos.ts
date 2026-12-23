@@ -1,13 +1,15 @@
 // Datos y utilidades de eventos, compartidos por la portada,
 // la página del calendario y la página de cada evento.
 
+import { urlArchivo } from "@/lib/noticias"
+
 export type AgrupacionId = "banda" | "coral" | "charanga" | "claxon" | "camara" | "ateneo"
 export type TipoId = "concierto" | "actuacion" | "ensayo" | "actividad"
 
 export interface Evento {
   id: number
   titulo: string
-  agrupacion: AgrupacionId
+  agrupacion: string
   tipo: TipoId
   fecha: string                // "2026-11-21"
   hora: string | null          // "20:00"
@@ -49,7 +51,7 @@ export const AGRUPACIONES: Record<AgrupacionId, {
     imagen: "/claxon/claxon_boys.jpg",
   },
   charanga: {
-    nombre: "New Charanga Paentamala",
+    nombre: "Charanga New Paentamala",
     badge: "bg-primary-blue text-white",
     chip: "bg-primary-blue/10 text-primary-blue-700 border-primary-blue",
     punto: "bg-primary-blue",
@@ -69,6 +71,16 @@ export const AGRUPACIONES: Record<AgrupacionId, {
     punto: "bg-primary-blue",
     imagen: "/logo_ateneo.png",
   },
+}
+
+// Logo pequeño de cada agrupación (agenda de la portada)
+export const LOGOS_AGRUPACION: Record<AgrupacionId, string> = {
+  banda: "/logos/logo_ateneo-no-bg.png",
+  coral: "/logos/coral_cantares_logo-no-bg.png",
+  charanga: "/logos/charanga_new_paentamala-no-bg.png",
+  claxon: "/logos/claxon_boys_logo-no-bg.png",
+  camara: "/logos/logo_ateneo-no-bg.png",
+  ateneo: "/logos/logo_ateneo-no-bg.png",
 }
 
 export const TIPOS: Record<TipoId, string> = {
@@ -135,6 +147,36 @@ export function infoAgrupacion(id: string) {
   return AGRUPACIONES[id as AgrupacionId] ?? AGRUPACIONES.ateneo
 }
 
+// Agrupaciones de un evento: "banda,coral" → ["banda", "coral"]
+// Si no hay ninguna válida, se considera un evento del Ateneo.
+export function agrupacionesEvento(ev: Evento): AgrupacionId[] {
+  // La API manda la lista completa en `agrupaciones`; `agrupacion` puede traer solo la primera
+  const ids = (ev.agrupaciones?.length ? ev.agrupaciones : (ev.agrupacion ?? "").split(","))
+    .map((a) => a.trim())
+    .filter((a): a is AgrupacionId => a in AGRUPACIONES)
+  return ids.length ? ids : ["ateneo"]
+}
+
+// Color de cada agrupación en la pelota del calendario pequeño
+const COLOR_PELOTA: Record<AgrupacionId, string> = {
+  banda: "var(--primary-blue)",
+  coral: "var(--accent-yellow)",
+  claxon: "var(--accent-green)",
+  charanga: "var(--primary-blue)",
+  camara: "var(--accent-green)",
+  ateneo: "var(--primary-blue)",
+}
+
+// Fondo de la pelota: un solo color, o la pelota dividida en partes iguales
+// (2 agrupaciones → mitades, 3 → tercios...)
+export function fondoPelota(ids: AgrupacionId[]) {
+  const colores = ids.map((id) => COLOR_PELOTA[id])
+  if (colores.length === 1) return colores[0]
+  const parte = 100 / colores.length
+  const tramos = colores.map((c, i) => `${c} ${i * parte}% ${(i + 1) * parte}%`)
+  return `conic-gradient(${tramos.join(", ")})`
+}
+
 // Corrige rutas mal escritas: "public/poster/x.jpg" o "poster/x.jpg" → "/poster/x.jpg"
 // Las direcciones completas (https://...) se dejan tal cual.
 export function rutaImagen(ruta: string | null | undefined): string | null {
@@ -143,12 +185,12 @@ export function rutaImagen(ruta: string | null | undefined): string | null {
   if (/^https?:\/\//.test(r)) return r
   r = r.replace(/^\/?public\//, "/")
   if (!r.startsWith("/")) r = "/" + r
-  return r
+  return urlArchivo(r)   // los carteles subidos desde el panel, en local, están en el servidor PHP
 }
 
 // Imagen del evento, o la de su agrupación si no tiene cartel
 export function imagenEvento(ev: Evento) {
-  return rutaImagen(ev.imagen) ?? rutaImagen(infoAgrupacion(ev.agrupacion).imagen) ?? ""
+  return rutaImagen(ev.imagen) ?? rutaImagen(AGRUPACIONES[agrupacionesEvento(ev)[0]].imagen) ?? ""
 }
 
 // Enlace a Google Maps: el que se haya pegado en el panel,
@@ -157,4 +199,40 @@ export function urlMaps(ev: Evento) {
   if (ev.enlace_maps) return ev.enlace_maps
   if (!ev.lugar) return null
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.lugar + ", Mieres")}`
+}
+
+// Duración que se supone a un evento con hora (Google Calendar necesita una hora de fin)
+const DURACION_HORAS = 2
+
+// Enlace que abre Google Calendar con el evento ya relleno.
+// Sin hora → evento de día completo. Con hora → dura DURACION_HORAS.
+export function urlGoogleCalendar(ev: Evento) {
+  const [a, m, d] = ev.fecha.split("-").map(Number)
+  const dos = (n: number) => String(n).padStart(2, "0")
+  // Fecha → "20261121" o "20261121T200000"
+  const compacta = (f: Date, conHora: boolean) =>
+    `${f.getFullYear()}${dos(f.getMonth() + 1)}${dos(f.getDate())}` +
+    (conHora ? `T${dos(f.getHours())}${dos(f.getMinutes())}00` : "")
+
+  let dates: string
+  if (ev.hora) {
+    const [h, min] = ev.hora.split(":").map(Number)
+    const inicio = new Date(a, m - 1, d, h, min)
+    const fin = new Date(inicio.getTime() + DURACION_HORAS * 60 * 60 * 1000)
+    dates = `${compacta(inicio, true)}/${compacta(fin, true)}`
+  } else {
+    dates = `${compacta(new Date(a, m - 1, d), false)}/${compacta(new Date(a, m - 1, d + 1), false)}`
+  }
+
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: ev.titulo,
+    dates,
+    ctz: "Europe/Madrid",
+  })
+  if (ev.lugar) params.set("location", `${ev.lugar}, Mieres`)
+  if (typeof window !== "undefined") {
+    params.set("details", `Más información: ${window.location.origin}/evento?id=${ev.id}`)
+  }
+  return `https://calendar.google.com/calendar/render?${params}`
 }

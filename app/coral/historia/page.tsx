@@ -1,158 +1,63 @@
-import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
-import Organigram  from "@/components/organigram-section"
-import { RedesFlotante } from "@/components/redes-flotante"
+// Coral Cantares · Historia (de momento, en construcción).
+// El banner, las pestañas y la llamada final están en app/coral/layout.tsx.
+
 import type { Metadata } from "next"
+import BloqueHistoria from "@/components/text-design"
+import TextoRico from "@/components/text-bold"
+import { coral } from "@/data/coral.js"
+import { fondoSeccion } from "@/lib/fondos"
+import Link from "next/link"
 
 export const metadata: Metadata = {
-  title: "Coral Cantares",
-}
+  title: 'Coral Cantares | Ateneo Musical de Mieres',
+  description: 'Historia de la Coral Cantares, coro a cuatro voces del Ateneo Musical de Mieres nacido en 2022 y dirigido por Miguel Quintana. Ensayos los lunes.',
+  alternates: { canonical: '/coral/historia/' },
+};
 
-export const seccionesCoral = [
-  {
-    nombre: "Sopranos",
-    miembros: [
-      "Ana Pérez",
-      "Laura Fernández",
-      "Marta García",
-    ],
-  },
-  {
-    nombre: "Mezzosopranos",
-    miembros: [
-      "Lucía Rodríguez",
-      "Elena Martínez",
-    ],
-  },
-  {
-    nombre: "Contraltos",
-    miembros: [
-      "Sofía Alonso",
-      "María López",
-    ],
-  },
-  {
-    nombre: "Tenores",
-    miembros: [
-      "Juan López",
-      "Carlos Pérez",
-    ],
-  },
-  {
-    nombre: "Bajos",
-    miembros: [
-      "Miguel Sánchez",
-    ],
-  },
-]
+const HREF_UNIRSE = "/contacto?asunto=coral#contacto"
 
-export default function CoralPage() {
+export default function CoralHistoriaPage() {
   return (
-    <main className="min-h-screen">
-      <Header />
+    <>
+      {/* Introducción + invitación a unirse */}
+      <section className="home-section">
+        <div className="home-container grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto_20rem] lg:items-start">
+          <div className="max-w-[68ch] space-y-5 text-base leading-relaxed text-foreground md:text-lg [&>p:first-child]:text-xl [&>p:first-child]:font-medium">
+            {coral.introduccion.map((p, i) => (
+              <p key={i}>
+                <TextoRico texto={p} />
+              </p>
+            ))}
+          </div>
 
-      {/* Banner */}
-      <section className="relative h-[60vh] w-full">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/banner.jpg')" }}
-        />
-        <div className="absolute inset-0 bg-black/50" />
-
-        <div className="relative z-10 h-full flex items-center justify-center">
-          <h1 className="text-white text-5xl md:text-7xl font-serif">
-            Coral Cantares
-          </h1>
+          <img
+            src={coral.logo.imagen}
+            alt={coral.logo.alt}
+            className="mx-auto w-28 lg:w-60 lg:self-center"
+          />
+          <aside aria-labelledby="unirse-titulo" className="home-card order-first p-6 lg:order-none">
+            <h2 id="unirse-titulo" className="mb-3 text-xl!">
+              ¿Te gusta cantar?
+            </h2>
+            <p className="mb-5">
+              La Coral Cantares está abierta a nuevas voces. Si te apetece formar parte de ella,
+              puedes escribir a través del formulario de contacto.
+            </p>
+            <Link href={HREF_UNIRSE} className="cta-primary w-full">
+              Quiero unirme a la coral
+            </Link>
+          </aside>
         </div>
       </section>
-      {/* Contenido */}
-      <section className="max-w-6xl mx-auto px-6 py-24 space-y-32">
 
-        {/* Bloque 1 */}
-        <div className="grid md:grid-cols-2 gap-16 items-center">
-
-          {/* Imagen */}
-          <div className="overflow-hidden rounded-2xl shadow-xl">
-            <img
-              src="/historia/first_concert.jpg"
-              alt="Historia Ateneo"
-              className="w-full h-[300px] object-cover"
-            />
+      {/* Bloques de historia, con fondos alternos */}
+      {coral.bloques.map((bloque, i) => (
+        <section key={bloque.titulo} className={fondoSeccion(i)}>
+          <div className="home-container">
+            <BloqueHistoria {...bloque} invertido={i % 2 === 1} />
           </div>
-
-          {/* Texto */}
-          <div>
-            <h2 className="text-3xl font-serif mb-6">
-              Los comienzos
-            </h2>
-
-            <p className="text-lg leading-relaxed text-muted-foreground text-justify">
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam a nisl eget libero pharetra lobortis ut quis libero. Vivamus lacus ligula, placerat at tristique eget, 
-              pharetra volutpat elit. Pellentesque sollicitudin ex tortor, vel pharetra felis vestibulum sed. Mauris interdum imperdiet ante. Curabitur a diam scelerisque, ultricies tellus ac, fermentum libero. Aliquam at tortor vehicula, ullamcorper enim non, consectetur sapien. Praesent feugiat tincidunt tortor, ullamcorper interdum metus ultricies quis. Etiam a ligula nec leo tincidunt ornare. Suspendisse eu sem at augue aliquam euismod. Suspendisse porta accumsan nisi, quis sodales magna finibus nec. Aliquam erat volutpat. Mauris congue eros turpis, sit amet rhoncus augue lacinia at. Proin magna lacus, feugiat in pellentesque a, posuere eu nisi. Phasellus eu ultricies elit.
-            </p>
-          </div>
-        </div>
-
-        {/* Bloque 2 */}
-        <div className="grid md:grid-cols-2 gap-16 items-center">
-
-          {/* Texto */}
-          <div>
-            <h2 className="text-3xl font-serif mb-6">
-              Creciendo juntos
-            </h2>
-
-            <p className="text-lg leading-relaxed text-muted-foreground text-justify">
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam a nisl eget libero pharetra lobortis ut quis libero. Vivamus lacus ligula, placerat at tristique eget, 
-              pharetra volutpat elit. Pellentesque sollicitudin ex tortor, vel pharetra felis vestibulum sed. Mauris interdum imperdiet ante. Curabitur a diam scelerisque, ultricies tellus ac, fermentum libero. Aliquam at tortor vehicula, ullamcorper enim non, consectetur sapien. Praesent feugiat tincidunt tortor, ullamcorper interdum metus ultricies quis. Etiam a ligula nec leo tincidunt ornare. Suspendisse eu sem at augue aliquam euismod. Suspendisse porta accumsan nisi, quis sodales magna finibus nec. Aliquam erat volutpat. Mauris congue eros turpis, sit amet rhoncus augue lacinia at. Proin magna lacus, feugiat in pellentesque a, posuere eu nisi. Phasellus eu ultricies elit.
-            </p>
-          </div>
-
-          {/* Imagen */}
-          <div className="overflow-hidden rounded-2xl shadow-xl max-w-lg md:max-w-2xl lg:max-w-2xl mx-auto">
-            <img
-              src="/historia/BanderaAteneo.JPG"
-              alt="Historia Ateneo"
-              className="w-full h-[450px] block"
-            />
-          </div>
-        </div>
-
-        {/* Bloque 3 */}
-        <div className="grid md:grid-cols-2 gap-16 items-center">
-
-          {/* Imagen */}
-          <div className="overflow-hidden rounded-3xl shadow-xl">
-            <img
-              src="/foto_family.JPG"
-              alt="Historia Ateneo"
-              className="w-full h-[300px] object-cover"
-            />
-          </div>
-
-          {/* Texto */}
-          <div>
-            <h2 className="text-4xl font-serif mb-6">
-              El Ateneo hoy
-            </h2>
-
-            <p className="text-lg leading-relaxed text-muted-foreground">
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam a nisl eget libero pharetra lobortis ut quis libero. Vivamus lacus ligula, placerat at tristique eget, 
-              pharetra volutpat elit. Pellentesque sollicitudin ex tortor, vel pharetra felis vestibulum sed. Mauris interdum imperdiet ante. Curabitur a diam scelerisque, ultricies tellus ac, fermentum libero. Aliquam at tortor vehicula, ullamcorper enim non, consectetur sapien. Praesent feugiat tincidunt tortor, ullamcorper interdum metus ultricies quis. Etiam a ligula nec leo tincidunt ornare. Suspendisse eu sem at augue aliquam euismod. Suspendisse porta accumsan nisi, quis sodales magna finibus nec. Aliquam erat volutpat. Mauris congue eros turpis, sit amet rhoncus augue lacinia at. Proin magna lacus, feugiat in pellentesque a, posuere eu nisi. Phasellus eu ultricies elit.
-            </p>
-          </div>
-        </div>
-      </section>
-      <section className="pb-10">
-              <div className="max-w-5xl mx-auto py-10">
-                  <Organigram
-                  titulo="Organigrama"
-                  secciones={seccionesCoral}
-              />
-              </div>
-            </section>
-      <RedesFlotante agrupacion="coral" />
-      <Footer />
-    </main>
+        </section>
+      ))}
+    </>
   )
 }

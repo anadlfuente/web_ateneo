@@ -7,13 +7,15 @@ import { PageHero } from "@/components/page-hero"
 import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
-import { ArrowLeft, Calendar, Clock, MapPin, Ticket, Navigation } from "lucide-react"
+import { ArrowLeft, Calendar, CalendarPlus, Clock, MapPin, Ticket, Navigation, X } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import {
-  type Evento, obtenerEventos, infoAgrupacion, fechaLarga, aISO, urlMaps, rutaImagen, TIPOS, imagenEvento,
+  type Evento, obtenerEventos, infoAgrupacion, agrupacionesEvento, fechaLarga, aISO, urlMaps, rutaImagen, TIPOS, imagenEvento, urlGoogleCalendar,
 } from "@/lib/eventos"
 import { RedesFlotante } from "@/components/redes-flotante"
+import { Dialog, DialogContent, DialogTitle, DialogTrigger, DialogClose } from "@/components/ui/dialog"
+import { MigasDePan } from "@/components/migas-de-pan"
 
 function DetalleEvento() {
   const id = Number(useSearchParams().get("id"))
@@ -72,13 +74,17 @@ function DetalleEvento() {
     )
   }
 
-  const agrupacion = infoAgrupacion(evento.agrupacion)
+  const agrupaciones = agrupacionesEvento(evento).map(infoAgrupacion)
   const cartel = rutaImagen(evento.imagen)
   const imagen = imagenEvento(evento)
   const mapa = urlMaps(evento)
   const yaPasado = evento.fecha < aISO(new Date())
 
   return (
+    <>
+      {/* Migas de pan */}
+      <MigasDePan items={[{ nombre: "Calendario", href: "/calendar" }, { nombre: evento.titulo }]} />
+
     <article className="max-w-5xl mx-auto px-6 py-16 md:py-20">
       <Link
         href="/calendar"
@@ -90,20 +96,45 @@ function DetalleEvento() {
       <div className={`grid gap-10 md:gap-14 ${imagen ? "md:grid-cols-[2fr_3fr]" : ""}`}>
         {/* Cartel, o foto de la agrupación si no hay cartel */}
         {cartel ? (
-          <a href={cartel} target="_blank" rel="noopener" className="block group">
-            <img
-              src={cartel}
-              alt={`Cartel de ${evento.titulo}`}
-              className="w-full rounded-2xl shadow-xl border border-border group-hover:shadow-2xl transition-shadow"
-            />
-            <span className="block text-center text-xs text-muted-foreground mt-2">
-              Ver cartel a tamaño completo
-            </span>
-          </a>
+          <Dialog>
+            {/* Al pulsar el cartel se abre en grande encima de la página */}
+            <DialogTrigger asChild>
+              <button type="button" className="block w-full group cursor-zoom-in">
+                <img
+                  src={cartel}
+                  alt={`Cartel de ${evento.titulo}`}
+                  className="w-full rounded-2xl shadow-xl border border-border group-hover:shadow-2xl transition-shadow"
+                />
+                <span className="block text-center text-xs text-muted-foreground mt-2">
+                  Ver cartel a tamaño completo
+                </span>
+              </button>
+            </DialogTrigger>
+
+            <DialogContent
+              showCloseButton={false}
+              aria-describedby={undefined}
+              className="p-0 border-0 bg-transparent shadow-none w-auto max-w-[95vw] sm:max-w-[95vw]"
+            >
+              {/* Título invisible: lo lee el lector de pantalla al abrir */}
+              <DialogTitle className="sr-only">Cartel de {evento.titulo}</DialogTitle>
+              <img
+                src={cartel}
+                alt={`Cartel de ${evento.titulo}`}
+                className="max-h-[90vh] max-w-[95vw] w-auto h-auto rounded-xl"
+              />
+              <DialogClose
+                aria-label="Cerrar"
+                className="absolute top-3 right-3 w-10 h-10 flex items-center justify-center rounded-full bg-white text-foreground shadow-lg hover:bg-primary-blue hover:text-white transition-colors"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </DialogClose>
+            </DialogContent>
+          </Dialog>
         ) : imagen ? (
           <img
             src={imagen}
-            alt={agrupacion.nombre}
+            alt={agrupaciones.map((a) => a.nombre).join(", ")}
             className="w-full rounded-2xl shadow-xl border border-border"
           />
         ) : null}
@@ -111,12 +142,9 @@ function DetalleEvento() {
         {/* Información */}
         <div className={cartel ? "" : "max-w-3xl"}>
           <div className="flex flex-wrap items-center gap-2 mb-4">
-            {evento.agrupaciones.map((a) => (
-              <span
-                key={a}
-                className={`px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider ${infoAgrupacion(a).badge}`}
-              >
-                {infoAgrupacion(a).nombre}
+            {agrupaciones.map((info) => (
+              <span key={info.nombre} className={`px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider ${info.badge}`}>
+                {info.nombre}
               </span>
             ))}
             <span className="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-muted text-muted-foreground">
@@ -182,6 +210,17 @@ function DetalleEvento() {
                 </div>
               </div>
             )}
+
+            {/* Entrada libre (solo si no hay enlace de entradas) */}
+            {!evento.enlace_entradas && evento.tipo !== "ensayo" && (
+              <div className="flex items-start gap-3">
+                <Ticket className="w-5 h-5 mt-0.5 text-primary-blue flex-shrink-0" aria-hidden="true" />
+                <div>
+                  <dt className="sr-only">Entrada</dt>
+                  <dd>Entrada libre hasta completar aforo</dd>
+                </div>
+              </div>
+            )}
           </dl>
 
           {/* Descripción */}
@@ -193,20 +232,33 @@ function DetalleEvento() {
             </div>
           )}
 
-          {/* Entradas (solo si hay enlace y el evento no ha pasado) */}
-          {evento.enlace_entradas && !yaPasado && (
-            <a
-              href={evento.enlace_entradas}
-              target="_blank"
-              rel="noopener"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary-blue text-white font-semibold hover:bg-primary-blue/90 transition-colors"
-            >
-              <Ticket className="w-5 h-5" /> Comprar entradas
-            </a>
+          {/* Botones: entradas y añadir al calendario (solo si el evento no ha pasado) */}
+          {!yaPasado && (
+            <div className="flex flex-col items-start gap-3">
+              {evento.enlace_entradas && (
+                <a
+                  href={evento.enlace_entradas}
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary-blue text-white font-semibold hover:bg-primary-blue/90 transition-colors"
+                >
+                  <Ticket className="w-5 h-5" aria-hidden="true" /> Comprar entradas
+                </a>
+              )}
+              <a
+                href={urlGoogleCalendar(evento)}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-foreground/20 text-sm font-medium hover:bg-primary-blue hover:border-primary-blue hover:text-black transition-colors"
+              >
+                <CalendarPlus className="w-4 h-4" aria-hidden="true" /> Añadir a Google Calendar
+              </a>
+            </div>
           )}
         </div>
       </div>
     </article>
+    </>
   )
 }
 
@@ -217,7 +269,7 @@ export default function EventoPage() {
 
       {/* Banner */}
       <PageHero imagen="/banner_2.png" altoMinimo="min-h-[40vh]">
-        <p className="text-white text-5xl md:text-7xl font-serif">Calendario</p>
+        <h1 className="text-white">Calendario</h1>
       </PageHero>
 
       {/* Suspense es necesario para que la página se pueda exportar como estática */}

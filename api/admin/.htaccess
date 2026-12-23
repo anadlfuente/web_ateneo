@@ -1,0 +1,4 @@
+# Los archivos que empiezan por guion bajo son código común: solo los usa el propio PHP
+<FilesMatch "^_">
+  Require all denied
+</FilesMatch>

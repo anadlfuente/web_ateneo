@@ -18,6 +18,8 @@ import {
   type Evento,
   type FotoConEvento,
 } from "@/components/galeria/tipos"
+import { MigasDePan } from "@/components/migas-de-pan"
+import Link from "next/link"
 
 // De dónde se lee el listado. Cuando exista el PHP, cambiar por "/api/galeria.php"
 const URL_LISTADO = "/galeria.json"
@@ -156,8 +158,17 @@ export default function GaleriaPage() {
 
       {/* Banner */}
       <PageHero imagen="/banner_2.png" altoMinimo="min-h-[40vh]">
-        <p className="font-serif text-5xl text-white md:text-7xl">Galería de Imágenes</p>
+        <h1 className="text-white">Galería de Imágenes</h1>
       </PageHero>
+
+      {/* Migas de pan */}
+          <MigasDePan
+        items={
+          eventoAbierto
+            ? [{ nombre: "Galería", onClick: cerrarEvento }, { nombre: eventoAbierto.titulo }]
+            : [{ nombre: "Galería" }]
+        }
+      />
 
       <main className="mx-auto max-w-6xl px-4 py-10">
         <div ref={inicioRef} className="scroll-mt-28" />

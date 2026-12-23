@@ -1,29 +1,33 @@
 import { Header } from "@/components/header"
 import { HeroSection } from "@/components/hero-section"
 import { GroupsSection } from "@/components/groups-section"
-import { CalendarSection } from "@/components/calendar-section"
-import { NewsSection } from "@/components/news-section"
-import { SponsorsSection } from "@/components/sponsors-section"
-import { JoinSection } from "@/components/join-section"
-import { ContactSection } from "@/components/contact-section"
-import { Footer } from "@/components/footer"
 import { VideosSection } from "@/components/youtube-section"
-import { RedesFlotante } from "@/components/redes-flotante"
+import { ParticipateSection } from "@/components/participate-section"
+import { HomeAgendaNewsSection } from "@/components/home-agenda-news-section"
+import { SponsorsSection } from "@/components/sponsors-section"
+import { ContactQuickSection } from "@/components/contact-quick-section"
+import { Footer } from "@/components/footer"
+import type { Metadata } from 'next';
 
+export const metadata: Metadata = {
+  title: 'Ateneo Musical de Mieres | Web Oficial',
+  description: 'Ateneo Musical de Mieres: Banda Sinfónica, Coral Cantares, Claxon Boys y Charanga New Paentamala. Conciertos, procesiones y fiestas en Asturias.',
+  alternates: { canonical: '/' },
+};
 export default function Home() {
   return (
-    <main className="min-h-screen">
+    <div className="site-frame">
       <Header />
-      <HeroSection />
-      <VideosSection />
-      <CalendarSection />
-      <GroupsSection />
-      <NewsSection />
-      <SponsorsSection />
-      <JoinSection />
-      <ContactSection />
-      <RedesFlotante />
+      <a href="#contenido" className="skip-link">Saltar al contenido</a>
+      <main id="contenido" className="min-h-screen">
+        <HeroSection />
+        <GroupsSection />
+        <VideosSection />
+        <ParticipateSection />
+        <HomeAgendaNewsSection />
+        <SponsorsSection />
+      </main>
       <Footer />
-    </main>
+    </div>
   )
 }
