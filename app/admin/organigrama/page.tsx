@@ -8,6 +8,7 @@ import { useEffect, useState, type FormEvent } from "react"
 import Link from "next/link"
 import { ArrowDown, ArrowLeft, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react"
 import { useSesionAdmin } from "@/components/admin/sesion-admin"
+import { useConfirmar } from "@/components/admin/confirmar"
 import { Campo, claseCampo, claseBotonPrincipal, claseBotonSecundario } from "@/components/admin/campos"
 import { FormularioMusico } from "@/components/admin/formulario-musico"
 import { ErrorAdmin } from "@/lib/admin"
@@ -94,6 +95,7 @@ function FormularioSeccion(props: {
 
 export default function AdminOrganigramaPage() {
   const { sesionCaducada } = useSesionAdmin()
+  const confirmar = useConfirmar()
   const [agrupacion, setAgrupacion] = useState<AgrupacionOrganigrama>("banda")
   const [secciones, setSecciones] = useState<SeccionAdmin[] | null>(null)
   const [edicion, setEdicion] = useState<Edicion>(null)
@@ -262,8 +264,8 @@ export default function AdminOrganigramaPage() {
                           <button
                             type="button"
                             disabled={ocupado}
-                            onClick={() => {
-                              if (window.confirm(`¿Borrar la sección «${s.nombre}»?`)) {
+                            onClick={async () => {
+                              if (await confirmar({ titulo: `¿Borrar la sección «${s.nombre}»?`, texto: "Está vacía, así que no se pierde ningún músico.", accion: "Borrar sección", peligro: true })) {
                                 ejecutar(() => borrarSeccionAdmin(s.id), `Sección «${s.nombre}» borrada.`, ["anadir-seccion"])
                               }
                             }}
@@ -355,8 +357,14 @@ export default function AdminOrganigramaPage() {
                             <button
                               type="button"
                               disabled={ocupado}
-                              onClick={() => {
-                                if (window.confirm(`¿Borrar a ${m.nombre} del organigrama? Si solo ha dejado la agrupación, puedes editarlo y desmarcar «Sale en la web».`)) {
+                              onClick={async () => {
+                                const si = await confirmar({
+                                  titulo: `¿Borrar a ${m.nombre} del organigrama?`,
+                                  texto: "Si solo ha dejado la agrupación, puedes editarlo y desmarcar «Sale en la web»: así no se pierden sus datos.",
+                                  accion: "Borrar",
+                                  peligro: true,
+                                })
+                                if (si) {
                                   ejecutar(() => borrarMusicoAdmin(m.id), `${m.nombre} borrado del organigrama.`, [`seccion-${s.id}-anadir`])
                                 }
                               }}

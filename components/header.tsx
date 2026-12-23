@@ -5,41 +5,12 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ChevronDown, Menu, X } from "lucide-react"
-import { FaFacebookF, FaInstagram, FaTiktok, FaXTwitter, FaYoutube } from "react-icons/fa6"
+import { useRedes } from "@/components/cms/redes"
+import { EnlaceWeb } from "@/components/cms/textos"
+import { useDocumento } from "@/lib/cms/cliente"
+import { CABECERA } from "@/lib/cms/documentos/global"
 
-const navigation = [
-  {
-    name: "Agrupaciones",
-    href: "/#agrupaciones",
-    submenu: [
-      { name: "Banda Sinfónica", href: "/banda/historia" },
-      { name: "Coral Cantares", href: "/coral/historia" },
-      { name: "Claxon Boys", href: "/claxon" },
-      { name: "Charanga New Paentamala", href: "/charanga" },
-      // { name: "Ver todas las agrupaciones", href: "/agrupaciones" },
-    ],
-  },
-  { name: "Calendario", href: "/calendar" },
-  { name: "Noticias", href: "/noticias" },
-  {
-    name: "Sobre nosotros",
-    href: "/historia",
-    submenu: [
-      { name: "Quiénes somos", href: "/historia" },
-      { name: "Galería", href: "/galeria" },
-      { name: "Transparencia", href: "/transparencia" },
-    ],
-  },
-  { name: "Contacto", href: "/contacto" },
-]
-
-const socialLinks = [
-  { name: "Instagram", href: "https://www.instagram.com/bandademieres/", Icon: FaInstagram },
-  { name: "Facebook", href: "https://www.facebook.com/Bandaateneomieres/", Icon: FaFacebookF },
-  { name: "YouTube", href: "https://www.youtube.com/channel/UCurQwXp65WecwlLX-keRS0g", Icon: FaYoutube },
-  { name: "X", href: "https://x.com/BandaMusMieres", Icon: FaXTwitter },
-  { name: "TikTok", href: "https://www.tiktok.com/@bandademieres", Icon: FaTiktok },
-] 
+// Menú, botones y redes: se editan en el panel (Contenido web › Toda la web).
 
 function currentPage(pathname: string, href: string) {
   const path = href.split(/[?#]/)[0]
@@ -50,6 +21,15 @@ export function Header() {
   const pathname = usePathname()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null)
+  const cabecera = useDocumento(CABECERA)
+  const socialLinks = useRedes()
+  const navigation = (cabecera.menu ?? []).map((item) => ({
+    name: item.nombre,
+    href: item.href || "/",
+    submenu: item.submenu?.length ? item.submenu.map((sub) => ({ name: sub.nombre, href: sub.href || "/" })) : undefined,
+  }))
+  const principal = cabecera.botonPrincipal
+  const secundario = cabecera.botonSecundario?.visible && cabecera.botonSecundario.texto ? cabecera.botonSecundario : null
 
   useEffect(() => {
     if (!mobileMenuOpen && activeDropdown === null) return
@@ -73,7 +53,7 @@ export function Header() {
   const renderNav = (mobile = false) => (
     <ul className={mobile ? "space-y-1" : "flex items-center gap-5"}>
       {navigation.map((item) => {
-        const isActive = item.href === "/#agrupaciones" ? false : currentPage(pathname, item.href)
+        const isActive = item.href.includes("#") ? false : currentPage(pathname, item.href)
         const isOpen = activeDropdown === item.name
         return (
           <li key={item.name} className={mobile ? "border-b border-primary-blue/30" : "relative"}>
@@ -154,7 +134,7 @@ export function Header() {
           <Link href="/" aria-label="Ateneo Musical de Mieres, inicio" aria-current={currentPage(pathname, "/") ? "page" : undefined} className="flex min-w-0 shrink items-center gap-2 xl:gap-3">
             <Image src="/logos/logo_ateneo_sin_texto-no-bg.png" alt="" width={44} height={44} className="h-9 w-9 shrink-0 object-contain xl:h-10 xl:w-10" priority />
             <span className="min-w-0 max-w-[8rem] font-[family-name:var(--font-dm-serif-display)] text-sm font-normal leading-tight sm:max-w-none sm:text-sm xl:text-lg">
-              Ateneo Musical de Mieres
+              {cabecera.marca}
             </span>
           </Link>
 
@@ -163,12 +143,12 @@ export function Header() {
           </nav>
 
           <div className="ml-auto hidden items-center gap-2 xl:flex">
-            <Link href="/contacto?asunto=contratar" aria-current={currentPage(pathname, "/contacto") ? "page" : undefined} data-cta="contratanos" data-cta-location="cabecera" className="cta-primary header-cta">Contáctanos</Link>
-            <Link href="/join" aria-current={currentPage(pathname, "/join") ? "page" : undefined} data-cta="hazte-socio" data-cta-location="cabecera" className="cta-secondary header-cta">Hazte socio</Link>
+            {principal?.texto && <EnlaceWeb href={principal.href} data-cta="contratanos" data-cta-location="cabecera" className="cta-primary header-cta">{principal.texto}</EnlaceWeb>}
+            {secundario && <EnlaceWeb href={secundario.href} data-cta="hazte-socio" data-cta-location="cabecera" className="cta-secondary header-cta">{secundario.texto}</EnlaceWeb>}
           </div>
 
           <div className="ml-auto flex shrink-0 items-center gap-1 xl:hidden">
-            <Link href="/contacto?asunto=contratar" aria-current={currentPage(pathname, "/contacto") ? "page" : undefined} data-cta="contratanos" data-cta-location="cabecera" className="cta-primary header-cta">Contáctanos</Link>
+            {principal?.texto && <EnlaceWeb href={principal.href} data-cta="contratanos" data-cta-location="cabecera" className="cta-primary header-cta">{principal.texto}</EnlaceWeb>}
           </div>
         </div>
       </div>
@@ -187,24 +167,26 @@ export function Header() {
           />
           <div className="mobile-nav-drawer absolute inset-y-0 left-0 w-[min(88vw,22rem)] overflow-y-auto border-r border-blue-border px-5 py-6">
             <nav aria-label="Navegación principal móvil">{renderNav(true)}</nav>
-            <Link
-              href="/join"
-              aria-current={currentPage(pathname, "/join") ? "page" : undefined}
-              data-cta="hazte-socio"
-              data-cta-location="cabecera"
-              onClick={() => setMobileMenuOpen(false)}
-              className="cta-secondary mt-4 w-full"
-            >
-              Hazte socio
-            </Link>
+            {secundario && (
+              <Link
+                href={secundario.href || "/"}
+                aria-current={currentPage(pathname, secundario.href) ? "page" : undefined}
+                data-cta="hazte-socio"
+                data-cta-location="cabecera"
+                onClick={() => setMobileMenuOpen(false)}
+                className="cta-secondary mt-4 w-full"
+              >
+                {secundario.texto}
+              </Link>
+            )}
             <nav aria-label="Redes sociales" className="mt-6 flex flex-wrap items-center gap-2 border-t border-blue-border pt-4">
-              {socialLinks.map(({ name, href, Icon }) => (
+              {socialLinks.map(({ nombre, href, Icon }) => (
                 <a
-                  key={name}
+                  key={`${nombre}-${href}`}
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={name}
+                  aria-label={`${nombre} (se abre en una pestaña nueva)`}
                   className="header-social-link flex h-11 w-11 items-center justify-center rounded-md focus-visible:outline"
                 >
                   <Icon className="h-6 w-6" aria-hidden="true" />

@@ -19,8 +19,8 @@ exigirMetodo('POST');
 exigirSesion();
 exigirCsrf();
 
-// Carpeta de destino: fotos de noticias o carteles de eventos
-$destino = in_array($_POST['destino'] ?? '', ['noticias', 'eventos'], true) ? $_POST['destino'] : 'noticias';
+// Carpeta de destino: fotos de noticias, carteles de eventos o fotos de la web (panel de contenidos)
+$destino = in_array($_POST['destino'] ?? '', ['noticias', 'eventos', 'web'], true) ? $_POST['destino'] : 'noticias';
 
 if (!function_exists('imagecreatetruecolor')) {
     responder(500, ['error' => 'El servidor no puede procesar fotos (falta la extensión GD de PHP).']);

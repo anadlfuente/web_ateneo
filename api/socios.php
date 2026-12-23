@@ -1,5 +1,7 @@
 <?php
 require __DIR__ . '/vendor/autoload.php';
+require __DIR__ . '/acuse.php';
+require __DIR__ . '/_formularios.php'; // campos editables desde el panel
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
@@ -66,6 +68,12 @@ if ($telefono !== '' && !preg_match('/^[0-9 +()\-]{6,20}$/', $telefono)) {
     responder(422, ['ok' => false, 'error' => 'El teléfono no es válido.']);
 }
 
+// Campos añadidos en el panel (Formularios › Formulario de Hazte socio)
+$camposExtra = formularioCamposExtra(formularioGuardado('formulario/socios'), $datos['extra'] ?? []);
+if ($camposExtra['error'] !== null) {
+    responder(422, ['ok' => false, 'error' => $camposExtra['error']]);
+}
+
 $nombreCompleto = "$nombre $apellidos";
 
 // 6. ENVIAR EL CORREO AL ATENEO
@@ -103,10 +111,15 @@ try {
         "Apellidos: $apellidos\n" .
         "Email: $email\n" .
         "Teléfono: " . ($telefono !== '' ? $telefono : '(no indicado)') . "\n\n" .
+        ($camposExtra['lineas'] ? implode("\n", $camposExtra['lineas']) . "\n\n" : '') .
         "La persona ha aceptado la política de privacidad.\n" .
         "Fecha de la solicitud: " . date('d/m/Y H:i') . "\n";
 
     $mail->send();
+
+    // Acuse de recibo a quien ha pedido el alta (si falla, no afecta al envío)
+    enviarAcuse($config, $email, $nombre, 'socio');
+
     responder(200, ['ok' => true]);
 
 } catch (Exception $e) {

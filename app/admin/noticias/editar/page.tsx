@@ -8,10 +8,11 @@
 // recuperan solos al volver a entrar.
 
 import { Suspense, useEffect, useRef, useState } from "react"
-import { useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { ArrowLeft, Eye, EyeOff } from "lucide-react"
 import { useSesionAdmin } from "@/components/admin/sesion-admin"
+import { useConfirmar } from "@/components/admin/confirmar"
 import { Campo, claseCampo, claseBotonPrincipal, claseBotonSecundario } from "@/components/admin/campos"
 import { CampoFoto } from "@/components/admin/campo-foto"
 import { EditorBloques } from "@/components/admin/editor-bloques"
@@ -57,6 +58,8 @@ const claveCopia = (id?: number) => `ateneo-noticia-sin-guardar-${id ?? "nueva"}
 function Editor() {
   const idParam = Number(useSearchParams().get("id")) || undefined
   const { sesionCaducada } = useSesionAdmin()
+  const confirmar = useConfirmar()
+  const router = useRouter()
 
   const [noticia, setNoticia] = useState<NoticiaAdmin | null>(idParam ? null : { ...NOTICIA_VACIA, fecha: hoy() })
   const [estado, setEstado] = useState<"cargando" | "listo" | "no-existe" | "error">(idParam ? "cargando" : "listo")
@@ -132,6 +135,16 @@ function Editor() {
 
   async function guardar(publicado: boolean) {
     if (!noticia) return
+    // Todo lo que cambia la web pública se confirma antes (un borrador nuevo no)
+    if (publicado || noticia.publicado) {
+      const peticion =
+        publicado && noticia.publicado
+          ? { titulo: "¿Guardar los cambios?", texto: "Se verán en la web en cuanto se guarden.", accion: "Guardar cambios" }
+          : publicado
+            ? { titulo: "¿Publicar la noticia?", texto: "Aparecerá en la web ahora mismo.", accion: "Publicar" }
+            : { titulo: "¿Pasar a borrador?", texto: "La noticia dejará de verse en la web hasta que vuelvas a publicarla.", accion: "Pasar a borrador", peligro: true }
+      if (!(await confirmar(peticion))) return
+    }
     setGuardando(true)
     setErrores({})
     setMensajeError("")
@@ -197,8 +210,14 @@ function Editor() {
     <>
       <Link
         href="/admin/noticias/"
-        onClick={(ev) => {
-          if (sucio && !window.confirm("Hay cambios sin guardar. ¿Salir igualmente?")) ev.preventDefault()
+        onClick={async (ev) => {
+          if (!sucio) return
+          ev.preventDefault()
+          const salir = await confirmar({ titulo: "¿Salir sin guardar?", texto: "Los cambios que no has guardado se perderán.", accion: "Salir sin guardar", cancelar: "Seguir editando", peligro: true })
+          if (salir) {
+            setSucio(false)
+            router.push("/admin/noticias/")
+          }
         }}
         className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline"
       >

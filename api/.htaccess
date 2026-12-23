@@ -1,3 +1,7 @@
 <FilesMatch "^(eventos-config|eventos-config\.local|eventos-db)\.php$">
   Require all denied
 </FilesMatch>
+# Código común de la API (empieza por guion bajo): solo lo usa el propio PHP
+<FilesMatch "^_">
+  Require all denied
+</FilesMatch>

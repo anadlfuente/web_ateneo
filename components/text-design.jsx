@@ -70,7 +70,7 @@ export default function BloqueHistoria(props) {
             alt={alt}
             loading="lazy"
             onLoad={leerProporcion}
-            className={`block mx-auto mb-8 h-auto rounded-2xl shadow-xl md:mb-6 md:max-w-[50%] ${
+            className={`block mx-auto mb-8 h-auto shadow-xl md:mb-6 md:max-w-[50%] ${
               invertido ? "md:float-right md:ml-10 md:mr-0" : "md:float-left md:mr-10 md:ml-0"
             }`}
             style={{ width: ratio ? `min(100%, calc(${alto} * ${ratio}))` : "100%" }}
@@ -94,7 +94,7 @@ export default function BloqueHistoria(props) {
             alt={alt}
             loading="lazy"
             onLoad={leerProporcion}
-            className="block mx-auto h-auto rounded-2xl shadow-xl"
+            className="block mx-auto h-auto shadow-xl"
             style={{ width: ratio ? `min(100%, calc(${alto} * ${ratio}))` : "100%" }}
           />
         )}

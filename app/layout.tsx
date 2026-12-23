@@ -3,6 +3,7 @@ import { DM_Serif_Display, Lato } from 'next/font/google'
 import './globals.css'
 import { ConsentimientoProvider } from "@/components/cookies/consentimiento-provider"
 import { BannerCookies } from "@/components/cookies/banner-cookies"
+import { AvisoVistaPrevia } from "@/components/cms/aviso-vista-previa"
 
 const lato = Lato({
   weight: ['400', '700'],
@@ -75,6 +76,7 @@ export default function RootLayout({
         <ConsentimientoProvider>
           {children}
           <BannerCookies />
+          <AvisoVistaPrevia />
         </ConsentimientoProvider>
       </body>
     </html>

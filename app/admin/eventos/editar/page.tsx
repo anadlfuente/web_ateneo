@@ -9,10 +9,11 @@
 // recuperan solos al volver a entrar.
 
 import { Suspense, useEffect, useRef, useState } from "react"
-import { useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import { useSesionAdmin } from "@/components/admin/sesion-admin"
+import { useConfirmar } from "@/components/admin/confirmar"
 import { Campo, claseCampo, claseBotonPrincipal, claseBotonSecundario } from "@/components/admin/campos"
 import { CampoFoto } from "@/components/admin/campo-foto"
 import { ErrorAdmin } from "@/lib/admin"
@@ -31,6 +32,8 @@ function Editor() {
   const idParam = Number(params.get("id")) || undefined
   const duplicarDe = Number(params.get("duplicar")) || undefined
   const { sesionCaducada } = useSesionAdmin()
+  const confirmar = useConfirmar()
+  const router = useRouter()
 
   const hayQueCargar = Boolean(idParam || duplicarDe)
   const [evento, setEvento] = useState<EventoAdmin | null>(hayQueCargar ? null : { ...EVENTO_VACIO, fecha: aISO(new Date()) })
@@ -106,6 +109,16 @@ function Editor() {
 
   async function guardar(publicado: boolean) {
     if (!evento) return
+    // Todo lo que cambia la web pública se confirma antes (un borrador nuevo no)
+    if (publicado || evento.publicado) {
+      const peticion =
+        publicado && evento.publicado
+          ? { titulo: "¿Guardar los cambios?", texto: "Se verán en el calendario en cuanto se guarden.", accion: "Guardar cambios" }
+          : publicado
+            ? { titulo: "¿Publicar el evento?", texto: "Aparecerá en el calendario ahora mismo.", accion: "Publicar" }
+            : { titulo: "¿Pasar a borrador?", texto: "El evento dejará de verse en el calendario hasta que vuelvas a publicarlo.", accion: "Pasar a borrador", peligro: true }
+      if (!(await confirmar(peticion))) return
+    }
     setGuardando(true)
     setErrores({})
     setMensajeError("")
@@ -163,8 +176,14 @@ function Editor() {
     <>
       <Link
         href="/admin/eventos/"
-        onClick={(ev) => {
-          if (sucio && !window.confirm("Hay cambios sin guardar. ¿Salir igualmente?")) ev.preventDefault()
+        onClick={async (ev) => {
+          if (!sucio) return
+          ev.preventDefault()
+          const salir = await confirmar({ titulo: "¿Salir sin guardar?", texto: "Los cambios que no has guardado se perderán.", accion: "Salir sin guardar", cancelar: "Seguir editando", peligro: true })
+          if (salir) {
+            setSucio(false)
+            router.push("/admin/eventos/")
+          }
         }}
         className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline"
       >

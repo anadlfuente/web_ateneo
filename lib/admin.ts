@@ -73,16 +73,28 @@ export async function enviarArchivoAdmin<T>(
   return cuerpo as T
 }
 
-/** true si hay una sesión abierta. */
-export async function comprobarSesion(): Promise<boolean> {
-  const r = await peticionAdmin<{ conectado: boolean; csrf: string | null }>("estado.php")
+/** Quién ha entrado. La cuenta principal (ateneo) es la única que gestiona usuarios. */
+export type CuentaAdmin = { usuario: string; nombre: string; principal: boolean }
+
+type RespuestaSesion = { conectado?: boolean; csrf: string | null; usuario?: string; nombre?: string; principal?: boolean }
+
+const cuentaDe = (r: RespuestaSesion): CuentaAdmin => ({
+  usuario: r.usuario ?? "",
+  nombre: r.nombre ?? r.usuario ?? "",
+  principal: r.principal === true,
+})
+
+/** La cuenta con la sesión abierta, o null si no hay sesión. */
+export async function comprobarSesion(): Promise<CuentaAdmin | null> {
+  const r = await peticionAdmin<RespuestaSesion>("estado.php")
   csrf = r.csrf
-  return r.conectado
+  return r.conectado ? cuentaDe(r) : null
 }
 
-export async function iniciarSesion(usuario: string, contrasena: string): Promise<void> {
-  const r = await peticionAdmin<{ csrf: string }>("login.php", { metodo: "POST", datos: { usuario, contrasena } })
+export async function iniciarSesion(usuario: string, contrasena: string): Promise<CuentaAdmin> {
+  const r = await peticionAdmin<RespuestaSesion>("login.php", { metodo: "POST", datos: { usuario, contrasena } })
   csrf = r.csrf
+  return cuentaDe(r)
 }
 
 export async function cerrarSesion(): Promise<void> {

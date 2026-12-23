@@ -7,6 +7,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowLeft, Copy, Eye, Pencil, Plus, Trash2 } from "lucide-react"
 import { useSesionAdmin } from "@/components/admin/sesion-admin"
+import { useConfirmar } from "@/components/admin/confirmar"
 import { claseBotonPrincipal, claseBotonSecundario, claseCampo } from "@/components/admin/campos"
 import { ErrorAdmin } from "@/lib/admin"
 import { listarEventosAdmin, publicarEventoAdmin, borrarEventoAdmin, type EventoGuardado } from "@/lib/admin-eventos"
@@ -58,8 +59,16 @@ export default function AdminEventosPage() {
     }
   }
 
+  const confirmar = useConfirmar()
+
   async function borrar(ev: EventoGuardado) {
-    if (!window.confirm(`¿Seguro que quieres borrar «${ev.titulo}»? No se puede deshacer.`)) return
+    const si = await confirmar({
+      titulo: `¿Borrar «${ev.titulo}»?`,
+      texto: "El evento desaparecerá del calendario y no se puede recuperar. Si solo quieres ocultarlo, pásalo a borrador.",
+      accion: "Borrar",
+      peligro: true,
+    })
+    if (!si) return
     setOcupado(ev.id)
     setError("")
     setAviso("")

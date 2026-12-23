@@ -45,7 +45,7 @@ function DetalleEvento() {
   if (estado === "cargando") {
     return (
       <div className="max-w-5xl mx-auto px-6 py-20 grid md:grid-cols-[2fr_3fr] gap-10" aria-busy="true">
-        <div className="aspect-[3/4] rounded-2xl bg-muted animate-pulse" />
+        <div className="aspect-[3/4] bg-muted animate-pulse" />
         <div className="space-y-4">
           <div className="h-6 w-1/3 bg-muted rounded animate-pulse" />
           <div className="h-12 w-3/4 bg-muted rounded animate-pulse" />
@@ -103,7 +103,7 @@ function DetalleEvento() {
                 <img
                   src={cartel}
                   alt={`Cartel de ${evento.titulo}`}
-                  className="w-full rounded-2xl shadow-xl border border-border group-hover:shadow-2xl transition-shadow"
+                  className="w-full shadow-xl border border-border group-hover:shadow-2xl transition-shadow"
                 />
                 <span className="block text-center text-xs text-muted-foreground mt-2">
                   Ver cartel a tamaño completo
@@ -121,7 +121,7 @@ function DetalleEvento() {
               <img
                 src={cartel}
                 alt={`Cartel de ${evento.titulo}`}
-                className="max-h-[90vh] max-w-[95vw] w-auto h-auto rounded-xl"
+                className="max-h-[90vh] max-w-[95vw] w-auto h-auto"
               />
               <DialogClose
                 aria-label="Cerrar"
@@ -135,7 +135,7 @@ function DetalleEvento() {
           <img
             src={imagen}
             alt={agrupaciones.map((a) => a.nombre).join(", ")}
-            className="w-full rounded-2xl shadow-xl border border-border"
+            className="w-full shadow-xl border border-border"
           />
         ) : null}
 

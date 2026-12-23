@@ -3,6 +3,7 @@
 // Lo cargan todos los archivos de api/admin/. No se abre desde el navegador (lo bloquea el .htaccess).
 
 require __DIR__ . '/../eventos-db.php';
+require __DIR__ . '/_usuarios.php';
 
 const MINUTOS_SESION = 120;   // la sesión caduca tras 2 horas sin usarla
 
@@ -79,6 +80,22 @@ function estaConectado(): bool {
     return !empty($_SESSION['admin']);
 }
 
+// Quién ha entrado. Las sesiones antiguas (sin usuario guardado) solo podían ser de la cuenta principal.
+function usuarioSesion(): string {
+    return (string)($_SESSION['usuario'] ?? usuarioPrincipal());
+}
+
+function esPrincipal(): bool {
+    return estaConectado() && empty($_SESSION['usuario_id']);
+}
+
+// Solo la cuenta principal puede gestionar usuarios
+function exigirPrincipal(): void {
+    if (!esPrincipal()) {
+        responder(403, ['error' => 'Solo la cuenta principal del Ateneo puede gestionar usuarios.']);
+    }
+}
+
 // Código anti-envíos falsos: la pantalla lo recibe al entrar y lo manda en cada cambio
 function tokenCsrf(): string {
     if (empty($_SESSION['csrf'])) {
@@ -92,6 +109,18 @@ function exigirSesion(): void {
     iniciarSesion();
     if (!estaConectado()) {
         responder(401, ['error' => 'La sesión ha caducado. Vuelve a entrar.']);
+    }
+    // Si a un usuario lo han desactivado o borrado, su sesión deja de valer al momento
+    if (!empty($_SESSION['usuario_id'])) {
+        try {
+            $activo = usuarioActivo((string)($_SESSION['usuario'] ?? ''));
+        } catch (Throwable $e) {
+            $activo = null;
+        }
+        if (!$activo || (int)$activo['id'] !== (int)$_SESSION['usuario_id']) {
+            $_SESSION = [];
+            responder(401, ['error' => 'Tu acceso ya no está activo. Habla con el Ateneo.']);
+        }
     }
 }
 

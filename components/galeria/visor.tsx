@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, type MouseEvent } from "react"
+import { ChevronLeft, ChevronRight, X } from "lucide-react"
 import { formatearFecha, type FotoConEvento } from "@/components/galeria/tipos"
 
 type Props = {
@@ -73,9 +74,9 @@ export function Visor({ fotos, indice, onCambiar, onCerrar }: Props) {
           autoFocus
           onClick={onCerrar}
           aria-label="Cerrar"
-          className="rounded-full px-3 py-1 text-2xl leading-none hover:bg-white/10"
+          className="media-nav media-nav-dark"
         >
-          ✕
+          <X className="h-6 w-6" aria-hidden="true" />
         </button>
       </div>
 
@@ -109,10 +110,10 @@ export function Visor({ fotos, indice, onCambiar, onCerrar }: Props) {
                 e.stopPropagation()
                 anterior()
               }}
-              aria-label="Anterior"
-              className="absolute left-2 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/40 px-4 py-2 text-3xl hover:bg-black/70 sm:block"
+              aria-label="Foto anterior"
+              className="media-nav media-nav-dark media-nav-prev max-sm:hidden"
             >
-              ‹
+              <ChevronLeft className="h-6 w-6" aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -120,10 +121,10 @@ export function Visor({ fotos, indice, onCambiar, onCerrar }: Props) {
                 e.stopPropagation()
                 siguiente()
               }}
-              aria-label="Siguiente"
-              className="absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/40 px-4 py-2 text-3xl hover:bg-black/70 sm:block"
+              aria-label="Foto siguiente"
+              className="media-nav media-nav-dark media-nav-next max-sm:hidden"
             >
-              ›
+              <ChevronRight className="h-6 w-6" aria-hidden="true" />
             </button>
           </>
         )}

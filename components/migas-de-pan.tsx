@@ -30,11 +30,11 @@ export function MigasDePan({ items }: MigasDePanProps) {
               {esUltima || (!miga.href && !miga.onClick) ? (
                 <span aria-current={esUltima ? "page" : undefined}>{miga.nombre}</span>
               ) : miga.onClick ? (
-                <button type="button" onClick={miga.onClick} className="text-link">
+                <button type="button" onClick={miga.onClick} className="text-link py-px">
                   {miga.nombre}
                 </button>
               ) : (
-                <Link href={miga.href!} className="text-link">
+                <Link href={miga.href!} className="text-link py-px">
                   {miga.nombre}
                 </Link>
               )}

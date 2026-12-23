@@ -63,7 +63,7 @@ export async function borrarNoticiaAdmin(id: number): Promise<void> {
 
 export async function subirImagenAdmin(
   archivo: File,
-  destino: "noticias" | "eventos" = "noticias",
+  destino: "noticias" | "eventos" | "web" = "noticias",
 ): Promise<{ ruta: string; ancho: number; alto: number }> {
   return enviarArchivoAdmin("subir-imagen.php", "imagen", archivo, { destino })
 }

@@ -1,5 +1,9 @@
 import { SIN_FECHA } from "@/components/galeria/tipos"
 
+// Filtros de la galería: agrupaciones (se pueden marcar varias) y año.
+// Mismo estilo que los botones de asunto y los campos del formulario de contacto
+// (.chip y .contact-input en globals.css).
+
 type Props = {
   opcionesAgrupacion: { nombre: string; cantidad: number }[]
   seleccionadas: string[]
@@ -30,11 +34,11 @@ export function FiltrosGaleria({
   }
 
   return (
-    <div className="mb-8 flex flex-col gap-5 border-b pb-6 md:flex-row md:items-end md:justify-between">
-      {/* AGRUPACIONES */}
+    <div className="gallery-filters">
+      {/* Agrupaciones */}
       {opcionesAgrupacion.length > 0 && (
-        <div>
-          <p className="mb-2 text-sm font-medium text-gray-700">Agrupación</p>
+        <fieldset>
+          <legend className="contact-label mb-2">Agrupación</legend>
           <div className="flex flex-wrap gap-2">
             {opcionesAgrupacion.map(({ nombre, cantidad }) => {
               const activa = seleccionadas.includes(nombre)
@@ -44,28 +48,29 @@ export function FiltrosGaleria({
                   type="button"
                   aria-pressed={activa}
                   onClick={() => alternar(nombre)}
-                  className={`rounded-full border px-3 py-1 text-sm transition ${
-                    activa
-                      ? "border-primary-blue bg-primary-blue text-white"
-                      : "bg-white text-gray-700 hover:bg-primary-blue/10"
-                  }`}
+                  className="chip"
                 >
-                  {nombre} <span className={activa ? "text-white/80" : "text-gray-400"}>({cantidad})</span>
+                  {nombre}
+                  <span className="chip-count">
+                    {cantidad}
+                    <span className="sr-only"> {cantidad === 1 ? "resultado" : "resultados"}</span>
+                  </span>
                 </button>
               )
             })}
           </div>
-        </div>
+        </fieldset>
       )}
 
-      {/* AÑO + QUITAR FILTROS */}
-      <div className="flex items-end gap-4">
-        <label className="text-sm font-medium text-gray-700">
-          Año
+      {/* Año + quitar filtros */}
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="contact-field">
+          <label htmlFor="galeria-anio" className="contact-label">Año</label>
           <select
+            id="galeria-anio"
             value={anio}
             onChange={(e) => onCambiarAnio(e.target.value)}
-            className="mt-2 block rounded-lg border bg-white px-3 py-1.5 font-normal"
+            className="contact-input gallery-select"
           >
             <option value="">Todos</option>
             {opcionesAnio.map((valor) => (
@@ -74,14 +79,10 @@ export function FiltrosGaleria({
               </option>
             ))}
           </select>
-        </label>
+        </div>
 
         {hayFiltros && (
-          <button
-            type="button"
-            onClick={onQuitarFiltros}
-            className="pb-2 text-sm text-primary-blue hover:underline"
-          >
+          <button type="button" onClick={onQuitarFiltros} className="text-link gallery-clear">
             Quitar filtros
           </button>
         )}

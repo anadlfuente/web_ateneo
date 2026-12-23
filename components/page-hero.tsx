@@ -15,7 +15,7 @@ interface PageHeroProps {
 }
 
 // Reserva el espacio del header y un margen breve para el título.
-const ESPACIO_SUPERIOR = "calc(var(--header-h, 6rem) + 1.5rem)"
+const ESPACIO_SUPERIOR = "calc(var(--header-h, 6rem) + 1rem)"
 
 export function PageHero({ imagen, alt = "", altoMinimo = "min-h-[50vh]", posicion = "center", centrado = false, children }: PageHeroProps) {
   return (
@@ -35,7 +35,7 @@ export function PageHero({ imagen, alt = "", altoMinimo = "min-h-[50vh]", posici
 
       {/* Contenido: reserva arriba el alto del header + aire */}
       <div
-        className="relative z-10 w-full max-w-5xl mx-auto px-6 pb-8 md:pb-10"
+        className="home-container relative z-10 pb-6 md:pb-8"
         style={{ paddingTop: ESPACIO_SUPERIOR }}
       >
         {children}

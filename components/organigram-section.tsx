@@ -1,5 +1,11 @@
 "use client"
 
+// Organigrama de una agrupación (Banda: instrumentos; Coral: cuerdas).
+// Cada sección se abre y se cierra para ver quién la forma.
+// Mismo lenguaje que el organigrama de la junta en Transparencia:
+// número de músicos en verde.
+// Estilos: .orga-* en globals.css.
+
 import { ChevronDown } from "lucide-react"
 
 type Section = {
@@ -15,47 +21,44 @@ type Props = {
 }
 
 export default function Organigram({ titulo, descripcion, secciones, unidad = "músicos" }: Props) {
+  const total = secciones.reduce((suma, s) => suma + s.miembros.length, 0)
+
   return (
-    <div className="text-center">
+    <div className="orga">
       {titulo && (
-        <div className="mb-8">
-          <h2 className={descripcion ? "mb-2" : ""}>{titulo}</h2>
-          {descripcion && <p className="text-muted-foreground">{descripcion}</p>}
+        <div className="orga-intro">
+          <div>
+            <h2 className="section-heading">{titulo}</h2>
+            {descripcion && <p className="mt-2 text-muted-foreground">{descripcion}</p>}
+          </div>
+          {total > 0 && (
+            <p className="orga-total">
+              <span className="orga-total-number">{total}</span> {unidad}
+            </p>
+          )}
         </div>
       )}
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
-        {secciones?.map((sec) => (
-          <details
-            key={sec.nombre}
-            className="group overflow-hidden rounded-xl border-t-[5px] border-blue-border bg-white shadow-sm"
-          >
-            {/* Cabecera: azul clarito, con línea fina debajo solo cuando está abierta */}
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-primary-blue/15 px-4 py-3 font-bold text-foreground group-open:border-b group-open:border-blue-border/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground [&::-webkit-details-marker]:hidden">
-              <span className="flex-1 text-left">{sec.nombre}</span>
-
-              <span className="rounded-full bg-primary-blue px-2.5 text-sm font-extrabold text-foreground">
+      <div className="orga-grid">
+        {secciones.map((sec) => (
+          <details key={sec.nombre} className="orga-section">
+            <summary className="orga-summary">
+              <span className="orga-name">{sec.nombre}</span>
+              <span className="orga-count">
                 {sec.miembros.length}
                 <span className="sr-only"> {unidad}</span>
-                </span>
-
-              <ChevronDown
-                className="h-4 w-4 text-foreground transition-transform group-open:rotate-180"
-                aria-hidden="true"
-              />
+              </span>
+              <ChevronDown className="orga-chevron" aria-hidden="true" />
             </summary>
 
-            {/* Nombres sobre blanco */}
-            <ul className="space-y-1 bg-white px-4 py-3 text-left text-foreground/80">
+            <ul className="orga-members">
               {sec.miembros.map((m) => (
-                <li key={m.nombre} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <li key={m.nombre}>
                   <span>{m.nombre}</span>
                   {m.cargo && (
                     <>
                       <span className="sr-only">, </span>
-                      <span className="rounded-full bg-accent-green/15 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-accent-green">
-                        {m.cargo}
-                      </span>
+                      <span className="orga-role">{m.cargo}</span>
                     </>
                   )}
                 </li>

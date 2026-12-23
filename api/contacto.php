@@ -1,5 +1,7 @@
 <?php
 require __DIR__ . '/vendor/autoload.php';
+require __DIR__ . '/acuse.php';
+require __DIR__ . '/_formularios.php'; // temas y campos editables desde el panel
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
@@ -63,16 +65,32 @@ if (mb_strlen($nombre) > 100 || mb_strlen($mensaje) > 5000 || mb_strlen($asuntoO
     responder(422, ['ok' => false, 'error' => 'El texto es demasiado largo.']);
 }
 
-// Traducir el asunto elegido a un texto legible
+// Traducir el asunto elegido a un texto legible.
+// Si en el panel se añaden temas, también valen (Formularios › Formulario de contacto).
+$definicion = formularioGuardado('formulario/contacto');
 $asuntos = [
     'banda'      => 'Quiero unirme a la banda',
     'coral'      => 'Quiero unirme a la coral',
     'contratar'  => 'Contratar servicios',
     'patrocinio' => 'Información sobre patrocinio',
-    'socio'      => 'Hacerme socio',
+    'socio'      => 'Dudas sobre ser socio', // consulta, NO es una solicitud de alta (el alta va por socios.php)
     'otro'       => 'Otro',
 ];
+if (is_array($definicion['asuntos'] ?? null)) {
+    foreach ($definicion['asuntos'] as $tema) {
+        $valor = is_array($tema) ? trim((string)($tema['valor'] ?? '')) : '';
+        if ($valor !== '' && !isset($asuntos[$valor])) {
+            $asuntos[$valor] = mb_substr(trim((string)($tema['texto'] ?? $valor)), 0, 120);
+        }
+    }
+}
 $asuntoTexto = $asuntos[$asunto] ?? 'Mensaje de contacto';
+
+// Campos añadidos en el panel
+$camposExtra = formularioCamposExtra($definicion, $datos['extra'] ?? [], $asunto);
+if ($camposExtra['error'] !== null) {
+    responder(422, ['ok' => false, 'error' => $camposExtra['error']]);
+}
 // Si eligió "Otro", se usa el asunto que haya escrito (sin saltos de línea)
 if ($asunto === 'otro') {
     $asuntoTexto = str_replace(["\r", "\n"], ' ', $asuntoOtro);
@@ -112,9 +130,15 @@ try {
         "Nombre: $nombre\n" .
         "Email: $email\n" .
         "Asunto: $asuntoTexto\n\n" .
-        "Mensaje:\n$mensaje\n";
+        ($asunto === 'socio' ? "(Es una CONSULTA sobre ser socio, no una solicitud de alta.)\n\n" : '') .
+        "Mensaje:\n$mensaje\n" .
+        ($camposExtra['lineas'] ? "\nOtros datos:\n" . implode("\n", $camposExtra['lineas']) . "\n" : '');
 
     $mail->send();
+
+    // Acuse de recibo a quien ha escrito (si falla, no afecta al envío)
+    enviarAcuse($config, $email, $nombre, 'contacto', $asunto === 'otro' ? '' : $asuntoTexto, $asunto);
+
     responder(200, ['ok' => true]);
 
 } catch (Exception $e) {

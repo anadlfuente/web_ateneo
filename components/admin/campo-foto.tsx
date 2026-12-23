@@ -17,7 +17,7 @@ type Props = {
   ruta: string                          // "" si todavía no hay foto
   alCambiar: (ruta: string) => void
   error?: string
-  destino?: "noticias" | "eventos"      // carpeta donde se guarda
+  destino?: "noticias" | "eventos" | "web" // carpeta donde se guarda
 }
 
 export function CampoFoto({ id, etiqueta, ruta, alCambiar, error, destino = "noticias" }: Props) {

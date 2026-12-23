@@ -2,9 +2,7 @@
 // El banner, las pestañas y la llamada final están en app/coral/layout.tsx.
 
 import type { Metadata } from "next"
-import BloqueHistoria from "@/components/text-design"
-import { coralDirector } from "@/data/director-coral"
-import { fondoSeccion } from "@/lib/fondos"
+import { DirectoresAgrupacion } from "@/components/paginas/agrupacion"
 
 export const metadata: Metadata = {
   title: 'Director · Coral Cantares | Ateneo Musical de Mieres',
@@ -13,15 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function CoralDirectorPage() {
-  return (
-    <>
-      {coralDirector.bloques.map((bloque, i) => (
-        <section key={bloque.titulo} className={`${fondoSeccion(i + 1)} ${i === 0 ? "pt-10!" : ""}`}>
-          <div className="home-container">
-            <BloqueHistoria {...bloque} invertido={i % 2 === 1} />
-          </div>
-        </section>
-      ))}
-    </>
-  )
+  return <DirectoresAgrupacion agrupacion="coral" />
 }

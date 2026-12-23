@@ -15,6 +15,8 @@ export const coralDirector = {
   bloques: [
     {
       titulo: "Miguel Quintana Aspra",
+      cargo: "Director",
+      nombre: "Miguel Quintana Aspra",
       imagen: "/coral/miguel-quintana.jpeg", // ← añade la foto del director
       alt: "Miguel Quintana Aspra, director de la Coral Cantares del Ateneo Musical de Mieres",
       flotante: true,

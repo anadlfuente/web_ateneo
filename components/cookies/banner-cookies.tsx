@@ -8,6 +8,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { Cookie, X } from "lucide-react"
 import { useConsentimiento } from "./consentimiento-provider"
 
@@ -25,7 +26,10 @@ export function BannerCookies() {
     if (configAbierta) setExternos(consentimiento?.externos ?? false)
   }, [configAbierta, consentimiento])
 
+  const ruta = usePathname()
   const pendiente = listo && !consentimiento
+  // El panel (/admin) no usa cookies de terceros: no hace falta el aviso
+  if (ruta?.startsWith("/admin")) return null
   if (!pendiente && !configAbierta) return null
 
   return (

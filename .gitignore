@@ -26,3 +26,5 @@ out/
 api/eventos-config_hostinger.php
 api/eventos-config.php
 uploads/
+# Caché de TypeScript
+*.tsbuildinfo

@@ -1,55 +1,52 @@
-import Link from "next/link"
 import { ArrowRight } from "lucide-react"
+import TextoRico from "@/components/text-bold"
+import { EnlaceWeb, TituloResaltado } from "@/components/cms/textos"
+import { TIPOS_BLOQUE } from "@/lib/cms/bloques"
+import type { Datos } from "@/lib/cms/esquema"
 
-export function ParticipateSection() {
+// "Únete al Ateneo" (bloque "participa" de la home).
+type Tarjeta = { titulo: string; subtitulo: string; parrafos: string[]; boton: string; href: string; principal: boolean }
+type DatosParticipa = { titulo: string; intro: string; tarjetas: Tarjeta[] }
+
+const POR_DEFECTO = TIPOS_BLOQUE.participa.porDefecto
+
+export function ParticipateSection({ datos = POR_DEFECTO }: { datos?: Datos }) {
+  const d = datos as unknown as DatosParticipa
   return (
     <section className="home-section bg-background text-foreground">
       <div className="home-container">
         <div className="section-intro mb-5">
           <h2 className="section-heading">
-            <span className="title-highlight">Únete</span> al Ateneo
+            <TituloResaltado texto={d.titulo} />
           </h2>
-          <p className="mt-2 max-w-prose">
-            Hay muchas formas de hacer que la música siga sonando en Mieres: súmate como{" "}
-            <strong>socio</strong>, ven a tocar o ayuda a impulsar nuestras agrupaciones.
-          </p>
+          {d.intro && (
+            <p className="mt-2 max-w-prose">
+              <TextoRico texto={d.intro} />
+            </p>
+          )}
         </div>
 
         <div className="grid gap-5 lg:grid-cols-3">
-          <article className="home-card flex flex-col items-start p-5 sm:p-6">
-            <h3 className="mb-1 font-bold">Hazte socio</h3>
-            <p className="mb-3 text-sm font-semibold">Que la música cuente contigo</p>
-            <p className="mb-3 text-sm leading-relaxed">
-              Hazte <strong>socio</strong> y forma parte de una asociación que llena Mieres de <strong>música</strong>, encuentros
-              y proyectos compartidos.
-            </p>
-            <p className="mb-4 text-sm leading-relaxed">Rellena la solicitud y te contactamos por correo.</p>
-            <Link href="/join" data-cta="hazte-socio" data-cta-location="participacion" className="cta-primary">Quiero hacerme socio</Link>
-          </article>
-
-          <article className="home-card flex flex-col items-start p-5 sm:p-6">
-            <h3 className="mb-1 font-bold">Toca con nosotros</h3>
-            <p className="mb-3 text-sm font-semibold">Tu instrumento o tu voz tienen sitio</p>
-            <p className="mb-5 flex-1 text-sm leading-relaxed">
-              Tanto si tocas algún instrumento de viento o percusión como si te gusta cantar, 
-              en la Banda Sinfónica o en la Coral Cantares puede haber un sitio para ti.
-            </p>
-            <Link href="/contacto" className="text-link inline-flex min-h-11 items-center gap-2 font-semibold">
-              Cuéntanos qué tocas <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </article>
-
-          <article className="home-card flex flex-col items-start p-5 sm:p-6">
-            <h3 className="mb-1 font-bold">Patrocina</h3>
-            <p className="mb-3 text-sm font-semibold">Impulsa la próxima nota</p>
-            <p className="mb-5 flex-1 text-sm leading-relaxed">
-              <strong>Montepío, Fergu Bus y Espacio Cultural 1910</strong> ya acompañan este
-              proyecto. Súmate como patrocinador y ayúdanos a llevar la música más lejos.
-            </p>
-            <Link href="/contacto?asunto=patrocinio" className="text-link inline-flex min-h-11 items-center gap-2 font-semibold">
-              Hablemos de colaborar <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </article>
+          {d.tarjetas.map((t, i) => (
+            <article key={`${t.titulo}-${i}`} className="home-card flex flex-col items-start p-5 sm:p-6">
+              <h3 className="mb-1 font-bold">{t.titulo}</h3>
+              {t.subtitulo && <p className="mb-3 text-sm font-semibold">{t.subtitulo}</p>}
+              <div className="mb-4 flex-1 space-y-3">
+                {(t.parrafos ?? []).filter(Boolean).map((p, j) => (
+                  <p key={j} className="text-sm leading-relaxed"><TextoRico texto={p} /></p>
+                ))}
+              </div>
+              {t.boton && (
+                t.principal ? (
+                  <EnlaceWeb href={t.href} data-cta="participa" data-cta-location="participacion" className="cta-primary">{t.boton}</EnlaceWeb>
+                ) : (
+                  <EnlaceWeb href={t.href} className="text-link inline-flex min-h-11 items-center gap-2 font-semibold">
+                    {t.boton} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </EnlaceWeb>
+                )
+              )}
+            </article>
+          ))}
         </div>
       </div>
     </section>

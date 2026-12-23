@@ -6,6 +6,14 @@ import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { aISO, fechaLarga, infoAgrupacion, agrupacionesEvento, LOGOS_AGRUPACION, obtenerEventos, TIPOS_PUBLICOS, type Evento } from "@/lib/eventos"
 import { formatearFecha, useNoticias, urlNoticia } from "@/lib/noticias"
+import { TituloResaltado } from "@/components/cms/textos"
+import { TIPOS_BLOQUE } from "@/lib/cms/bloques"
+import type { Datos } from "@/lib/cms/esquema"
+
+// Agenda y noticias (bloque "agenda" de la home): los textos se editan en el
+// panel; los eventos y las noticias, en sus propias secciones del panel.
+type DatosAgenda = { titulo: string; tituloEventos: string; numEventos: number; tituloNoticias: string; numNoticias: number }
+const POR_DEFECTO = TIPOS_BLOQUE.agenda.porDefecto
 
 function resumenPorPalabras(resumen: string) {
   const palabras = resumen.trim().split(/\s+/)
@@ -15,10 +23,12 @@ function resumenPorPalabras(resumen: string) {
 function capitalizar(texto: string) {
   return texto.charAt(0).toUpperCase() + texto.slice(1)
 }
-export function HomeAgendaNewsSection() {
+export function HomeAgendaNewsSection({ datos = POR_DEFECTO }: { datos?: Datos }) {
+  const d = datos as unknown as DatosAgenda
+  const numEventos = Math.min(8, Math.max(1, Number(d.numEventos) || 4))
   const [eventos, setEventos] = useState<Evento[] | null>(null)
   const [error, setError] = useState(false)
-  const { noticias, error: errorNoticias } = useNoticias({ limite: 4 })
+  const { noticias, error: errorNoticias } = useNoticias({ limite: Math.min(8, Math.max(1, Number(d.numNoticias) || 4)) })
 
   useEffect(() => {
     obtenerEventos({ limite: 20, tipos: TIPOS_PUBLICOS })
@@ -27,23 +37,23 @@ export function HomeAgendaNewsSection() {
         setEventos(items
           .filter((evento) => evento.fecha >= hoy)
           .sort((a, b) => a.fecha.localeCompare(b.fecha))
-          .slice(0, 4))
+          .slice(0, numEventos))
       })
       .catch(() => setError(true))
-  }, [])
+  }, [numEventos])
 
   return (
     <section className="home-section home-section-blue text-foreground">
       <div className="home-container">
         <div className="section-intro mb-5">
           <h2 className="section-heading">
-            Agenda y <span className="title-highlight">noticias</span>
+            <TituloResaltado texto={d.titulo} />
           </h2>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
           <div>
-            <p className="mb-4 font-semibold">Próximos eventos</p>
+            <p className="mb-4 font-semibold">{d.tituloEventos}</p>
             {eventos === null && !error && (
               <p role="status" aria-live="polite">Cargando eventos…</p>
             )}
@@ -84,7 +94,7 @@ export function HomeAgendaNewsSection() {
           </div>
 
                     <div>
-            <p className="mb-4 font-semibold">Últimas noticias</p>
+            <p className="mb-4 font-semibold">{d.tituloNoticias}</p>
             {noticias === null && !errorNoticias && (
               <p role="status" aria-live="polite">Cargando noticias…</p>
             )}

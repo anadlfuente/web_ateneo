@@ -1,5 +1,10 @@
 "use client"
 
+// Carrusel de fotos y vídeos (Claxon, Charanga y bloques de historia).
+// - Flechas, puntos y deslizar con el dedo. Al pulsar una foto se abre en grande.
+// - Las diapositivas que no se ven quedan fuera del teclado y del lector de pantalla.
+// - Estilos en globals.css: .media-nav, .carousel-dots, .lightbox.
+
 import { useState, useRef, useEffect } from "react"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
 
@@ -19,6 +24,8 @@ export default function Carrusel({ fotos }: Props) {
   const [ampliada, setAmpliada] = useState(false)
   const inicioX = useRef<number | null>(null)
   const videos = useRef<(HTMLVideoElement | null)[]>([])
+  const botonCerrar = useRef<HTMLButtonElement>(null)
+  const ultimoFoco = useRef<HTMLElement | null>(null)
   const total = fotos.length
 
   // Al llegar al final vuelve a la primera, y al revés
@@ -37,6 +44,11 @@ export default function Carrusel({ fotos }: Props) {
     inicioX.current = null
   }
 
+  const abrir = () => {
+    ultimoFoco.current = document.activeElement as HTMLElement
+    setAmpliada(true)
+  }
+
   // Pausar los vídeos del carrusel al cambiar de diapositiva o al abrir la vista ampliada
   useEffect(() => {
     videos.current.forEach((video, i) => {
@@ -44,7 +56,7 @@ export default function Carrusel({ fotos }: Props) {
     })
   }, [actual, ampliada])
 
-  // Vista ampliada: teclado (flechas y Escape) y bloquear el scroll de la página
+  // Vista ampliada: teclado (flechas y Escape), foco y bloquear el scroll de la página
   useEffect(() => {
     if (!ampliada) return
     const alPulsar = (e: KeyboardEvent) => {
@@ -54,74 +66,86 @@ export default function Carrusel({ fotos }: Props) {
     }
     document.addEventListener("keydown", alPulsar)
     document.body.style.overflow = "hidden"
+    botonCerrar.current?.focus()
     return () => {
       document.removeEventListener("keydown", alPulsar)
       document.body.style.overflow = ""
+      ultimoFoco.current?.focus() // el foco vuelve a la foto que se abrió
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ampliada])
 
   if (total === 0) return null
 
   const elementoActual = fotos[actual]
+  const esVideo = (f: Foto) => f.tipo === "video"
 
   return (
-    <div>
+    <div className="carousel" role="region" aria-roledescription="carrusel" aria-label="Fotos">
       {/* Carrusel */}
       <div className="relative">
         <div className="overflow-hidden">
           <div
-            className="flex transition-transform duration-500 ease-in-out"
+            className="flex transition-transform duration-500 ease-in-out motion-reduce:transition-none"
             style={{ transform: `translateX(-${actual * 100}%)` }}
             onTouchStart={alTocar}
             onTouchEnd={alSoltar}
           >
-            {fotos.map((foto, i) => (
-              <div
-                key={foto.src}
-                className="w-full shrink-0 flex items-center justify-center h-64 md:h-[500px] px-12 md:px-16"
-              >
-                {foto.tipo === "video" ? (
-                  <video
-                    ref={(el) => {
-                      videos.current[i] = el
-                    }}
-                    src={foto.src}
-                    poster={foto.poster}
-                    aria-label={foto.alt}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    className="w-auto h-auto max-w-full max-h-full rounded-md shadow-md bg-black"
-                  />
-                ) : (
-                  <img
-                    src={foto.src}
-                    alt={foto.alt}
-                    draggable={false}
-                    onClick={() => setAmpliada(true)}
-                    className="w-auto h-auto max-w-full max-h-full rounded-md shadow-md cursor-zoom-in select-none"
-                  />
-                )}
-              </div>
-            ))}
+            {fotos.map((foto, i) => {
+              const visible = i === actual
+              return (
+                <div
+                  key={foto.src}
+                  role="group"
+                  aria-roledescription="diapositiva"
+                  aria-label={`${i + 1} de ${total}`}
+                  aria-hidden={!visible}
+                  inert={!visible}
+                  className="w-full shrink-0 flex items-center justify-center h-64 md:h-[500px] px-14 md:px-16"
+                >
+                  {esVideo(foto) ? (
+                    <video
+                      ref={(el) => {
+                        videos.current[i] = el
+                      }}
+                      src={foto.src}
+                      poster={foto.poster}
+                      aria-label={foto.alt}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      className="w-auto h-auto max-w-full max-h-full bg-black"
+                    />
+                  ) : (
+                    // La foto es un botón: se puede ampliar también con el teclado
+                    <button
+                      type="button"
+                      onClick={abrir}
+                      className="carousel-zoom"
+                      aria-label={`Ver en grande: ${foto.alt}`}
+                    >
+                      <img
+                        src={foto.src}
+                        alt=""
+                        draggable={false}
+                        loading={i === 0 ? undefined : "lazy"}
+                        className="w-auto h-auto max-w-full max-h-full select-none"
+                      />
+                    </button>
+                  )}
+                </div>
+              )
+            })}
           </div>
         </div>
 
         {total > 1 && (
           <>
-            <button
-              onClick={anterior}
-              aria-label="Anterior"
-              className="absolute left-0 top-1/2 -translate-y-1/2 bg-secondary text-white rounded-full p-2 shadow-md hover:opacity-90"
-            >
-              <ChevronLeft className="w-5 h-5" />
+            <button type="button" onClick={anterior} aria-label="Foto anterior" className="media-nav media-nav-prev">
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
-            <button
-              onClick={siguiente}
-              aria-label="Siguiente"
-              className="absolute right-0 top-1/2 -translate-y-1/2 bg-secondary text-white rounded-full p-2 shadow-md hover:opacity-90"
-            >
-              <ChevronRight className="w-5 h-5" />
+            <button type="button" onClick={siguiente} aria-label="Foto siguiente" className="media-nav media-nav-next">
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
             </button>
           </>
         )}
@@ -129,29 +153,37 @@ export default function Carrusel({ fotos }: Props) {
 
       {/* Puntos indicadores */}
       {total > 1 && (
-        <div className="mt-4 flex justify-center gap-2">
+        <div className="carousel-dots">
           {fotos.map((foto, i) => (
             <button
               key={foto.src}
+              type="button"
               onClick={() => setActual(i)}
-              aria-label={`Ir al elemento ${i + 1}`}
-              className={`h-2.5 rounded-full transition-all ${
-                i === actual ? "w-6 bg-secondary" : "w-2.5 bg-secondary/30 hover:bg-secondary/50"
-              }`}
+              aria-label={`Ir a la foto ${i + 1} de ${total}`}
+              aria-current={i === actual ? "true" : undefined}
+              className="carousel-dot"
             />
           ))}
         </div>
       )}
 
+      {/* Anuncio para lectores de pantalla al cambiar de foto */}
+      <p className="sr-only" aria-live="polite">
+        Foto {actual + 1} de {total}
+      </p>
+
       {/* Vista ampliada (lightbox) */}
       {ampliada && (
         <div
-          className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Foto ampliada"
+          className="lightbox"
           onClick={() => setAmpliada(false)}
           onTouchStart={alTocar}
           onTouchEnd={alSoltar}
         >
-          {elementoActual.tipo === "video" ? (
+          {esVideo(elementoActual) ? (
             <video
               key={elementoActual.src}
               src={elementoActual.src}
@@ -161,7 +193,7 @@ export default function Carrusel({ fotos }: Props) {
               autoPlay
               playsInline
               onClick={(e) => e.stopPropagation()}
-              className="max-w-[90vw] max-h-[85vh] w-auto h-auto"
+              className="max-w-[90vw] max-h-[80vh] w-auto h-auto"
             />
           ) : (
             <img
@@ -169,45 +201,49 @@ export default function Carrusel({ fotos }: Props) {
               alt={elementoActual.alt}
               draggable={false}
               onClick={(e) => e.stopPropagation()}
-              className="max-w-[90vw] max-h-[85vh] w-auto h-auto object-contain select-none"
+              className="max-w-[90vw] max-h-[80vh] w-auto h-auto object-contain select-none"
             />
           )}
 
           <button
+            ref={botonCerrar}
+            type="button"
             onClick={(e) => {
               e.stopPropagation()
               setAmpliada(false)
             }}
             aria-label="Cerrar"
-            className="absolute top-4 right-4 text-white/80 hover:text-white p-2"
+            className="media-nav media-nav-dark lightbox-close"
           >
-            <X className="w-8 h-8" />
+            <X className="h-6 w-6" aria-hidden="true" />
           </button>
 
           {total > 1 && (
             <>
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation()
                   anterior()
                 }}
-                aria-label="Anterior"
-                className="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-2"
+                aria-label="Foto anterior"
+                className="media-nav media-nav-dark media-nav-prev"
               >
-                <ChevronLeft className="w-10 h-10" />
+                <ChevronLeft className="h-6 w-6" aria-hidden="true" />
               </button>
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation()
                   siguiente()
                 }}
-                aria-label="Siguiente"
-                className="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-2"
+                aria-label="Foto siguiente"
+                className="media-nav media-nav-dark media-nav-next"
               >
-                <ChevronRight className="w-10 h-10" />
+                <ChevronRight className="h-6 w-6" aria-hidden="true" />
               </button>
 
-              <p className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white/70 text-sm">
+              <p className="lightbox-counter" aria-hidden="true">
                 {actual + 1} / {total}
               </p>
             </>

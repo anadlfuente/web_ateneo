@@ -36,7 +36,7 @@ export function TarjetasEventos({ eventos, onAbrir }: Props) {
             {evento.agrupaciones.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-1">
                 {evento.agrupaciones.map((a) => (
-                  <span key={a} className="rounded-full border px-2 py-0.5 text-xs text-gray-600">
+                  <span key={a} className="tag">
                     {a}
                   </span>
                 ))}

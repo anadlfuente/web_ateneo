@@ -100,7 +100,7 @@ export function NoticiaSecundaria({ noticia }: { noticia: NoticiaResumen }) {
   return (
     <article className="border-b border-[#c9ccd3] pb-6">
       <a href={urlNoticia(noticia.slug)} className={`${claseEnlace} flex flex-col gap-2.5`}>
-        <Foto noticia={noticia} className="aspect-video w-full rounded-[10px]" />
+        <Foto noticia={noticia} className="aspect-video w-full" />
         <Antetitulo noticia={noticia} />
 <h3 className={`line-clamp-3 text-lg font-black leading-snug ${claseTitular}`}>{noticia.titulo}</h3>        <Fuente noticia={noticia} />
       </a>
@@ -114,7 +114,7 @@ export function NoticiaFila({ noticia }: { noticia: NoticiaResumen }) {
   return (
     <article className="border-b border-[#c9ccd3] pb-6 md:pb-7">
       <a href={urlNoticia(noticia.slug)} className={`${claseEnlace} flex items-start gap-4 md:gap-5`}>
-        <Foto noticia={noticia} className="aspect-[4/3] w-28 shrink-0 rounded-lg md:w-48 md:rounded-[10px]" />
+        <Foto noticia={noticia} className="aspect-[4/3] w-28 shrink-0 md:w-48" />
         <div className="flex min-w-0 flex-col gap-2">
           <Antetitulo noticia={noticia} />
 <h3 className={`line-clamp-3 text-[15px] font-black leading-snug md:text-base ${claseTitular}`}>{noticia.titulo}</h3>

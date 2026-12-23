@@ -43,7 +43,7 @@ export default function OrganigramaDB({ agrupacion, titulo, descripcion, unidad 
     <>
       <Organigram titulo={titulo} descripcion={aviso ? undefined : descripcion} secciones={secciones ?? []} unidad={unidad} />
       {aviso && (
-        <p role="status" className="text-center text-muted-foreground">
+        <p role="status" className="text-muted-foreground">
           {aviso}
         </p>
       )}

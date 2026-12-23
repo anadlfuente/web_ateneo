@@ -14,6 +14,8 @@ export const directores = {
   bloques: [
     {
       titulo: "Director",
+      cargo: "Director",
+      nombre: "Julián Oliver López",
       imagen: "/banda/julian-oliver.jpeg",
       alt: "Julián Oliver López, director de la Banda Sinfónica del Ateneo Musical de Mieres",
       flotante: true,
@@ -31,6 +33,8 @@ export const directores = {
     },
     {
       titulo: "Subdirector",
+      cargo: "Subdirector",
+      nombre: "Marcos Malnero Varela",
       imagen: "/banda/Marcos-malnero.jpeg",
       alt: "Marcos Malnero Varela, subdirector de la Banda Sinfónica del Ateneo Musical de Mieres",
       flotante: true,

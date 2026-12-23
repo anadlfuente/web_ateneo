@@ -1,7 +1,8 @@
 <?php
 // Mapa del sitio (sitemap.xml) para Google y Bing.
 // El .htaccess hace que /sitemap.xml lo genere este archivo.
-// Las páginas fijas están en la lista de abajo; las noticias publicadas se añaden solas.
+// Las páginas fijas están en la lista de abajo; las noticias publicadas y las páginas
+// nuevas del panel que estén publicadas se añaden solas.
 
 require __DIR__ . '/eventos-db.php';
 
@@ -40,6 +41,21 @@ try {
     }
 } catch (Throwable $e) {
     // Si falla la base de datos, el mapa sale solo con las páginas fijas
+}
+
+// Páginas creadas en el panel (Contenido web › Páginas nuevas), solo las publicadas
+try {
+    $stmt = db()->query("SELECT clave, datos, actualizado_en FROM web_contenidos WHERE clave LIKE 'libre/%'");
+    foreach ($stmt->fetchAll() as $p) {
+        $datos = json_decode($p['datos'], true) ?: [];
+        if (($datos['publicada'] ?? false) !== true) continue;
+        $urls[] = [
+            'loc'     => $siteUrl . '/pagina/?p=' . rawurlencode(substr($p['clave'], strlen('libre/'))),
+            'lastmod' => date('Y-m-d', strtotime($p['actualizado_en'])),
+        ];
+    }
+} catch (Throwable $e) {
+    // Sin la tabla (aún no se ha usado el panel) no hay páginas nuevas
 }
 
 header('Content-Type: application/xml; charset=utf-8');

@@ -1,84 +1,180 @@
 "use client"
 
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+// Página de contacto: datos de contacto a la izquierda y formulario a la derecha.
+// El formulario manda al PHP (api/contacto.php) los mismos campos de siempre:
+// nombre, email, asunto, asuntoOtro, mensaje y web (campo trampa antispam).
+
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react"
 import {
-  Mail, Phone, MapPin, Send, User, CheckCircle2, AlertCircle, Loader2,
-  Instagram, Facebook, Youtube, Twitter, Music2,
+  Mail, Phone, MapPin, Send, AlertCircle, Loader2, Copy, Check, ExternalLink, Info, ArrowRight,
 } from "lucide-react"
+import Link from "next/link"
+import TextoRico from "@/components/text-bold"
+import { ExitoEnviado } from "@/components/exito-enviado"
 import { useSearchParams } from "next/navigation"
+import { useRedes } from "@/components/cms/redes"
+import { CamposFormulario, camposVisibles, validarExtra, type ErroresExtra, type ValoresExtra } from "@/components/cms/campos-formulario"
+import { useDocumento } from "@/lib/cms/cliente"
+import { CONTACTO } from "@/lib/cms/documentos/global"
+import { CONTACTO_PAGINA } from "@/lib/cms/documentos/paginas"
+import { FORMULARIO_CONTACTO } from "@/lib/cms/documentos/formularios"
 
 // En local usa la dirección de .env.development.local; en el hosting, /api/contacto.php
 const URL_CONTACTO = process.env.NEXT_PUBLIC_CONTACT_URL || "/api/contacto.php"
 
-// Redes sociales (las mismas que en el pie de página)
-const redesSociales = [
-  { nombre: "Instagram", icono: Instagram, url: "https://www.instagram.com/bandademieres/" },
-  { nombre: "Facebook", icono: Facebook, url: "https://www.facebook.com/Bandaateneomieres/" },
-  { nombre: "YouTube", icono: Youtube, url: "https://www.youtube.com/channel/UCurQwXp65WecwlLX-keRS0g" },
-  { nombre: "X (Twitter)", icono: Twitter, url: "https://x.com/BandaMusMieres" },
-  { nombre: "TikTok", icono: Music2, url: "https://www.tiktok.com/@bandademieres" },
-]
+// Textos, temas y campos añadidos: se editan en el panel
+//   Contenido web › Formularios › Formulario de contacto
+//   Contenido web › Toda la web › Datos de contacto
+// Los temas "socio" (es una CONSULTA, no una solicitud de alta: el alta va por /join/)
+// y "otro" (asunto libre) tienen comportamiento propio.
+
+// Agrupación que puede venir en el enlace (/contacto?asunto=contratar&agrupacion=claxon)
+const AGRUPACIONES: Record<string, string> = {
+  banda: "Banda Sinfónica",
+  coral: "Coral Cantares",
+  claxon: "Claxon Boys",
+  charanga: "Charanga New Paentamala",
+}
+
+const MAX_MENSAJE = 5000
+
+type Campo = "nombre" | "email" | "asuntoOtro" | "mensaje" | "privacidad"
+type Errores = Partial<Record<Campo, string>>
 
 const formularioVacio = (asunto = "") => ({ nombre: "", email: "", asunto, asuntoOtro: "", mensaje: "", web: "" })
 
-// Asuntos que se pueden dejar elegidos desde un enlace (/contacto?asunto=...).
-// Tienen que coincidir con los value de las <option> del desplegable.
-const ASUNTOS_DESDE_ENLACE = ["banda", "coral", "contratar", "patrocinio", "socio"]
-
 export function ContactSection({ defaultSubject = "" }: { defaultSubject?: string }) {
-  const [subjectOnEntry, setSubjectOnEntry] = useState(defaultSubject)
+  const contacto = useDocumento(CONTACTO)
+  const pagina = useDocumento(CONTACTO_PAGINA)
+  const formulario = useDocumento(FORMULARIO_CONTACTO)
+  const redesSociales = useRedes()
+  const EMAIL = contacto.email
+  const ASUNTOS = (formulario.asuntos ?? []).filter((a) => a?.valor && a.texto)
+  const ASUNTOS_VALIDOS = ASUNTOS.map((a) => a.valor)
+  const params = useSearchParams()
+  const asuntoEnlace = params.get("asunto")
+  const agrupacionEnlace = AGRUPACIONES[params.get("agrupacion") ?? ""] ?? null
+
+  const [asuntoInicial, setAsuntoInicial] = useState(defaultSubject)
   const [form, setForm] = useState(() => formularioVacio(defaultSubject))
   const [privacidad, setPrivacidad] = useState(false)
+  const [errores, setErrores] = useState<Errores>({})
+  const [intentado, setIntentado] = useState(false)
   const [estado, setEstado] = useState<"inicial" | "enviando" | "enviado" | "error">("inicial")
   const [mensajeError, setMensajeError] = useState("")
+  const [copiado, setCopiado] = useState(false)
+  const [extra, setExtra] = useState<ValoresExtra>({})
+  const [erroresExtra, setErroresExtra] = useState<ErroresExtra>({})
+  const tituloExito = useRef<HTMLHeadingElement>(null)
 
   // Asunto que viene en el enlace (/contacto?asunto=banda)
-  const asuntoEnlace = useSearchParams().get("asunto")
-
   useEffect(() => {
-    if (asuntoEnlace && ASUNTOS_DESDE_ENLACE.includes(asuntoEnlace)) {
-      setSubjectOnEntry(asuntoEnlace)
-      setForm((currentForm) => ({ ...currentForm, asunto: asuntoEnlace }))
+    if (asuntoEnlace && ASUNTOS_VALIDOS.includes(asuntoEnlace)) {
+      setAsuntoInicial(asuntoEnlace)
+      setForm((f) => ({ ...f, asunto: asuntoEnlace }))
     }
-  }, [asuntoEnlace])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asuntoEnlace, ASUNTOS_VALIDOS.join()])
 
-
+  // Al enviar, el foco pasa al mensaje de confirmación (lo anuncian los lectores de pantalla)
   useEffect(() => {
-    const requestedSubject = new URLSearchParams(window.location.search).get("asunto")
-    if (requestedSubject === "patrocinio" || requestedSubject === "contratar") {
-      setSubjectOnEntry(requestedSubject)
-      setForm((currentForm) => ({ ...currentForm, asunto: requestedSubject }))
-    }
-  }, [])
+    if (estado === "enviado") tituloExito.current?.focus()
+  }, [estado])
 
-  // Guarda lo que se escribe en cada campo
-  function cambiar(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
-    setForm({ ...form, [e.target.name]: e.target.value })
+  const asuntoActual = ASUNTOS.find((a) => a.valor === form.asunto)
+  const pista = asuntoActual?.pista ?? ""
+  const camposExtra = camposVisibles(formulario.campos, form.asunto)
+
+  function validar(f = form, acepta = privacidad): Errores {
+    const e: Errores = {}
+    if (!f.nombre.trim()) e.nombre = "Escribe tu nombre."
+    if (!f.email.trim()) e.email = "Escribe tu correo electrónico para poder responderte."
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = "Revisa el correo: debe tener el formato nombre@ejemplo.com."
+    if (f.asunto === "otro" && !f.asuntoOtro.trim()) e.asuntoOtro = "Escribe de qué trata tu mensaje."
+    if (!f.mensaje.trim()) e.mensaje = "Escribe tu mensaje."
+    if (!acepta) e.privacidad = "Debes aceptar la política de privacidad para enviar el mensaje."
+    return e
+  }
+
+  // Guarda lo que se escribe; si ya se intentó enviar, actualiza los errores al momento
+  function cambiar(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    const nuevo = { ...form, [e.target.name]: e.target.value }
+    setForm(nuevo)
+    if (intentado) setErrores(validar(nuevo))
+  }
+
+  function cambiarExtra(id: string, valor: string | boolean) {
+    const nuevo = { ...extra, [id]: valor }
+    setExtra(nuevo)
+    if (intentado) setErroresExtra(validarExtra(camposExtra, nuevo))
+  }
+
+  function cambiarPrivacidad(acepta: boolean) {
+    setPrivacidad(acepta)
+    if (intentado) setErrores(validar(form, acepta))
+  }
+
+  async function copiarEmail() {
+    try {
+      await navigator.clipboard.writeText(EMAIL)
+      setCopiado(true)
+      setTimeout(() => setCopiado(false), 2000)
+    } catch {
+      /* si el navegador no deja copiar, queda el enlace mailto */
+    }
   }
 
   // Envía los datos al PHP
   async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    setIntentado(true)
+    const encontrados = validar()
+    const encontradosExtra = validarExtra(camposExtra, extra)
+    setErrores(encontrados)
+    setErroresExtra(encontradosExtra)
+
+    // Lleva el foco al primer campo con error (en el orden en que aparecen)
+    const orden = ["asuntoOtro", "nombre", "email", "mensaje"] as Campo[]
+    const primero = orden.find((c) => encontrados[c])
+    const primeroExtra = camposExtra.find((c) => encontradosExtra[c.id])
+    if (primero || primeroExtra || encontrados.privacidad) {
+      const id = primero ? `contacto-${primero}` : primeroExtra ? `contacto-extra-${primeroExtra.id}` : "contacto-privacidad"
+      document.getElementById(id)?.focus()
+      return
+    }
+
     setEstado("enviando")
     setMensajeError("")
+
+    // Si se llegó desde la página de una agrupación, se indica al principio del mensaje
+    const mensaje =
+      form.asunto === "contratar" && agrupacionEnlace
+        ? `Agrupación: ${agrupacionEnlace}\n\n${form.mensaje}`
+        : form.mensaje
 
     try {
       const respuesta = await fetch(URL_CONTACTO, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          mensaje,
+          extra: Object.fromEntries(camposExtra.map((c) => [c.id, extra[c.id] ?? (c.tipo === "casilla" ? false : "")])),
+        }),
       })
       const datos = await respuesta.json().catch(() => null)
 
       if (respuesta.ok && datos?.ok) {
         setEstado("enviado")
-        setForm(formularioVacio(subjectOnEntry))
+        setForm(formularioVacio(asuntoInicial))
         setPrivacidad(false)
+        setIntentado(false)
+        setErrores({})
+        setExtra({})
+        setErroresExtra({})
       } else {
         setEstado("error")
-        setMensajeError(datos?.error || "No se ha podido enviar el mensaje. Inténtalo más tarde.")
+        setMensajeError(datos?.error || "No se ha podido enviar el mensaje. Inténtalo más tarde o escríbenos a " + EMAIL + ".")
       }
     } catch {
       setEstado("error")
@@ -86,166 +182,205 @@ export function ContactSection({ defaultSubject = "" }: { defaultSubject?: strin
     }
   }
 
+  // Atributos de accesibilidad de cada campo según tenga error o ayuda
+  const a11y = (campo: Campo, ayuda?: string) => ({
+    "aria-invalid": errores[campo] ? true : undefined,
+    "aria-describedby": [errores[campo] && `contacto-${campo}-error`, ayuda].filter(Boolean).join(" ") || undefined,
+  })
+
+  const ErrorCampo = ({ campo }: { campo: Campo }) =>
+    errores[campo] ? (
+      <p id={`contacto-${campo}-error`} className="contact-error">
+        <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+        {errores[campo]}
+      </p>
+    ) : null
+
   return (
-    <section id="contacto" className="py-24 bg-white relative z-10">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        <div className="grid lg:grid-cols-2 gap-16">
-          {/* Left column - Info */}
-          <div>
-            <h2 className="mb-6 font-serif">
-            ¿Hablamos?
-            </h2>
-            <p className="text-muted-foreground text-lg mb-10 leading-relaxed">
-              Ya sea para unirte a la banda o la coral, contratar nuestros servicios
-              o simplemente saludarnos, estamos aquí para ayudarte.
-            </p>
+    <section id="contacto" className="contact-page">
+      <div className="home-container contact-layout">
+        {/* ── Columna izquierda: otras formas de contactar ── */}
+        <div className="contact-aside">
+          <h2 className="section-heading">{pagina.titulo}</h2>
+          {pagina.entradilla && <p className="contact-lead">{pagina.entradilla}</p>}
 
-            {/* Contact info */}
-            <div className="space-y-6 mb-10">
-              <a href="mailto:ateneomusicaldemieres@gmail.com" className="flex items-center gap-4 group">
-                <div className="w-12 h-12 rounded-lg bg-accent/10 flex items-center justify-center group-hover:bg-accent transition-colors">
-                  <Mail className="w-5 h-5 text-accent group-hover:text-foreground transition-colors" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Email</p>
-                  <p className="font-medium text-foreground">ateneomusicaldemieres@gmail.com</p>
-                </div>
-              </a>
-
-              <a href="tel:+34681188519" className="flex items-center gap-4 group">
-                <div className="w-12 h-12 rounded-lg bg-accent/10 flex items-center justify-center group-hover:bg-accent transition-colors">
-                  <Phone className="w-5 h-5 text-accent group-hover:text-foreground transition-colors" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Teléfono</p>
-                  <p className="font-medium text-foreground">+34 681 18 85 19</p>
-                </div>
-              </a>
-
-              <a
-                href="https://www.google.com/maps/place/Ateneo+Musical+de+Mieres/@43.251465,-5.7737534,566m/data=!3m2!1e3!4b1!4m6!3m5!1s0xd36f7d4f0f7e245:0x6780eb25dfba4437!8m2!3d43.251465!4d-5.7737534!16s%2Fg%2F11f9x52syn?entry=ttu&g_ep=EgoyMDI2MTAxMy4wIKXMDSoASAFQAw%3D%3D"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-4 group"
+          <ul className="contact-methods">
+            <li>
+              <span className="contact-method-icon" aria-hidden="true"><Mail className="h-5 w-5" /></span>
+              <div>
+                <p className="contact-method-label">Correo electrónico</p>
+                <a href={`mailto:${EMAIL}`} className="contact-method-value text-link join-email">{EMAIL}</a>
+              </div>
+              <button
+                type="button"
+                onClick={copiarEmail}
+                className="contact-copy"
+                aria-label={copiado ? "Correo copiado" : "Copiar el correo electrónico"}
               >
-                <div className="w-12 h-12 rounded-lg bg-accent/10 flex items-center justify-center group-hover:bg-accent transition-colors">
-                  <MapPin className="w-5 h-5 text-accent group-hover:text-foreground transition-colors" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Dirección</p>
-                  <p className="font-medium text-foreground">Pl. del Mercado, 33600 Mieres, Asturias</p>
-                </div>
-              </a>
-            </div>
+                {copiado ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+                <span>{copiado ? "Copiado" : "Copiar"}</span>
+              </button>
+            </li>
+            <li>
+              <span className="contact-method-icon" aria-hidden="true"><Phone className="h-5 w-5" /></span>
+              <div>
+                <p className="contact-method-label">Teléfono</p>
+                <a href={`tel:${contacto.telefonoEnlace}`} className="contact-method-value text-link">{contacto.telefono}</a>
+              </div>
+            </li>
+            <li>
+              <span className="contact-method-icon" aria-hidden="true"><MapPin className="h-5 w-5" /></span>
+              <div>
+                <p className="contact-method-label">Dirección</p>
+                <p className="contact-method-value">{contacto.direccion}</p>
+                {contacto.mapa && <a href={contacto.mapa} target="_blank" rel="noopener noreferrer" className="text-link mt-1 inline-flex min-h-6 items-center gap-1.5 text-sm font-semibold">
+                  Cómo llegar
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="sr-only">(se abre Google Maps en otra pestaña)</span>
+                </a>}
+              </div>
+            </li>
+          </ul>
 
-            {/* Redes sociales */}
-            <div>
-              <p className="mb-4 text-lg font-bold text-foreground">¡Síguenos en redes sociales!</p>
-              <ul className="flex flex-wrap gap-3">
-                {redesSociales.map(({ nombre, icono: Icono, url }) => (
-                  <li key={nombre}>
-                    <a
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={nombre}
-                      title={nombre}
-                      className="flex h-12 w-12 items-center justify-center rounded-lg bg-accent/10 transition-colors hover:bg-accent"
-                    >
-                      <Icono className="w-5 h-5 text-accent group-hover:text-foreground transition-colors" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          {pagina.mostrarRedes && redesSociales.length > 0 && <div className="contact-social">
+            <p className="contact-method-label">Síguenos</p>
+            <ul className="flex flex-wrap gap-2">
+              {redesSociales.map(({ nombre, Icon: Icono, href: url }) => (
+                <li key={`${nombre}-${url}`}>
+                  <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${nombre} (se abre en otra pestaña)`} title={nombre} className="contact-social-link">
+                    <Icono className="h-5 w-5" aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>}
+        </div>
 
-          {/* Right column - Form */}
-          <div>
-            <div className="bg-muted rounded-lg p-8 lg:p-10">
-              <h3 className="mb-6 font-serif">
-                Envíanos un mensaje
-              </h3>
+        {/* ── Columna derecha: formulario ── */}
+        <div id="formulario" className="contact-card">
+          {estado === "enviado" ? (
+            <ExitoEnviado titulo={formulario.exito} tituloRef={tituloExito} />
+          ) : (
+            <>
+              <h3 className="contact-card-title">{formulario.titulo}</h3>
+              <p className="contact-card-note">Los campos marcados con <span aria-hidden="true">*</span><span className="sr-only">asterisco</span> son obligatorios.</p>
 
-              <form onSubmit={enviar} className="space-y-4">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <label htmlFor="contacto-nombre" className="grid gap-1 text-sm font-medium">
-                    Nombre *
-                    <Input
+              <form onSubmit={enviar} noValidate className="contact-form">
+                {/* Asunto: opciones visibles en lugar de un desplegable */}
+                <fieldset>
+                  <legend className="contact-label">{formulario.pregunta}</legend>
+                  <div className="contact-topics">
+                    {ASUNTOS.map((a) => (
+                      <label key={a.valor} className="contact-topic">
+                        <input
+                          type="radio"
+                          name="asunto"
+                          value={a.valor}
+                          checked={form.asunto === a.valor}
+                          onChange={cambiar}
+                        />
+                        <span>{a.texto}</span>
+                      </label>
+                    ))}
+                  </div>
+                  {form.asunto === "contratar" && agrupacionEnlace && (
+                    <p className="contact-help mt-3">
+                      Para: <strong>{agrupacionEnlace}</strong>
+                    </p>
+                  )}
+                  {/* Dudas sobre ser socio: es una consulta; el alta tiene su propio formulario */}
+                  {form.asunto === "socio" && (
+                    <div className="contact-notice" role="status">
+                      <Info className="h-5 w-5 shrink-0" aria-hidden="true" />
+                      <div>
+                        <p><TextoRico texto={formulario.avisoSocio} /></p>
+                        <Link href="/join/#solicitar-alta" className="text-link mt-2 inline-flex min-h-11 items-center gap-1.5 font-semibold">
+                          Ir a Hazte socio <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+                </fieldset>
+
+                {/* Si elige "Otro tema", escribe su propio asunto */}
+                {form.asunto === "otro" && (
+                  <div className="contact-field">
+                    <label htmlFor="contacto-asuntoOtro" className="contact-label">Asunto <span aria-hidden="true">*</span></label>
+                    <input
+                      id="contacto-asuntoOtro"
+                      name="asuntoOtro"
+                      value={form.asuntoOtro}
+                      onChange={cambiar}
+                      maxLength={150}
+                      required
+                      className="contact-input"
+                      {...a11y("asuntoOtro")}
+                    />
+                    <ErrorCampo campo="asuntoOtro" />
+                  </div>
+                )}
+
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div className="contact-field">
+                    <label htmlFor="contacto-nombre" className="contact-label">Nombre <span aria-hidden="true">*</span></label>
+                    <input
                       id="contacto-nombre"
                       name="nombre"
                       value={form.nombre}
                       onChange={cambiar}
-                      required
                       maxLength={100}
+                      required
                       autoComplete="name"
-                      className="border-blue-border text-base focus:border-foreground"
+                      className="contact-input"
+                      {...a11y("nombre")}
                     />
-                  </label>
-                  <label htmlFor="contacto-email" className="grid gap-1 text-sm font-medium">
-                    Correo electrónico *
-                    <Input
+                    <ErrorCampo campo="nombre" />
+                  </div>
+                  <div className="contact-field">
+                    <label htmlFor="contacto-email" className="contact-label">Correo electrónico <span aria-hidden="true">*</span></label>
+                    <input
                       id="contacto-email"
                       name="email"
                       type="email"
+                      inputMode="email"
                       value={form.email}
                       onChange={cambiar}
                       required
                       autoComplete="email"
-                      className="border-blue-border text-base focus:border-foreground"
+                      spellCheck={false}
+                      className="contact-input"
+                      {...a11y("email")}
                     />
-                  </label>
+                    <ErrorCampo campo="email" />
+                  </div>
                 </div>
 
-                <label htmlFor="contacto-asunto" className="grid gap-1 text-sm font-medium">
-                  Asunto
-                  <select
-                    id="contacto-asunto"
-                    name="asunto"
-                    value={form.asunto}
-                    onChange={cambiar}
-                    className="w-full rounded-md border-2 border-blue-border bg-background px-4 py-3 text-base text-foreground focus:border-foreground focus:outline-none"
-                  >
-                    <option value="">Selecciona un asunto</option>
-                    <option value="banda">Quiero unirme a la banda</option>
-                    <option value="coral">Quiero unirme a la coral</option>
-                    <option value="contratar">Contratar servicios</option>
-                    <option value="patrocinio">Información sobre patrocinio</option>
-                    <option value="socio">Hacerme socio</option>
-                    <option value="otro">Otro</option>
-                  </select>
-                </label>
-
-                {/* Si elige "Otro", puede escribir su propio asunto */}
-                {form.asunto === "otro" && (
-                  <label htmlFor="contacto-asunto-otro" className="grid gap-1 text-sm font-medium">
-                    Especifica el asunto
-                    <Input
-                      id="contacto-asunto-otro"
-                      name="asuntoOtro"
-                      value={form.asuntoOtro}
-                      onChange={cambiar}
-                      required
-                      maxLength={150}
-                      autoFocus
-                      className="border-blue-border text-base focus:border-foreground"
-                    />
-                  </label>
-                )}
-
-                <label htmlFor="contacto-mensaje" className="grid gap-1 text-sm font-medium">
-                  Mensaje *
+                <div className="contact-field">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <label htmlFor="contacto-mensaje" className="contact-label">Mensaje <span aria-hidden="true">*</span></label>
+                    {form.mensaje.length > MAX_MENSAJE * 0.8 && (
+                      <span className="contact-help tabular-nums" aria-live="polite">
+                        {form.mensaje.length} / {MAX_MENSAJE}
+                      </span>
+                    )}
+                  </div>
+                  {pista && <p id="contacto-mensaje-pista" className="contact-help">{pista}</p>}
                   <textarea
                     id="contacto-mensaje"
                     name="mensaje"
                     value={form.mensaje}
                     onChange={cambiar}
-                    rows={5}
+                    rows={6}
+                    maxLength={MAX_MENSAJE}
                     required
-                    maxLength={5000}
-                    className="w-full resize-none rounded-md border-2 border-blue-border bg-background px-4 py-3 text-base text-foreground focus:border-foreground focus:outline-none"
+                    className="contact-input contact-textarea"
+                    {...a11y("mensaje", pista ? "contacto-mensaje-pista" : undefined)}
                   />
-                </label>
+                  <ErrorCampo campo="mensaje" />
+                </div>
+
+                {/* Campos añadidos desde el panel */}
+                <CamposFormulario campos={camposExtra} valores={extra} errores={erroresExtra} prefijo="contacto" onCambio={cambiarExtra} />
 
                 {/* Campo trampa antispam: invisible para las personas, los robots lo rellenan */}
                 <input
@@ -256,61 +391,55 @@ export function ContactSection({ defaultSubject = "" }: { defaultSubject?: strin
                   tabIndex={-1}
                   autoComplete="off"
                   aria-hidden="true"
-                  className="absolute -left-2499.75 w-px h-px opacity-0"
+                  className="absolute -left-[9999px] h-px w-px opacity-0"
                 />
 
                 {/* Aceptación de la política de privacidad */}
-                <label className="flex items-start gap-3 text-sm text-muted-foreground cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={privacidad}
-                    onChange={(e) => setPrivacidad(e.target.checked)}
-                    required
-                    className="mt-1 h-4 w-4 accent-foreground"
-                  />
-                  <span>
-                    He leído y acepto la{" "}
-                    <a href="/legal/" target="_blank" rel="noopener noreferrer" className="text-link">
-                      política de privacidad
-                    </a>
-                    .
-                  </span>
-                </label>
+                <div className="contact-field">
+                  <label className="contact-check">
+                    <input
+                      id="contacto-privacidad"
+                      type="checkbox"
+                      checked={privacidad}
+                      onChange={(e) => cambiarPrivacidad(e.target.checked)}
+                      required
+                      {...a11y("privacidad")}
+                    />
+                    <span>
+                      He leído y acepto la{" "}
+                      <a href="/legal/" target="_blank" rel="noopener noreferrer" className="text-link">
+                        política de privacidad
+                        <span className="sr-only"> (se abre en otra pestaña)</span>
+                      </a>
+                      . <span aria-hidden="true">*</span>
+                    </span>
+                  </label>
+                  <ErrorCampo campo="privacidad" />
+                </div>
 
-                <Button
-                  type="submit"
-                  disabled={estado === "enviando"}
-                  className="cta-primary w-full"
-                >
-                  {estado === "enviando" ? (
-                    <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Enviando...
-                    </>
-                  ) : (
-                    <>
-                      <Send className="w-4 h-4 mr-2" />
-                      Enviar mensaje
-                    </>
-                  )}
-                </Button>
-
-                {/* Mensajes de resultado */}
-                {estado === "enviado" && (
-                  <div className="flex items-start gap-3 rounded-md border-2 border-blue-border p-4 text-sm text-foreground" role="status">
-                    <CheckCircle2 className="w-5 h-5 shrink-0" />
-                    <p>¡Gracias! Hemos recibido tu mensaje y te responderemos lo antes posible.</p>
-                  </div>
-                )}
                 {estado === "error" && (
-                  <div className="flex items-start gap-3 rounded-md border-2 border-blue-border p-4 text-sm text-foreground" role="alert">
-                    <AlertCircle className="w-5 h-5 shrink-0" />
+                  <div className="contact-alert" role="alert">
+                    <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
                     <p>{mensajeError}</p>
                   </div>
                 )}
+
+                <button type="submit" disabled={estado === "enviando"} className="cta-primary contact-submit">
+                  {estado === "enviando" ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      Enviando…
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4" aria-hidden="true" />
+                      {formulario.boton}
+                    </>
+                  )}
+                </button>
               </form>
-            </div>
-          </div>
+            </>
+          )}
         </div>
       </div>
     </section>

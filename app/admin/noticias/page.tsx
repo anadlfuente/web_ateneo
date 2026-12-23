@@ -6,6 +6,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowLeft, Eye, Pencil, Plus, Trash2 } from "lucide-react"
 import { useSesionAdmin } from "@/components/admin/sesion-admin"
+import { useConfirmar } from "@/components/admin/confirmar"
 import { ErrorAdmin } from "@/lib/admin"
 import {
   listarNoticiasAdmin,
@@ -14,10 +15,9 @@ import {
   type NoticiaListaAdmin,
 } from "@/lib/admin-noticias"
 import { formatearFecha, urlNoticia } from "@/lib/noticias"
+import { claseBotonPrincipal, claseBotonSecundario } from "@/components/admin/campos"
 
-const claseBoton =
-  "inline-flex min-h-11 items-center gap-2 rounded-lg border border-foreground/60 bg-white px-3 text-sm font-semibold " +
-  "hover:bg-muted disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+const claseBoton = claseBotonSecundario
 
 export default function AdminNoticiasPage() {
   const { sesionCaducada } = useSesionAdmin()
@@ -61,8 +61,16 @@ export default function AdminNoticiasPage() {
     }
   }
 
+  const confirmar = useConfirmar()
+
   async function borrar(n: NoticiaListaAdmin) {
-    if (!window.confirm(`¿Seguro que quieres borrar «${n.titulo}»? No se puede deshacer.`)) return
+    const si = await confirmar({
+      titulo: `¿Borrar «${n.titulo}»?`,
+      texto: "La noticia desaparecerá de la web y no se puede recuperar. Si solo quieres ocultarla, pásala a borrador.",
+      accion: "Borrar",
+      peligro: true,
+    })
+    if (!si) return
     setOcupada(n.id)
     setError("")
     setAviso("")
@@ -88,7 +96,7 @@ export default function AdminNoticiasPage() {
         <h1 className="text-3xl font-bold">Noticias</h1>
         <Link
           href="/admin/noticias/editar/"
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-blue px-4 font-semibold text-foreground hover:bg-primary-blue/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+          className={claseBotonPrincipal}
         >
           <Plus className="h-5 w-5" aria-hidden="true" />
           Nueva noticia

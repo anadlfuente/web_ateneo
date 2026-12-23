@@ -21,7 +21,7 @@ export function Mosaico({ fotos, onAbrir, mostrarEvento = false }: Props) {
           onClick={() => onAbrir(i)}
           aria-label={`Abrir ${foto.tipo === "video" ? "vídeo" : "foto"} de ${foto.evento.titulo}`}
           style={{ aspectRatio: proporcion(foto) }}
-          className="group relative mb-3 block w-full break-inside-avoid overflow-hidden rounded-lg bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue"
+          className="group relative mb-3 block w-full break-inside-avoid overflow-hidden bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue"
         >
           {foto.tipo === "video" ? (
             <>

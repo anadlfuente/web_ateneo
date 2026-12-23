@@ -4,6 +4,8 @@
 // citas y botones) que se pueden añadir, quitar y reordenar con los botones Subir / Bajar.
 
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react"
+import { useConfirmar } from "@/components/admin/confirmar"
+import { EditorTexto } from "@/components/admin/cms/editor-texto"
 import type { BloqueContenido } from "@/lib/noticias"
 import { Campo, claseCampo, claseBotonSecundario } from "@/components/admin/campos"
 import { CampoFoto } from "@/components/admin/campo-foto"
@@ -61,10 +63,12 @@ export function EditorBloques({ bloques, alCambiar, errores, alAnunciar }: Props
     enfocar(`bloque-${j}-${paso < 0 ? "subir" : "bajar"}`, `bloque-${j}-${paso < 0 ? "bajar" : "subir"}`)
   }
 
-  function quitar(i: number) {
+  const confirmar = useConfirmar()
+
+  async function quitar(i: number) {
     const b = bloques[i]
     const vacio = JSON.stringify(b) === JSON.stringify(NUEVO[b.tipo]())
-    if (!vacio && !window.confirm(`¿Quitar el bloque ${i + 1} (${NOMBRES[b.tipo].toLowerCase()})?`)) return
+    if (!vacio && !(await confirmar({ titulo: `¿Quitar el bloque ${i + 1} (${NOMBRES[b.tipo].toLowerCase()})?`, texto: "Se pierde su contenido al guardar la noticia.", accion: "Quitar", peligro: true }))) return
     alCambiar(bloques.filter((_, j) => j !== i))
     alAnunciar(`Bloque ${i + 1} quitado.`)
     enfocar(`bloque-${Math.min(i, bloques.length - 2)}-campo`, "anadir-parrafo")
@@ -94,16 +98,22 @@ export function EditorBloques({ bloques, alCambiar, errores, alAnunciar }: Props
 
                 <div className="space-y-3">
                   {b.tipo === "parrafo" && (
-                    <Campo
-                      id={`${id}-campo`}
-                      etiqueta="Texto"
-                      ayuda="Para poner algo en negrita, escríbelo entre dos asteriscos: **así**."
-                      error={error}
-                    >
-                      {(p) => (
-                        <textarea {...p} rows={5} className={claseCampo} value={b.texto} onChange={(e) => cambiar(i, { texto: e.target.value })} />
-                      )}
-                    </Campo>
+                    <div>
+                      <p id={`${id}-campo-rotulo`} className="mb-1 block font-semibold">Texto</p>
+                      <p id={`${id}-campo-ayuda`} className="mb-1 text-sm text-muted-foreground">
+                        Usa los botones para la negrita, la cursiva y los enlaces. Para otro párrafo, añade otro bloque.
+                      </p>
+                      <EditorTexto
+                        id={`${id}-campo`}
+                        modo="parrafo"
+                        valor={b.texto}
+                        onCambio={(v) => cambiar(i, { texto: String(v) })}
+                        etiquetadoPor={`${id}-campo-rotulo`}
+                        describe={[`${id}-campo-ayuda`, error && `${id}-campo-error`].filter(Boolean).join(" ")}
+                        filas={4}
+                      />
+                      {error && <p id={`${id}-campo-error`} className="mt-1 text-sm font-semibold text-error">{error}</p>}
+                    </div>
                   )}
 
                   {b.tipo === "subtitulo" && (

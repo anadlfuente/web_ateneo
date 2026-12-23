@@ -1,9 +1,8 @@
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { ContactSection } from "@/components/contact-section"
-import { PageHero } from "@/components/page-hero"
+import { CabeceraDePagina, BloquesDeContacto } from "@/components/paginas/cabeceras"
 import { RedesFlotante } from "@/components/redes-flotante"
-import { MigasDePan } from "@/components/migas-de-pan"
 import { Suspense } from "react"
 import type { Metadata } from "next"
 
@@ -16,22 +15,16 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <main className="min-h-screen">
-      <Header />
+        <Header />
+        <CabeceraDePagina pagina="contacto" />
 
-      {/* Banner */}
-      {/* Banner */}
-      <PageHero imagen="/banner_2.png" altoMinimo="min-h-[40vh]">
-        <h1 className="text-white">Contacto</h1>
-      </PageHero>
-
-            {/* Migas de pan */}
-                  <MigasDePan items={[{ nombre: "Contacto" }]} />
-
+        {/* useSearchParams necesita Suspense en las páginas estáticas */}
         <Suspense fallback={null}>
           <ContactSection />
         </Suspense>
-      <RedesFlotante />
-      <Footer />
+        <BloquesDeContacto />
+        <RedesFlotante />
+        <Footer />
     </main>
   )
 }

@@ -170,7 +170,7 @@ export default function GaleriaPage() {
         }
       />
 
-      <main className="mx-auto max-w-6xl px-4 py-10">
+      <main className="home-container py-8">
         <div ref={inicioRef} className="scroll-mt-28" />
 
         {estado === "cargando" && <p className="py-20 text-center text-gray-500">Cargando galería…</p>}
@@ -202,7 +202,7 @@ export default function GaleriaPage() {
             {eventoAbierto.agrupaciones.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-1">
                 {eventoAbierto.agrupaciones.map((a) => (
-                  <span key={a} className="rounded-full border px-2 py-0.5 text-xs text-gray-600">
+                  <span key={a} className="tag">
                     {a}
                   </span>
                 ))}
@@ -218,16 +218,14 @@ export default function GaleriaPage() {
         {/* VISTA GENERAL: EVENTOS O TODAS LAS FOTOS */}
         {estado === "listo" && !eventoAbierto && eventos.length > 0 && (
           <>
-            <div className="mb-6 inline-flex rounded-full border bg-white p-1">
+            <div className="segmented mb-6" role="group" aria-label="Cómo ver la galería">
               {(["eventos", "fotos"] as Vista[]).map((v) => (
                 <button
                   key={v}
                   type="button"
                   aria-pressed={vista === v}
                   onClick={() => setVista(v)}
-                  className={`rounded-full px-4 py-1.5 text-sm transition ${
-                    vista === v ? "bg-primary-blue text-white" : "text-gray-700 hover:bg-primary-blue/10"
-                  }`}
+                  className="segmented-option"
                 >
                   {v === "eventos" ? "Eventos" : "Todas las fotos"}
                 </button>

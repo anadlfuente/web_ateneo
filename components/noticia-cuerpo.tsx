@@ -36,7 +36,7 @@ export function NoticiaCuerpo({
       <div className="flow-root">
         {imagen && (
           <figure className={`mb-6 md:w-[45%] ${claseLado}`}>
-            <img src={urlArchivo(imagen)} alt={imagenAlt || titulo} className="w-full rounded-2xl object-cover" />
+            <img src={urlArchivo(imagen)} alt={imagenAlt || titulo} className="w-full object-cover" />
             {pieImagen && <figcaption className="mt-2 text-xs text-muted-foreground">{pieImagen}</figcaption>}
           </figure>
         )}
@@ -66,7 +66,7 @@ export function NoticiaCuerpo({
                 if (!bloque.src) return null
                 return (
                   <figure key={i} className="!my-10 clear-both">
-                    <img src={urlArchivo(bloque.src)} alt={bloque.alt} loading="lazy" className="w-full rounded-2xl object-cover" />
+                    <img src={urlArchivo(bloque.src)} alt={bloque.alt} loading="lazy" className="w-full object-cover" />
                     {bloque.pie && (
                       <figcaption className="mt-3 text-center text-sm text-muted-foreground">{bloque.pie}</figcaption>
                     )}
