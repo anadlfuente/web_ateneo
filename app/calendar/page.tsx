@@ -209,7 +209,15 @@ export default function CalendarPage() {
   const hoyISO = aISO(new Date())
 
   // Sin día elegido se ven todos los eventos del mes; con día, solo los de ese día
-  const lista = seleccionado ? visibles.filter((e) => e.fecha === seleccionado) : visibles
+  // Orden: primero los próximos (de hoy en adelante, del más cercano al más lejano)
+  // y después los que ya han pasado (del más reciente al más antiguo)
+  const lista = useMemo(() => {
+    const base = seleccionado ? visibles.filter((e) => e.fecha === seleccionado) : visibles
+    const clave = (e: Evento) => `${e.fecha} ${e.hora ?? ""}`
+    const proximos = base.filter((e) => e.fecha >= hoyISO).sort((a, b) => clave(a).localeCompare(clave(b)))
+    const pasados = base.filter((e) => e.fecha < hoyISO).sort((a, b) => clave(b).localeCompare(clave(a)))
+    return [...proximos, ...pasados]
+  }, [visibles, seleccionado, hoyISO])
   const tituloLista = seleccionado
     ? t.delDia(fechaLarga(seleccionado, idioma))
     : t.delMes(currentDate.toLocaleString(LOCALE[idioma], { month: "long" }), year)
