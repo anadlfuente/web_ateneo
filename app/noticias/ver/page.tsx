@@ -8,8 +8,9 @@
 import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "@/components/idioma/link"
-import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react"
+import { ArrowLeft, ArrowRight } from "lucide-react"
 import { NoticiaCuerpo } from "@/components/noticia-cuerpo"
+import { NoticiaSecundaria } from "@/components/noticias-listado"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { PageHero } from "@/components/page-hero"
@@ -98,9 +99,9 @@ function DetalleNoticia() {
             )}
             <Link
               href="/noticias"
-              className="inline-flex items-center text-accent text-sm font-semibold uppercase tracking-wide mt-8 hover:text-accent/80"
+              className="text-link mt-8 inline-flex min-h-11 items-center gap-2 font-semibold"
             >
-              <ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />
+              <ArrowLeft className="h-4 w-4 text-primary-blue" aria-hidden="true" />
               {t.todas}
             </Link>
           </div>
@@ -142,9 +143,9 @@ function DetalleNoticia() {
         <div className="max-w-5xl mx-auto px-6">
           <Link
             href="/noticias"
-            className="inline-flex items-center text-accent text-sm font-semibold uppercase tracking-wide mb-10 hover:text-accent/80"
+            className="text-link mb-8 inline-flex min-h-11 items-center gap-2 font-semibold"
           >
-            <ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />
+            <ArrowLeft className="h-4 w-4 text-primary-blue" aria-hidden="true" />
             {t.volver}
           </Link>
 
@@ -153,39 +154,19 @@ function DetalleNoticia() {
           <CompartirNoticia titulo={noticia.titulo} imagen={noticia.imagen} fecha={formatearFecha(noticia.fecha, idioma)} />        </div>
       </article>
 
-      {/* Otras noticias */}
+      {/* Otras noticias: las mismas tarjetas que el listado de /noticias */}
       {relacionadas.length > 0 && (
-        <section className="bg-muted/40 py-16">
+        <section aria-labelledby="titulo-otras" className="bg-muted/40 py-16">
           <div className="max-w-5xl mx-auto px-6">
-            <h2 className="font-serif text-3xl mb-8">{t.otras}</h2>
-            <div className="grid md:grid-cols-3 gap-6">
+            <h2 id="titulo-otras" className="mb-8 text-2xl font-black md:text-[22px]">{t.otras}</h2>
+            <div className="grid gap-8 md:grid-cols-3 md:gap-6">
               {relacionadas.map((n) => (
-                <a
-                  key={n.slug}
-                  href={urlNoticia(n.slug, idioma)}
-                  className="group bg-white rounded-2xl overflow-hidden transition-all"
-                >
-                  <div className="overflow-hidden h-40">
-                    <img
-                      src={n.imagen}
-                      alt={n.imagenAlt || n.titulo}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  </div>
-                  <div className="p-5">
-                    <p className="text-xs uppercase tracking-wider text-muted-foreground mb-2">
-                      {nombreCategoria(n.categoria, idioma)} · {formatearFecha(n.fecha, idioma)}
-                    </p>
-                    <h3 className="font-serif text-lg group-hover:text-accent transition-colors line-clamp-2">
-                      {n.titulo}
-                    </h3>
-                    <span className="inline-flex items-center text-accent text-xs font-semibold uppercase mt-3">
-                      {t.leerMas} <ArrowRight className="w-3 h-3 ml-1" aria-hidden="true" />
-                    </span>
-                  </div>
-                </a>
+                <NoticiaSecundaria key={n.slug} noticia={n} />
               ))}
             </div>
+            <Link href="/noticias" className="text-link mt-6 inline-flex min-h-11 items-center gap-2 font-semibold">
+              {t.todas} <ArrowRight className="h-4 w-4 text-primary-blue" aria-hidden="true" />
+            </Link>
           </div>
         </section>
       )}

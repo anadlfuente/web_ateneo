@@ -13,6 +13,19 @@ import {
 } from "@/lib/noticias"
 import TextoRico from "@/components/text-bold"
 import { useIdioma } from "@/lib/idioma"
+import Link from "@/components/idioma/link"
+import { AvisoPestana } from "@/components/idioma/aviso-pestana"
+import { infoAgrupacion, type AgrupacionId } from "@/lib/eventos"
+
+// Etiquetas de agrupación: mismos colores que en el calendario y, si la agrupación
+// tiene página, enlazan a ella
+const ETIQUETA: Record<Agrupacion, { clave: AgrupacionId; href?: string }> = {
+  "banda-sinfonica": { clave: "banda", href: "/banda/historia" },
+  "coral-cantares": { clave: "coral", href: "/coral/historia" },
+  "charanga-new-paentamala": { clave: "charanga", href: "/charanga" },
+  "claxon-boys": { clave: "claxon", href: "/claxon" },
+  "grupos-camara": { clave: "camara" },
+}
 
 type Props = {
   titulo: string
@@ -102,9 +115,11 @@ export function NoticiaCuerpo({
                       href={bloque.url}
                       target="_blank"
                       rel="noopener noreferrer"
-className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-primary-blue text-foreground text-base font-semibold hover:bg-primary-blue/85 transition-colors"                    >
+className="cta-primary gap-2"
+                    >
                       {bloque.texto}
-                      <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                      <AvisoPestana />
                     </a>
                   </p>
                 )
@@ -130,9 +145,11 @@ className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-primary-blue
                   href={f.url}
                   target="_blank"
                   rel="noopener noreferrer"
-className="inline-flex items-center gap-1 font-semibold text-foreground underline hover:no-underline"                >
+className="text-link inline-flex items-center gap-1 font-semibold"
+                >
                   {en ? "Read the full article" : "Leer noticia completa"}<span className="sr-only"> {en ? "on" : "en"} {f.medio}</span>
-                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  <ExternalLink className="h-3.5 w-3.5 text-primary-blue" aria-hidden="true" />
+                  <AvisoPestana />
                 </a>
               </li>
             ))}
@@ -143,14 +160,22 @@ className="inline-flex items-center gap-1 font-semibold text-foreground underlin
       {/* Agrupaciones relacionadas */}
       {agrupaciones.length > 0 && (
         <div className="mt-8 flex flex-wrap gap-2">
-          {agrupaciones.map((a) => (
-            <span
-              key={a}
-              className="px-3 py-1 rounded-full border border-border text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-            >
-              {nombreAgrupacionNoticia(a, nombresAgrupaciones[a]?.nombre ?? a, idioma)}
-            </span>
-          ))}
+          {agrupaciones.map((a) => {
+            const nombre = nombreAgrupacionNoticia(a, nombresAgrupaciones[a]?.nombre ?? a, idioma)
+            const e = ETIQUETA[a]
+            const clase = `inline-flex min-h-8 items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wider ${e ? infoAgrupacion(e.clave, idioma).badge : "bg-muted"}`
+            return e?.href ? (
+              <Link
+                key={a}
+                href={e.href}
+                className={`${clase} underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--blue-border)]`}
+              >
+                {nombre}
+              </Link>
+            ) : (
+              <span key={a} className={clase}>{nombre}</span>
+            )
+          })}
         </div>
       )}
     </>

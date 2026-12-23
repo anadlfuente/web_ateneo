@@ -7,7 +7,8 @@ import { PageHero } from "@/components/page-hero"
 import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "@/components/idioma/link"
-import { ArrowLeft, Calendar, CalendarPlus, Clock, MapPin, Ticket, Navigation, X } from "lucide-react"
+import { ArrowLeft, ArrowRight, Calendar, CalendarPlus, Clock, MapPin, Ticket, Navigation, X } from "lucide-react"
+import { AvisoPestana } from "@/components/idioma/aviso-pestana"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import {
@@ -25,6 +26,7 @@ const T = {
     volver: "Volver al calendario", cartel: (t: string) => `Cartel de ${t}`, cartelGrande: "Ver cartel a tamaño completo",
     cerrar: "Cerrar", celebrado: "Ya celebrado", fecha: "Fecha", hora: "Hora", lugar: "Lugar", llegar: "Cómo llegar",
     entrada: "Entrada", libre: "Entrada libre hasta completar aforo", comprar: "Comprar entradas", gcal: "Añadir a Google Calendar",
+    proximos: "Ver los próximos eventos", acciones: "Acciones del evento",
   },
   en: {
     calendario: "Calendar", errorTitulo: "We couldn't load the event", noTitulo: "Event not found",
@@ -32,6 +34,7 @@ const T = {
     volver: "Back to the calendar", cartel: (t: string) => `Poster for ${t}`, cartelGrande: "View the full-size poster",
     cerrar: "Close", celebrado: "Past event", fecha: "Date", hora: "Time", lugar: "Venue", llegar: "Get directions",
     entrada: "Admission", libre: "Free admission until full", comprar: "Buy tickets", gcal: "Add to Google Calendar",
+    proximos: "See upcoming events", acciones: "Event actions",
   },
 }
 
@@ -85,8 +88,8 @@ function DetalleEvento() {
         <p className="text-muted-foreground mb-8">
           {estado === "error" ? t.errorTexto : t.noTexto}
         </p>
-        <Link href="/calendar" className="inline-flex items-center gap-2 text-primary-blue font-semibold hover:underline">
-          <ArrowLeft className="w-4 h-4" /> {t.volver}
+        <Link href="/calendar" className="text-link inline-flex min-h-11 items-center gap-2 font-semibold">
+          <ArrowLeft className="h-4 w-4 text-primary-blue" aria-hidden="true" /> {t.volver}
         </Link>
       </div>
     )
@@ -106,9 +109,9 @@ function DetalleEvento() {
     <article className="max-w-5xl mx-auto px-6 py-16 md:py-20">
       <Link
         href="/calendar"
-        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary-blue mb-10"
+        className="text-link mb-8 inline-flex min-h-11 items-center gap-2 font-semibold"
       >
-        <ArrowLeft className="w-4 h-4" /> {t.volver}
+        <ArrowLeft className="h-4 w-4 text-primary-blue" aria-hidden="true" /> {t.volver}
       </Link>
 
       <div className={`grid gap-10 md:gap-14 ${imagen ? "md:grid-cols-[2fr_3fr]" : ""}`}>
@@ -206,23 +209,14 @@ function DetalleEvento() {
                 <MapPin className="w-5 h-5 mt-0.5 text-primary-blue flex-shrink-0" />
                 <div>
                   <dt className="sr-only">{t.lugar}</dt>
-                  <dd className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <dd>
                     {mapa ? (
-                      <a href={mapa} target="_blank" rel="noopener" className="hover:text-primary-blue hover:underline">
+                      <a href={mapa} target="_blank" rel="noopener" className="text-link">
                         {evento.lugar}
+                        <AvisoPestana />
                       </a>
                     ) : (
                       evento.lugar
-                    )}
-                    {mapa && (
-                      <a
-                        href={mapa}
-                        target="_blank"
-                        rel="noopener"
-                        className="inline-flex items-center gap-1 text-sm text-primary-blue hover:underline"
-                      >
-                        <Navigation className="w-3.5 h-3.5" /> {t.llegar}
-                      </a>
                     )}
                   </dd>
                 </div>
@@ -250,28 +244,36 @@ function DetalleEvento() {
             </div>
           )}
 
-          {/* Botones: entradas y añadir al calendario (solo si el evento no ha pasado) */}
-          {!yaPasado && (
-            <div className="flex flex-col items-start gap-3">
+          {/* Acciones, con los botones de la web: amarillo = la principal (entradas o
+              guardar la fecha), con borde = las demás. Si ya pasó, se ofrece el calendario. */}
+          {!yaPasado ? (
+            <div role="group" aria-label={t.acciones} className="flex flex-wrap items-center gap-3">
               {evento.enlace_entradas && (
-                <a
-                  href={evento.enlace_entradas}
-                  target="_blank"
-                  rel="noopener"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary-blue text-white font-semibold hover:bg-primary-blue/90 transition-colors"
-                >
-                  <Ticket className="w-5 h-5" aria-hidden="true" /> {t.comprar}
+                <a href={evento.enlace_entradas} target="_blank" rel="noopener" className="cta-primary gap-2">
+                  <Ticket className="h-5 w-5" aria-hidden="true" /> {t.comprar}
+                  <AvisoPestana />
                 </a>
               )}
               <a
                 href={urlGoogleCalendar(evento, idioma)}
                 target="_blank"
                 rel="noopener"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-foreground/20 text-sm font-medium hover:bg-primary-blue hover:border-primary-blue hover:text-black transition-colors"
+                className={`${evento.enlace_entradas ? "cta-secondary" : "cta-primary"} gap-2`}
               >
-                <CalendarPlus className="w-4 h-4" aria-hidden="true" /> {t.gcal}
+                <CalendarPlus className="h-5 w-5" aria-hidden="true" /> {t.gcal}
+                <AvisoPestana />
               </a>
+              {mapa && (
+                <a href={mapa} target="_blank" rel="noopener" className="cta-secondary gap-2">
+                  <Navigation className="h-5 w-5" aria-hidden="true" /> {t.llegar}
+                  <AvisoPestana />
+                </a>
+              )}
             </div>
+          ) : (
+            <Link href="/calendar" className="text-link inline-flex min-h-11 items-center gap-2 font-semibold">
+              {t.proximos} <ArrowRight className="h-4 w-4 text-primary-blue" aria-hidden="true" />
+            </Link>
           )}
         </div>
       </div>

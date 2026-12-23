@@ -5,7 +5,8 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "@/components/idioma/link"
-import { Music, Mic2, MapPin, Clock, Calendar, Ticket } from "lucide-react"
+import { ArrowRight, Music, Mic2, MapPin, Clock, Calendar, Ticket } from "lucide-react"
+import { AvisoPestana } from "@/components/idioma/aviso-pestana"
 import { MiniCalendario } from "@/components/mini-calendario"
 import { RehearsalSection, type Ensayo } from "@/components/rehearsal-schedule"
 import {
@@ -19,7 +20,7 @@ import { useIdioma, LOCALE } from "@/lib/idioma"
 const T = {
   es: {
     titulo: "Calendario", lema: "¡No te pierdas ninguno de nuestros conciertos!", todas: "Todas",
-    verMaps: "Ver en Google Maps", celebrado: "Ya celebrado", entradas: "Entradas",
+    verMaps: "Ver en Google Maps", celebrado: "Ya celebrado", entradas: "Entradas", verEvento: "Ver el evento",
     error: "No hemos podido cargar los eventos. Inténtalo de nuevo en unos minutos.",
     delDia: (f: string) => `Eventos del ${f}`, delMes: (m: string, a: number) => `Eventos de ${m} ${a}`,
     verMes: "Ver todo el mes", sinDia: "No hay eventos este día.",
@@ -28,7 +29,7 @@ const T = {
   },
   en: {
     titulo: "Calendar", lema: "Don't miss any of our concerts!", todas: "All",
-    verMaps: "View on Google Maps", celebrado: "Past event", entradas: "Tickets",
+    verMaps: "View on Google Maps", celebrado: "Past event", entradas: "Tickets", verEvento: "See the event",
     error: "We couldn't load the events. Please try again in a few minutes.",
     delDia: (f: string) => `Events on ${f}`, delMes: (m: string, a: number) => `Events in ${m} ${a}`,
     verMes: "See the whole month", sinDia: "There are no events on this day.",
@@ -125,17 +126,20 @@ function TarjetaEvento({ evento }: { evento: Evento }) {
               </li>
             )}
           </ul>
-          {evento.enlace_entradas && !yaPasado && (
-            <a
-              href={evento.enlace_entradas}
-              target="_blank"
-              rel="noopener"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-blue text-white text-sm font-semibold hover:bg-primary-blue/90 transition-colors"
-            >
-              <Ticket className="w-4 h-4" aria-hidden="true" />
-              {t.entradas}
-            </a>
-          )}
+          {/* Acciones con los estilos de la web: enlace al evento y, si hay venta, entradas */}
+          <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href={`/evento?id=${evento.id}`} className="text-link inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
+              {t.verEvento}<span className="sr-only">: {evento.titulo}</span>
+              <ArrowRight className="h-4 w-4 text-primary-blue" aria-hidden="true" />
+            </Link>
+            {evento.enlace_entradas && !yaPasado && (
+              <a href={evento.enlace_entradas} target="_blank" rel="noopener" className="cta-primary gap-2 text-sm">
+                <Ticket className="h-4 w-4" aria-hidden="true" />
+                {t.entradas}<span className="sr-only">: {evento.titulo}</span>
+                <AvisoPestana />
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </article>

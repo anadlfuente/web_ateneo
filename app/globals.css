@@ -519,6 +519,11 @@ h3 {
   color: #e8ebf0;
 }
 
+/* Diagrama de las agrupaciones (Quiénes somos): fondo blanco en modo claro */
+:root:not([data-tema="oscuro"]) img[src*="ateneo_diagram"] {
+  background: #ffffff;
+}
+
 .hero-banner-shade {
   background: linear-gradient(
     90deg,
@@ -696,7 +701,9 @@ h3 {
   color: color-mix(in srgb, var(--primary-blue) 65%, var(--dark));
 }
 
-.home-section .text-link svg {
+/* Flecha azul en los enlaces «Ver… →» de toda la web (portada, noticias, eventos) */
+.text-link svg,
+.text-link + svg {
   color: var(--primary-blue);
 }
 

@@ -74,12 +74,10 @@ export function RehearsalSection({ ensayos }: Props) {
                       {ensayo.hora}
                       {ensayo.lugar ? ` · ${ensayo.lugar}` : ""}
                     </p>
-                    <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary-blue mt-3 group-hover:underline underline-offset-4">
-                      {t.historia}
-                      <ArrowRight
-                        className="w-4 h-4 group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0 transition-transform"
-                        aria-hidden="true"
-                      />
+                    {/* Mismo aspecto que «Conocer la agrupación» de la portada */}
+                    <span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold">
+                      <span className="text-link">{t.historia}</span>
+                      <ArrowRight className="h-4 w-4 text-primary-blue" aria-hidden="true" />
                     </span>
                   </div>
                 </Link>
@@ -92,11 +90,7 @@ export function RehearsalSection({ ensayos }: Props) {
         <div className="flex justify-center mt-10">
           <Link
             href="/contacto"
-            className="
-              inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary-blue text-white font-bold
-              shadow-sm hover:shadow-md hover:brightness-90 transition-all
-              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue focus-visible:ring-offset-2
-            "
+            className="cta-primary gap-2"
           >
             {t.unirme}
             <ArrowRight className="w-4 h-4" aria-hidden="true" />

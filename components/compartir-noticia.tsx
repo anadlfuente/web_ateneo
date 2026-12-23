@@ -85,8 +85,8 @@ export function CompartirNoticia({ titulo, imagen, fecha }: Props) {
   }
 
   const claseBoton =
-    "w-10 h-10 flex items-center justify-center rounded-full border border-border text-foreground " +
-    "hover:bg-foreground hover:text-white transition-colors " +
+    "w-11 h-11 flex items-center justify-center rounded-full border border-foreground/25 text-foreground " +
+    "hover:border-foreground hover:bg-foreground hover:text-background transition-colors " +
     "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
 
   return (
