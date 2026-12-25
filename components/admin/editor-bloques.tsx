@@ -1,12 +1,12 @@
 "use client"
 
 // Editor del cuerpo de la noticia: una lista de bloques (párrafos, subtítulos, fotos,
-// citas y botones) que se pueden añadir, quitar y reordenar con los botones Subir / Bajar.
+// citas, botones y vídeos) que se pueden añadir, quitar y reordenar con los botones Subir / Bajar.
 
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react"
 import { useConfirmar } from "@/components/admin/confirmar"
 import { EditorTexto } from "@/components/admin/cms/editor-texto"
-import type { BloqueContenido } from "@/lib/noticias"
+import { idYoutube, type BloqueContenido, type LadoMedio, type TamanoMedio } from "@/lib/noticias"
 import { Campo, claseCampo, claseBotonSecundario } from "@/components/admin/campos"
 import { CampoFoto } from "@/components/admin/campo-foto"
 
@@ -18,21 +18,94 @@ const NOMBRES: Record<Tipo, string> = {
   imagen: "Foto",
   cita: "Cita destacada",
   enlace: "Botón con enlace",
+  video: "Vídeo de YouTube",
 }
 
 const NUEVO: Record<Tipo, () => BloqueContenido> = {
   parrafo: () => ({ tipo: "parrafo", texto: "" }),
   subtitulo: () => ({ tipo: "subtitulo", texto: "" }),
   imagen: () => ({ tipo: "imagen", src: "", alt: "" }),
+  video: () => ({ tipo: "video", id: "", titulo: "" }),
   cita: () => ({ tipo: "cita", texto: "" }),
   enlace: () => ({ tipo: "enlace", url: "https://", texto: "" }),
 }
+
+const TAMANOS: { valor: TamanoMedio; texto: string }[] = [
+  { valor: "pequena", texto: "Pequeña" },
+  { valor: "mediana", texto: "Mediana" },
+  { valor: "grande", texto: "Grande" },
+  { valor: "completa", texto: "Todo el ancho" },
+]
+
+const LADOS: { valor: LadoMedio; texto: string }[] = [
+  { valor: "izquierda", texto: "Izquierda, con el texto alrededor" },
+  { valor: "derecha", texto: "Derecha, con el texto alrededor" },
+  { valor: "centro", texto: "En el centro, sin texto a los lados" },
+]
 
 type Props = {
   bloques: BloqueContenido[]
   alCambiar: (bloques: BloqueContenido[]) => void
   errores: Record<string, string>
   alAnunciar: (texto: string) => void   // mensaje para lectores de pantalla
+}
+
+type PropsTamano = {
+  id: string
+  nombre: "la foto" | "el vídeo"
+  tamano?: TamanoMedio
+  lado?: LadoMedio
+  alCambiar: (cambios: Record<string, string>) => void
+}
+
+// Tamaño y posición de una foto o un vídeo del cuerpo
+function TamanoYPosicion({ id, nombre, tamano = "completa", lado = "derecha", alCambiar }: PropsTamano) {
+  const de = nombre === "el vídeo" ? "del vídeo" : "de la foto"
+  const pronombre = nombre === "el vídeo" ? "Lo" : "La"
+  return (
+    <>
+      <fieldset>
+        <legend className="mb-1 font-semibold">Tamaño {de}</legend>
+        <div className="flex flex-wrap gap-x-6">
+          {TAMANOS.map((t) => (
+            <label key={t.valor} className="flex min-h-11 items-center gap-2">
+              <input
+                type="radio"
+                name={`${id}-tamano`}
+                className="h-5 w-5"
+                checked={tamano === t.valor}
+                onChange={() => alCambiar({ tamano: t.valor, lado })}
+              />
+              {t.texto}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      {tamano !== "completa" && (
+        <fieldset aria-describedby={`${id}-lado-ayuda`}>
+          <legend className="mb-1 font-semibold">Posición {de}</legend>
+          <p id={`${id}-lado-ayuda`} className="mb-1 text-sm text-muted-foreground">
+            {pronombre} rodea el texto que va después: coloca {nombre} justo antes del párrafo con «Subir» y «Bajar». En el móvil siempre ocupa todo el ancho.
+          </p>
+          <div className="flex flex-wrap gap-x-6">
+            {LADOS.map((l) => (
+              <label key={l.valor} className="flex min-h-11 items-center gap-2">
+                <input
+                  type="radio"
+                  name={`${id}-lado`}
+                  className="h-5 w-5"
+                  checked={lado === l.valor}
+                  onChange={() => alCambiar({ lado: l.valor })}
+                />
+                {l.texto}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+    </>
+  )
 }
 
 // Pone el foco en el primer elemento de la lista que exista y no esté desactivado
@@ -174,8 +247,47 @@ export function EditorBloques({ bloques, alCambiar, errores, alAnunciar }: Props
                               <input {...p} className={claseCampo} value={b.pie ?? ""} onChange={(e) => cambiar(i, { pie: e.target.value })} />
                             )}
                           </Campo>
+
+                          <TamanoYPosicion id={id} nombre="la foto" tamano={b.tamano} lado={b.lado} alCambiar={(c) => cambiar(i, c)} />
                         </>
                       )}
+                    </>
+                  )}
+
+                  {b.tipo === "video" && (
+                    <>
+                      <Campo
+                        id={`${id}-campo`}
+                        etiqueta="Enlace del vídeo de YouTube"
+                        ayuda="Pega el enlace tal cual lo copias de YouTube (botón Compartir o barra de direcciones). Al pegarlo se queda solo el código del vídeo, por ejemplo «pwpK8ZQyvNo»."
+                        error={error}
+                      >
+                        {(p) => (
+                          <input
+                            {...p}
+                            inputMode="url"
+                            className={claseCampo}
+                            value={b.id}
+                            onChange={(e) => cambiar(i, { id: idYoutube(e.target.value) ?? e.target.value.trim() })}
+                          />
+                        )}
+                      </Campo>
+                      <Campo
+                        id={`${id}-titulo`}
+                        etiqueta="Título del vídeo"
+                        obligatorio
+                        ayuda="Lo usan los lectores de pantalla para anunciar el vídeo. Por ejemplo: «La Banda Sinfónica en el concierto de Santa Cecilia 2026»."
+                      >
+                        {(p) => (
+                          <input {...p} className={claseCampo} value={b.titulo} onChange={(e) => cambiar(i, { titulo: e.target.value })} />
+                        )}
+                      </Campo>
+                      <Campo id={`${id}-pie`} etiqueta="Pie del vídeo (opcional)">
+                        {(p) => (
+                          <input {...p} className={claseCampo} value={b.pie ?? ""} onChange={(e) => cambiar(i, { pie: e.target.value })} />
+                        )}
+                      </Campo>
+                      <TamanoYPosicion id={id} nombre="el vídeo" tamano={b.tamano} lado={b.lado} alCambiar={(c) => cambiar(i, c)} />
                     </>
                   )}
                 </div>

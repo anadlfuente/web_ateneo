@@ -10,8 +10,11 @@ import {
   type Agrupacion,
   type BloqueContenido,
   type Fuente,
+  type LadoMedio,
+  type TamanoMedio,
 } from "@/lib/noticias"
 import TextoRico from "@/components/text-bold"
+import { VideoYoutube } from "@/components/cookies/video-youtube"
 import { useIdioma } from "@/lib/idioma"
 import Link from "@/components/idioma/link"
 import { AvisoPestana } from "@/components/idioma/aviso-pestana"
@@ -25,6 +28,25 @@ const ETIQUETA: Record<Agrupacion, { clave: AgrupacionId; href?: string }> = {
   "charanga-new-paentamala": { clave: "charanga", href: "/charanga" },
   "claxon-boys": { clave: "claxon", href: "/claxon" },
   "grupos-camara": { clave: "camara" },
+}
+
+// Fotos y vídeos del cuerpo: en el móvil siempre van a todo el ancho; desde tableta, según lo elegido
+const ANCHO_MEDIO: Record<Exclude<TamanoMedio, "completa">, string> = {
+  pequena: "md:w-[30%]",
+  mediana: "md:w-[45%]",
+  grande: "md:w-[60%]",
+}
+// clear-both: una foto o un vídeo nunca se pone al lado de otro, para no dejar el texto en una columna estrecha
+const LADO_MEDIO: Record<LadoMedio, string> = {
+  izquierda: "my-6 md:mt-2 clear-both md:float-left md:mr-8",
+  derecha: "my-6 md:mt-2 clear-both md:float-right md:ml-8",
+  centro: "!my-10 clear-both md:!mx-auto",
+}
+
+function claseMedio(tamano?: TamanoMedio, lado?: LadoMedio) {
+  const ancho = tamano && tamano !== "completa" ? ANCHO_MEDIO[tamano] : undefined
+  if (!ancho) return "!my-10 clear-both"
+  return `${ancho} ${LADO_MEDIO[lado ?? "derecha"] ?? LADO_MEDIO.derecha}`
 }
 
 type Props = {
@@ -78,11 +100,11 @@ export function NoticiaCuerpo({
                   </h2>
                 )
 
-              // Foto a ancho completo (clear-both: siempre debajo de la foto flotante)
+              // Foto: a todo el ancho o más pequeña, con el texto siguiente rodeándola
               case "imagen":
                 if (!bloque.src) return null
                 return (
-                  <figure key={i} className="!my-10 clear-both">
+                  <figure key={i} className={claseMedio(bloque.tamano, bloque.lado)}>
                     <img src={urlArchivo(bloque.src)} alt={bloque.alt} loading="lazy" className="w-full object-cover" />
                     {bloque.pie && (
                       <figcaption className="mt-3 text-center text-sm text-muted-foreground">{bloque.pie}</figcaption>
@@ -122,6 +144,18 @@ className="cta-primary gap-2"
                       <AvisoPestana />
                     </a>
                   </p>
+                )
+
+              // Vídeo de YouTube: no carga nada de YouTube hasta que se aceptan las cookies de terceros
+              case "video":
+                if (!/^[\w-]{11}$/.test(bloque.id)) return null
+                return (
+                  <figure key={i} className={claseMedio(bloque.tamano, bloque.lado)}>
+                    <VideoYoutube id={bloque.id} titulo={bloque.titulo} />
+                    {bloque.pie && (
+                      <figcaption className="mt-3 text-center text-sm text-muted-foreground">{bloque.pie}</figcaption>
+                    )}
+                  </figure>
                 )
 
               default:

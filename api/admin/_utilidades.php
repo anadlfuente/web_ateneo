@@ -25,3 +25,13 @@ function esRutaImagen($v): bool {
         && strpos($v, '..') === false
         && preg_match('#^/[A-Za-z0-9/_\-. ]+\.(jpe?g|png|webp|gif|avif)$#i', $v);
 }
+
+// Código de un vídeo de YouTube (11 caracteres) a partir del enlace o del código suelto.
+// Devuelve null si no lo reconoce.
+function idYoutube($v): ?string {
+    if (!is_string($v) || strlen($v) > 500) return null;
+    $v = trim($v);
+    if (preg_match('/^[A-Za-z0-9_-]{11}$/', $v)) return $v;
+    if (preg_match('#(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})#i', $v, $m)) return $m[1];
+    return null;
+}

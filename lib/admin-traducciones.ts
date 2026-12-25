@@ -6,7 +6,7 @@ import { peticionAdmin } from "@/lib/admin"
 export type TipoTraduccion = "noticia" | "evento"
 
 /** Textos de un bloque del cuerpo de una noticia, en el mismo orden que en español. */
-export type TextosBloque = { texto?: string; alt?: string; pie?: string }
+export type TextosBloque = { texto?: string; alt?: string; titulo?: string; pie?: string }
 
 export type Traduccion = {
   titulo?: string

@@ -44,12 +44,27 @@ export interface Fuente {
 // ── Bloques del cuerpo de la noticia ─────────────────────────
 // Cada bloque lleva un `tipo` que dice cómo se pinta.
 
+/** Tamaño de una foto o un vídeo del cuerpo. Sin tamaño = a todo el ancho (como las noticias antiguas). */
+export type TamanoMedio = "pequena" | "mediana" | "grande" | "completa"
+/** Dónde va la foto o el vídeo si no ocupa todo el ancho. A los lados, el texto la rodea. */
+export type LadoMedio = "izquierda" | "derecha" | "centro"
+
 export type BloqueContenido =
   | { tipo: "parrafo"; texto: string }
   | { tipo: "subtitulo"; texto: string }
-  | { tipo: "imagen"; src: string; alt: string; pie?: string }
+  | { tipo: "imagen"; src: string; alt: string; pie?: string; tamano?: TamanoMedio; lado?: LadoMedio }
   | { tipo: "cita"; texto: string; autor?: string }
   | { tipo: "enlace"; url: string; texto: string }
+  | { tipo: "video"; id: string; titulo: string; pie?: string; tamano?: TamanoMedio; lado?: LadoMedio }
+
+// Saca el código de un vídeo de YouTube (11 caracteres) de cualquier enlace
+// (watch?v=, youtu.be/, shorts/, embed/, live/) o del código suelto. Devuelve null si no lo reconoce.
+export function idYoutube(texto: string): string | null {
+  const t = texto.trim()
+  if (/^[\w-]{11}$/.test(t)) return t
+  const m = t.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/i)
+  return m ? m[1] : null
+}
 
 // ── Cómo llegan las noticias del PHP ─────────────────────────
 

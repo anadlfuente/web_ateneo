@@ -27,8 +27,9 @@ type Props = {
   abierta?: boolean
 }
 
-function Referencia({ texto }: { texto: string }) {
-  if (!texto.trim()) return null
+function Referencia({ texto }: { texto?: string }) {
+  // Si un bloque llega sin texto, no se enseña la referencia (en vez de romper la página)
+  if (!texto?.trim()) return null
   return (
     <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">
       <span className="font-semibold">En español:</span> {texto}

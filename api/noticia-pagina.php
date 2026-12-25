@@ -61,8 +61,8 @@ function fechaLarga(string $fecha, string $idioma = 'es'): string {
 
 $idioma = trIdiomaPedido();
 $TXT = $idioma === 'en'
-    ? ['por' => 'By', 'fuente' => 'Source', 'fuentes' => 'Sources', 'leer' => 'Read the full article', 'locale' => 'en_GB', 'lengua' => 'en-GB']
-    : ['por' => 'Por', 'fuente' => 'Fuente', 'fuentes' => 'Fuentes', 'leer' => 'Leer noticia completa', 'locale' => 'es_ES', 'lengua' => 'es-ES'];
+    ? ['por' => 'By', 'fuente' => 'Source', 'fuentes' => 'Sources', 'leer' => 'Read the full article', 'video' => 'Watch the video on YouTube', 'locale' => 'en_GB', 'lengua' => 'en-GB']
+    : ['por' => 'Por', 'fuente' => 'Fuente', 'fuentes' => 'Fuentes', 'leer' => 'Leer noticia completa', 'video' => 'Ver vídeo en YouTube', 'locale' => 'es_ES', 'lengua' => 'es-ES'];
 
 // ── 1. La página que genera Next ──
 // En el hosting está en noticias/ver/; en local, en out/noticias/ver/ tras `npm run build`.
@@ -169,6 +169,14 @@ foreach ($contenido as $bloque) {
         case 'enlace':
             if (esEnlaceValido($bloque['url'] ?? null)) {
                 $cuerpo .= '<p><a href="' . e($bloque['url']) . '" rel="noopener noreferrer">' . e($bloque['texto'] ?? $bloque['url']) . '</a></p>';
+            }
+            break;
+        case 'video':
+            if (preg_match('/^[A-Za-z0-9_-]{11}$/', $bloque['id'] ?? '')) {
+                $cuerpo .= '<figure><p><a href="https://www.youtube.com/watch?v=' . $bloque['id'] . '" rel="noopener noreferrer">' . $TXT['video'] . ': '
+                         . e($bloque['titulo'] ?? '') . '</a></p>'
+                         . (!empty($bloque['pie']) ? '<figcaption>' . e($bloque['pie']) . '</figcaption>' : '')
+                         . '</figure>';
             }
             break;
     }

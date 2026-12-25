@@ -42,6 +42,14 @@ function crearSlug(string $texto): string {
     return trim(substr(trim($t, '-'), 0, 120), '-');
 }
 
+// Tamaño y posición de una foto o un vídeo del cuerpo.
+// Sin tamaño = a todo el ancho; el lado solo se guarda si es más pequeño.
+function tamanoYLado(array $b): array {
+    if (!in_array($b['tamano'] ?? '', ['pequena', 'mediana', 'grande'], true)) return [];
+    $lado = in_array($b['lado'] ?? '', ['izquierda', 'derecha', 'centro'], true) ? $b['lado'] : 'derecha';
+    return ['tamano' => $b['tamano'], 'lado' => $lado];
+}
+
 // Comprueba todos los campos. Devuelve [fila para la base de datos, errores por campo]
 function validarNoticia(array $d): array {
     $e = [];
@@ -115,7 +123,7 @@ function validarNoticia(array $d): array {
                 $pieB = limpiar($b['pie'] ?? '');
                 if (!esRutaImagen($src)) $e["contenido.$i"] = "Falta la foto del bloque $n.";
                 elseif ($alt === '') $e["contenido.$i"] = "Describe la foto del bloque $n (para quien no puede verla).";
-                else $bloques[] = array_filter(['tipo' => 'imagen', 'src' => $src, 'alt' => $alt, 'pie' => $pieB]);
+                else $bloques[] = array_filter(['tipo' => 'imagen', 'src' => $src, 'alt' => $alt, 'pie' => $pieB] + tamanoYLado($b));
                 break;
 
             case 'enlace':
@@ -123,6 +131,15 @@ function validarNoticia(array $d): array {
                 if (!esUrl($url)) $e["contenido.$i"] = "El enlace del bloque $n tiene que empezar por https://";
                 elseif ($txt === '') $e["contenido.$i"] = "Escribe el texto del botón del bloque $n.";
                 else $bloques[] = ['tipo' => 'enlace', 'url' => $url, 'texto' => $txt];
+                break;
+
+            case 'video':
+                $idV     = idYoutube($b['id'] ?? '');
+                $tituloV = limpiar($b['titulo'] ?? '');
+                $pieV    = limpiar($b['pie'] ?? '');
+                if ($idV === null) $e["contenido.$i"] = "No se reconoce el enlace de YouTube del bloque $n.";
+                elseif ($tituloV === '') $e["contenido.$i"] = "Escribe el título del vídeo del bloque $n.";
+                else $bloques[] = array_filter(['tipo' => 'video', 'id' => $idV, 'titulo' => $tituloV, 'pie' => $pieV] + tamanoYLado($b));
                 break;
 
             default:

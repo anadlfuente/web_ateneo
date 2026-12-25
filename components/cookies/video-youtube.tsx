@@ -6,8 +6,8 @@ import { ContenidoExterno } from "./contenido-externo"
 
 export function VideoYoutube({ id, titulo }: { id: string; titulo: string }) {
   return (
-    <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-muted">
-      <ContenidoExterno servicio="YouTube">
+    <div className="relative grid w-full aspect-video rounded-2xl overflow-clip bg-muted">
+      <ContenidoExterno servicio="YouTube" crece>
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${id}`}
           title={titulo}
