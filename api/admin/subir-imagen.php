@@ -10,6 +10,7 @@ ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
 require __DIR__ . '/_sesion.php';
+require __DIR__ . '/_utilidades.php';
 
 const MAX_MB   = 15;     // peso máximo de la foto original
 const MAX_LADO = 1600;   // píxeles del lado más largo, después de reducirla
@@ -101,17 +102,7 @@ if (!is_dir($carpeta) && !mkdir($carpeta, 0755, true)) {
     responder(500, ['error' => 'No se ha podido guardar la foto.']);
 }
 
-// Protección de la carpeta uploads/: ahí solo puede haber fotos, nunca código
-$htaccess = "$raizUploads/.htaccess";
-if (!file_exists($htaccess)) {
-    $reglas = <<<'REGLAS'
-# En esta carpeta solo hay fotos: no se puede ejecutar ningún código
-<FilesMatch "\.(php\d?|phtml|phar|pl|py|cgi|sh)$">
-  Require all denied
-</FilesMatch>
-REGLAS;
-    @file_put_contents($htaccess, $reglas . "\n");
-}
+protegerUploads($raizUploads);
 
 $nombre = bin2hex(random_bytes(8)) . ($webp ? '.webp' : '.jpg');
 $ok = $webp

@@ -45,7 +45,7 @@ export async function peticionAdmin<T>(
   return cuerpo as T
 }
 
-/** Envía un archivo al PHP del panel (para las fotos). */
+/** Envía un archivo al PHP del panel (fotos y PDF). */
 export async function enviarArchivoAdmin<T>(
   ruta: string,
   campo: string,
@@ -69,7 +69,7 @@ export async function enviarArchivoAdmin<T>(
   }
 
   const cuerpo = await res.json().catch(() => ({}))
-  if (!res.ok) throw new ErrorAdmin(cuerpo.error ?? "No se ha podido subir la foto.", res.status)
+  if (!res.ok) throw new ErrorAdmin(cuerpo.error ?? "No se ha podido subir el archivo.", res.status)
   return cuerpo as T
 }
 

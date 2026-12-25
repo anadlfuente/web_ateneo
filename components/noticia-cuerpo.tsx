@@ -15,6 +15,7 @@ import {
 } from "@/lib/noticias"
 import TextoRico from "@/components/text-bold"
 import { VideoYoutube } from "@/components/cookies/video-youtube"
+import { PdfEmbebido } from "@/components/pdf-embebido"
 import { useIdioma } from "@/lib/idioma"
 import Link from "@/components/idioma/link"
 import { AvisoPestana } from "@/components/idioma/aviso-pestana"
@@ -30,7 +31,7 @@ const ETIQUETA: Record<Agrupacion, { clave: AgrupacionId; href?: string }> = {
   "grupos-camara": { clave: "camara" },
 }
 
-// Fotos y vídeos del cuerpo: en el móvil siempre van a todo el ancho; desde tableta, según lo elegido
+// Fotos, vídeos y PDF del cuerpo: en el móvil siempre van a todo el ancho; desde tableta, según lo elegido
 const ANCHO_MEDIO: Record<Exclude<TamanoMedio, "completa">, string> = {
   pequena: "md:w-[30%]",
   mediana: "md:w-[45%]",
@@ -152,6 +153,18 @@ className="cta-primary gap-2"
                 return (
                   <figure key={i} className={claseMedio(bloque.tamano, bloque.lado)}>
                     <VideoYoutube id={bloque.id} titulo={bloque.titulo} />
+                    {bloque.pie && (
+                      <figcaption className="mt-3 text-center text-sm text-muted-foreground">{bloque.pie}</figcaption>
+                    )}
+                  </figure>
+                )
+
+              // PDF: se lee en la página; en el móvil, botones para abrirlo o descargarlo
+              case "pdf":
+                if (!bloque.src) return null
+                return (
+                  <figure key={i} className={claseMedio(bloque.tamano, bloque.lado)}>
+                    <PdfEmbebido src={bloque.src} titulo={bloque.titulo} />
                     {bloque.pie && (
                       <figcaption className="mt-3 text-center text-sm text-muted-foreground">{bloque.pie}</figcaption>
                     )}

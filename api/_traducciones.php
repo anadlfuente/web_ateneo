@@ -18,7 +18,7 @@ const TR_CAMPOS  = [
 ];
 // En las noticias, el cuerpo se traduce bloque a bloque: «bloques» es una lista
 // con, en el mismo orden que el cuerpo en español, los textos de cada bloque
-// (texto; alt y pie en las fotos; titulo y pie en los vídeos). Fotos, enlaces y orden salen del español,
+// (texto; alt y pie en las fotos; titulo y pie en los vídeos y PDF). Fotos, enlaces y orden salen del español,
 // así que si se cambia una foto no hay que tocar la traducción.
 const TR_TEXTOS_BLOQUE = ['texto', 'alt', 'titulo', 'pie'];
 

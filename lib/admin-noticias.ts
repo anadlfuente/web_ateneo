@@ -67,3 +67,7 @@ export async function subirImagenAdmin(
 ): Promise<{ ruta: string; ancho: number; alto: number }> {
   return enviarArchivoAdmin("subir-imagen.php", "imagen", archivo, { destino })
 }
+
+export async function subirPdfAdmin(archivo: File): Promise<{ ruta: string }> {
+  return enviarArchivoAdmin("subir-pdf.php", "pdf", archivo)
+}

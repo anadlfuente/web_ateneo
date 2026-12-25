@@ -189,7 +189,7 @@ function GuiaEdicion() {
       <Apartado id="e-otros" titulo="Eventos, noticias y organigrama">
         <ul>
           <li><strong>Eventos</strong>: conciertos y actividades del calendario. Se pueden guardar como borrador, duplicar y marcar como destacados.</li>
-          <li><strong>Noticias</strong>: el texto se escribe por bloques (párrafo, subtítulo, cita, imagen, enlace). La noticia marcada como destacada es la que sale primero en la web.</li>
+          <li><strong>Noticias</strong>: el texto se escribe por bloques (párrafo, subtítulo, cita, foto, botón con enlace, vídeo de YouTube, PDF). Las fotos, los vídeos y los PDF pueden ser más pequeños, con el texto alrededor. La noticia marcada como destacada es la que sale primero en la web.</li>
           <li><strong>Organigrama</strong>: músicos de la Banda y voces de la Coral. Cada cambio se guarda al momento.</li>
         </ul>
         <p>En <Boton>Inicio</Boton> tienes a mano los próximos eventos y la noticia destacada.</p>
@@ -367,7 +367,7 @@ public/              imágenes y .htaccess de la web`}</pre>
               <tr><td><code>admin/login.php</code>, <code>logout.php</code>, <code>estado.php</code></td><td>Sesión del panel.</td></tr>
               <tr><td><code>admin/contenidos.php</code></td><td>Leer, guardar (con versión), historial y restablecer documentos.</td></tr>
               <tr><td><code>admin/usuarios.php</code></td><td>Usuarios del panel (solo la cuenta principal los gestiona).</td></tr>
-              <tr><td><code>admin/eventos.php</code>, <code>noticias.php</code>, <code>organigrama.php</code>, <code>subir-imagen.php</code></td><td>Gestión de eventos, noticias, organigrama y fotos.</td></tr>
+              <tr><td><code>admin/eventos.php</code>, <code>noticias.php</code>, <code>organigrama.php</code>, <code>subir-imagen.php</code>, <code>subir-pdf.php</code></td><td>Gestión de eventos, noticias, organigrama, fotos y PDF.</td></tr>
             </tbody>
           </table>
         </div>

@@ -561,7 +561,7 @@ export default function EditarNoticiaPage() {
 // Textos de cada bloque del cuerpo que se pueden poner en inglés (en el mismo orden)
 function bloquesIngles(contenido: BloqueContenido[]): BloqueIngles[] {
   const nombres: Record<BloqueContenido["tipo"], string> = {
-    parrafo: "Párrafo", subtitulo: "Subtítulo", imagen: "Foto", cita: "Cita", enlace: "Botón con enlace", video: "Vídeo de YouTube",
+    parrafo: "Párrafo", subtitulo: "Subtítulo", imagen: "Foto", cita: "Cita", enlace: "Botón con enlace", video: "Vídeo de YouTube", pdf: "PDF",
   }
   return contenido.map((b, i) => {
     const titulo = `Bloque ${i + 1}: ${nombres[b.tipo]}`
@@ -575,6 +575,11 @@ function bloquesIngles(contenido: BloqueContenido[]): BloqueIngles[] {
         return { titulo, textos: [
           { clave: "titulo", etiqueta: "Título del vídeo en inglés", espanol: b.titulo },
           { clave: "pie", etiqueta: "Pie del vídeo en inglés", espanol: b.pie ?? "" },
+        ] }
+      case "pdf":
+        return { titulo, textos: [
+          { clave: "titulo", etiqueta: "Título del PDF en inglés", espanol: b.titulo },
+          { clave: "pie", etiqueta: "Pie del PDF en inglés", espanol: b.pie ?? "" },
         ] }
       case "enlace":
         return { titulo, textos: [{ clave: "texto", etiqueta: "Texto del botón en inglés", espanol: b.texto }] }

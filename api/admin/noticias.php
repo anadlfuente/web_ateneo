@@ -42,7 +42,7 @@ function crearSlug(string $texto): string {
     return trim(substr(trim($t, '-'), 0, 120), '-');
 }
 
-// Tamaño y posición de una foto o un vídeo del cuerpo.
+// Tamaño y posición de una foto, un vídeo o un PDF del cuerpo.
 // Sin tamaño = a todo el ancho; el lado solo se guarda si es más pequeño.
 function tamanoYLado(array $b): array {
     if (!in_array($b['tamano'] ?? '', ['pequena', 'mediana', 'grande'], true)) return [];
@@ -140,6 +140,15 @@ function validarNoticia(array $d): array {
                 if ($idV === null) $e["contenido.$i"] = "No se reconoce el enlace de YouTube del bloque $n.";
                 elseif ($tituloV === '') $e["contenido.$i"] = "Escribe el título del vídeo del bloque $n.";
                 else $bloques[] = array_filter(['tipo' => 'video', 'id' => $idV, 'titulo' => $tituloV, 'pie' => $pieV] + tamanoYLado($b));
+                break;
+
+            case 'pdf':
+                $src     = limpiar($b['src'] ?? '');
+                $tituloP = limpiar($b['titulo'] ?? '');
+                $pieP    = limpiar($b['pie'] ?? '');
+                if (!esRutaPdf($src)) $e["contenido.$i"] = "Falta el PDF del bloque $n.";
+                elseif ($tituloP === '') $e["contenido.$i"] = "Escribe el título del PDF del bloque $n.";
+                else $bloques[] = array_filter(['tipo' => 'pdf', 'src' => $src, 'titulo' => $tituloP, 'pie' => $pieP] + tamanoYLado($b));
                 break;
 
             default:

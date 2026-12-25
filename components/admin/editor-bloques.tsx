@@ -1,7 +1,7 @@
 "use client"
 
 // Editor del cuerpo de la noticia: una lista de bloques (párrafos, subtítulos, fotos,
-// citas, botones y vídeos) que se pueden añadir, quitar y reordenar con los botones Subir / Bajar.
+// citas, botones, vídeos y PDF) que se pueden añadir, quitar y reordenar con los botones Subir / Bajar.
 
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react"
 import { useConfirmar } from "@/components/admin/confirmar"
@@ -9,6 +9,7 @@ import { EditorTexto } from "@/components/admin/cms/editor-texto"
 import { idYoutube, type BloqueContenido, type LadoMedio, type TamanoMedio } from "@/lib/noticias"
 import { Campo, claseCampo, claseBotonSecundario } from "@/components/admin/campos"
 import { CampoFoto } from "@/components/admin/campo-foto"
+import { CampoPdf } from "@/components/admin/campo-pdf"
 
 type Tipo = BloqueContenido["tipo"]
 
@@ -19,6 +20,7 @@ const NOMBRES: Record<Tipo, string> = {
   cita: "Cita destacada",
   enlace: "Botón con enlace",
   video: "Vídeo de YouTube",
+  pdf: "PDF",
 }
 
 const NUEVO: Record<Tipo, () => BloqueContenido> = {
@@ -26,6 +28,7 @@ const NUEVO: Record<Tipo, () => BloqueContenido> = {
   subtitulo: () => ({ tipo: "subtitulo", texto: "" }),
   imagen: () => ({ tipo: "imagen", src: "", alt: "" }),
   video: () => ({ tipo: "video", id: "", titulo: "" }),
+  pdf: () => ({ tipo: "pdf", src: "", titulo: "" }),
   cita: () => ({ tipo: "cita", texto: "" }),
   enlace: () => ({ tipo: "enlace", url: "https://", texto: "" }),
 }
@@ -52,16 +55,16 @@ type Props = {
 
 type PropsTamano = {
   id: string
-  nombre: "la foto" | "el vídeo"
+  nombre: "la foto" | "el vídeo" | "el PDF"
   tamano?: TamanoMedio
   lado?: LadoMedio
   alCambiar: (cambios: Record<string, string>) => void
 }
 
-// Tamaño y posición de una foto o un vídeo del cuerpo
+// Tamaño y posición de una foto, un vídeo o un PDF del cuerpo
 function TamanoYPosicion({ id, nombre, tamano = "completa", lado = "derecha", alCambiar }: PropsTamano) {
-  const de = nombre === "el vídeo" ? "del vídeo" : "de la foto"
-  const pronombre = nombre === "el vídeo" ? "Lo" : "La"
+  const de = nombre === "la foto" ? "de la foto" : nombre.replace("el ", "del ")
+  const pronombre = nombre === "la foto" ? "La" : "Lo"
   return (
     <>
       <fieldset>
@@ -249,6 +252,33 @@ export function EditorBloques({ bloques, alCambiar, errores, alAnunciar }: Props
                           </Campo>
 
                           <TamanoYPosicion id={id} nombre="la foto" tamano={b.tamano} lado={b.lado} alCambiar={(c) => cambiar(i, c)} />
+                        </>
+                      )}
+                    </>
+                  )}
+
+                  {b.tipo === "pdf" && (
+                    <>
+                      <CampoPdf
+                        id={`${id}-campo`}
+                        ruta={b.src}
+                        // Si aún no tiene título, se propone el nombre del archivo
+                        alCambiar={(ruta, nombre) => cambiar(i, { src: ruta, titulo: b.titulo || nombre })}
+                        error={error}
+                      />
+                      {b.src && (
+                        <>
+                          <Campo id={`${id}-titulo`} etiqueta="Título del PDF" obligatorio ayuda="Se ve junto a los botones de abrir y descargar. Por ejemplo: «Programa del concierto de Santa Cecilia 2026».">
+                            {(p) => (
+                              <input {...p} className={claseCampo} value={b.titulo} onChange={(e) => cambiar(i, { titulo: e.target.value })} />
+                            )}
+                          </Campo>
+                          <Campo id={`${id}-pie`} etiqueta="Pie del PDF (opcional)">
+                            {(p) => (
+                              <input {...p} className={claseCampo} value={b.pie ?? ""} onChange={(e) => cambiar(i, { pie: e.target.value })} />
+                            )}
+                          </Campo>
+                          <TamanoYPosicion id={id} nombre="el PDF" tamano={b.tamano} lado={b.lado} alCambiar={(c) => cambiar(i, c)} />
                         </>
                       )}
                     </>

@@ -165,7 +165,7 @@ Se crean en *Contenido web › Páginas nuevas* y se construyen solo con seccion
 | `admin/login.php`, `logout.php`, `estado.php` | Sesión del panel. |
 | `admin/contenidos.php` | Documentos: leer, guardar con control de versión (409 si otra persona guardó antes), historial y restablecer. |
 | `admin/usuarios.php` | Usuarios del panel (solo la cuenta principal los gestiona). |
-| `admin/eventos.php`, `noticias.php`, `organigrama.php`, `subir-imagen.php` | Gestión del calendario, noticias, organigrama y fotos (`/uploads/{noticias,eventos,web}/`). |
+| `admin/eventos.php`, `noticias.php`, `organigrama.php`, `subir-imagen.php`, `subir-pdf.php` | Gestión del calendario, noticias, organigrama, fotos (`/uploads/{noticias,eventos,web}/`) y PDF de las noticias (`/uploads/documentos/`, hasta 20 MB). |
 
 Los archivos que empiezan por `_` (`_web-contenidos.php`, `_formularios.php`, `admin/_sesion.php`, `admin/_usuarios.php`…) son código común: `api/.htaccess` impide abrirlos desde fuera.
 
@@ -202,7 +202,7 @@ Las tablas nuevas están en `api/sql/` (`web-contenidos.sql`, `web-usuarios.sql`
 - Los intentos de entrada fallidos se limitan por IP. La comprobación de contraseña tarda lo mismo aunque el usuario no exista.
 - Si se desactiva o se borra un usuario, su sesión deja de valer en la siguiente petición.
 - `admin/contenidos.php` limita el tamaño y la profundidad del JSON, quita caracteres de control y solo acepta enlaces a la propia web, `http(s)`, `mailto:` y `tel:`.
-- `uploads/` solo admite imágenes, nunca código.
+- `uploads/` solo admite imágenes y PDF (se comprueba su contenido), nunca código.
 - Las contraseñas del correo y de la base de datos están **solo** en archivos de configuración que no se suben a git.
 
 ---

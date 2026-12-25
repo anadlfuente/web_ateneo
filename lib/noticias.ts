@@ -44,9 +44,9 @@ export interface Fuente {
 // ── Bloques del cuerpo de la noticia ─────────────────────────
 // Cada bloque lleva un `tipo` que dice cómo se pinta.
 
-/** Tamaño de una foto o un vídeo del cuerpo. Sin tamaño = a todo el ancho (como las noticias antiguas). */
+/** Tamaño de una foto, un vídeo o un PDF del cuerpo. Sin tamaño = a todo el ancho (como las noticias antiguas). */
 export type TamanoMedio = "pequena" | "mediana" | "grande" | "completa"
-/** Dónde va la foto o el vídeo si no ocupa todo el ancho. A los lados, el texto la rodea. */
+/** Dónde va la foto, el vídeo o el PDF si no ocupa todo el ancho. A los lados, el texto la rodea. */
 export type LadoMedio = "izquierda" | "derecha" | "centro"
 
 export type BloqueContenido =
@@ -56,6 +56,7 @@ export type BloqueContenido =
   | { tipo: "cita"; texto: string; autor?: string }
   | { tipo: "enlace"; url: string; texto: string }
   | { tipo: "video"; id: string; titulo: string; pie?: string; tamano?: TamanoMedio; lado?: LadoMedio }
+  | { tipo: "pdf"; src: string; titulo: string; pie?: string; tamano?: TamanoMedio; lado?: LadoMedio }
 
 // Saca el código de un vídeo de YouTube (11 caracteres) de cualquier enlace
 // (watch?v=, youtu.be/, shorts/, embed/, live/) o del código suelto. Devuelve null si no lo reconoce.
